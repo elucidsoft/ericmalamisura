@@ -105,7 +105,7 @@
     "about": "The work section is a stack: each layer rests on the ones below it, listed from the top: products (live software services), frameworks (web frameworks), tools (developer tools), compiler (the compiler everything else is furthest from). Each project is shown beside a slowly turning 3D object drawn in characters.",
     "items": {
       "stack.title": {
-        "say": "Heading of the work section: his current work, from the products people use down to the compiler; natural English with 'from' and 'to'; make no claim that the projects build on each other; no colon",
+        "say": "Heading of the work section, short and natural, such as my work from the apps people use down to the compiler; no colon",
         "max": 36
       },
       "stack.rail": {
@@ -233,7 +233,7 @@
         "max": 50
       },
       "code.intro": {
-        "say": "One or two sentences: before it was a compiler for Rust, Ori was a language he designed; in it the test block names the function it tests",
+        "say": "Two short sentences. Ori first was a programming language of his own design, and this is a test written in it. In that language a test block names the function it tests",
         "max": 170
       },
       "code.comment": {
@@ -1144,11 +1144,11 @@
         "max": 50
       },
       "term.printout": {
-        "say": "Name of the light colour scheme, one word",
+        "say": "The single word light, naming the light colour scheme, lower case",
         "max": 14
       },
       "term.carbon": {
-        "say": "Name of the dark colour scheme, one or two words",
+        "say": "The single word dark, naming the dark colour scheme, lower case",
         "max": 16
       },
       "term.sudo.yes": {
@@ -1225,7 +1225,7 @@
         "max": 90
       },
       "egg.summon": {
-        "say": "Caption: a giant head of Eric rises over the horizon to defend the portfolio",
+        "say": "Caption, first person: a giant copy of my own head rises over the horizon to defend the portfolio",
         "max": 90
       },
       "egg.fight.hint": {
@@ -1261,7 +1261,7 @@
         "max": 50
       },
       "egg.error.help": {
-        "say": "Under it: the robot gives up on Ori and tries rustc instead",
+        "say": "Under it, short and comic: not waiting for Ori to learn that, the robot turns to rustc",
         "max": 70
       },
       "egg.lament": {
@@ -1317,7 +1317,7 @@
         "max": 110
       },
       "egg.told.3": {
-        "say": "Told version, sentence 3: Eric's giant head rises and fires lasers from its glasses",
+        "say": "Told version, sentence 3, first person: a giant copy of my head rises and fires lasers from its glasses",
         "max": 90
       },
       "egg.told.4": {
@@ -1333,7 +1333,7 @@
         "max": 30
       },
       "egg.gravity": {
-        "say": "Caption: the robot flips gravity, as an improvement to the page",
+        "say": "Caption: the robot turns gravity upside down and calls that an improvement",
         "max": 70
       },
       "egg.won": {

@@ -37,7 +37,7 @@ export class Stage {
   width = 0;
   height = 0;
   ratio = 1;
-  readonly pointer: Pointer = { x: 0, y: 0, dx: 0, dy: 0, down: false, pressed: false, idle: 0, touch: false };
+  readonly pointer: Pointer = { x: 0, y: 0, dx: 0, dy: 0, down: false, pressed: false, idle: 0, touch: matchMedia('(pointer: coarse)').matches };
   space = false;
   private sprites = new Map<string, HTMLCanvasElement>();
   private listening = new AbortController();

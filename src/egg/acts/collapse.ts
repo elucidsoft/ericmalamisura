@@ -6,11 +6,11 @@ import { spread } from './math';
 /** What pulls on the letters, from which second on. */
 const PHASES = [
   { from: 0, gravityX: 0, gravityY: 1500, whirl: 0 },
-  { from: 7.5, gravityX: 0, gravityY: -1300, whirl: 0, say: 'egg.gravity', sound: 'flip' as const },
-  { from: 10.5, gravityX: 1300, gravityY: 250, whirl: 0, sound: 'flip' as const },
-  { from: 13, gravityX: 0, gravityY: 0, whirl: 2800, sound: 'whirl' as const },
+  { from: 5.5, gravityX: 0, gravityY: -1300, whirl: 0, say: 'egg.gravity', sound: 'flip' as const },
+  { from: 7.5, gravityX: 1300, gravityY: 250, whirl: 0, sound: 'flip' as const },
+  { from: 9.5, gravityX: 0, gravityY: 0, whirl: 2800, sound: 'whirl' as const },
 ];
-const LENGTH = 16;
+const LENGTH = 12.5;
 const REACH = 70;
 
 export function collapse(): Act {

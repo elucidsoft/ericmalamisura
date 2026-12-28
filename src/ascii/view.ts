@@ -32,6 +32,8 @@ const FRAME = 1000 / 30;
 const EYE = 9;
 /** Room left round a fitted object, as a share of the canvas. */
 const ROOM = 0.9;
+/** How far a hand can turn a swaying drawing from the pose it reads best in. */
+const SWING = 0.8;
 
 export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: ViewOptions) {
   const context = canvas.getContext('2d');
@@ -67,6 +69,12 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
       bounds = { across: Math.max(above.across, below.across), up: Math.max(above.up, below.up) };
     }
     return bounds;
+  };
+
+  const within = (turn: number) => {
+    if (!options.rock) return turn;
+    const rest = options.yaw ?? 0;
+    return Math.max(rest - SWING, Math.min(rest + SWING, turn));
   };
 
   const readTheme = () => {
@@ -138,7 +146,7 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
       if (grid && printed >= grid.rows) printed = Infinity;
     } else if (!dragging && !held && !motionOff()) {
       const pace = options.linger ? 0.45 + 1.25 * (1 - Math.cos(yaw)) : 1;
-      yaw += ((options.spin ?? 0) * pace + spin) * elapsed;
+      yaw = within(yaw + ((options.spin ?? 0) * pace + spin) * elapsed);
       spin *= Math.pow(0.12, elapsed);
       if (options.rock && Math.abs(spin) < 0.4) {
         // Ease back to the pose it reads best in, and sway about it.
@@ -171,7 +179,7 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
   canvas.addEventListener('pointermove', (event) => {
     if (!dragging) return;
     const dx = event.clientX - lastX;
-    yaw += dx * 0.012;
+    yaw = within(yaw + dx * 0.012);
     pitch = Math.max(-0.6, Math.min(0.6, pitch + (event.clientY - lastY) * 0.006));
     spin = (dx * 0.012) / Math.max(0.016, (event.timeStamp - lastT) / 1000);
     lastX = event.clientX;
@@ -196,7 +204,7 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
     if (!step) return;
     event.preventDefault();
     held = true;
-    yaw += step[0];
+    yaw = within(yaw + step[0]);
     pitch = Math.max(-0.6, Math.min(0.6, pitch + step[1]));
     dirty = true;
   });

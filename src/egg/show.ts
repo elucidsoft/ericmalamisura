@@ -208,7 +208,7 @@ export async function playShow(): Promise<void> {
         const last = acts.at(-1);
         finishAct();
         // The page has not come apart yet: tell what would have happened.
-        if (!show.letters.length || !last) return tell('egg.again');
+        if (!show.letters.length || !last) return tell('egg.again', 'egg.ending');
         acts = [last];
         start();
       });
@@ -250,7 +250,7 @@ export async function playShow(): Promise<void> {
     }
 
     /** The story in words, for those who would rather not watch things fly about. */
-    function tell(watch: string) {
+    function tell(watch: string, opening = 'egg.calm') {
       halt();
       putBack();
       others.forEach(({ node }) => node.setAttribute('inert', ''));
@@ -262,7 +262,7 @@ export async function playShow(): Promise<void> {
       caption.textContent = '';
       note.textContent = '';
       const words = document.createElement('p');
-      words.textContent = text('egg.calm');
+      words.textContent = text(opening);
       const story = document.createElement('ol');
       for (let i = 1; i <= 5; i++) {
         const line = document.createElement('li');

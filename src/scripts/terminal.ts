@@ -55,11 +55,17 @@ export function initTerminal(wakeRobot: () => void) {
   };
   const close = () => root.close();
 
-  /** A project by its name or slug, however it is spaced, dotted or capitalised. */
+  /**
+   * A project by its name or slug, however it is spaced, dotted or capitalised;
+   * or by the start of one, where only one project begins that way.
+   */
   const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
   const find = (words: string[]) => {
     const key = plain(words.join(''));
-    return key ? data.projects.find((p) => plain(p.slug) === key || plain(p.name) === key) : undefined;
+    if (!key) return undefined;
+    const matching = (test: (name: string) => boolean) => data.projects.filter((p) => test(plain(p.slug)) || test(plain(p.name)));
+    const begun = matching((name) => name.startsWith(key));
+    return matching((name) => name === key)[0] ?? (begun.length === 1 ? begun[0] : undefined);
   };
   const go = (url: string) => {
     print(url);

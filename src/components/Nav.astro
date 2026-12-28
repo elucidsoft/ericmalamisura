@@ -60,8 +60,14 @@ import { t } from '../content/text';
     font-weight: 500;
     text-decoration-color: transparent;
   }
-  .nav__links a:hover {
-    text-decoration-color: currentColor;
+  @media (hover: hover) {
+    .nav__links a:hover {
+      text-decoration-color: currentColor;
+    }
+    .nav__tool:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
   }
   .nav__tools {
     display: flex;
@@ -93,10 +99,6 @@ import { t } from '../content/text';
     .nav__motion {
       display: none;
     }
-  }
-  .nav__tool:hover {
-    background: var(--ink);
-    color: var(--paper);
   }
   .nav__day,
   :global(html[data-theme='night']) .nav__night {

@@ -76,7 +76,7 @@ async function watch(page, before, shot) {
 
   await until(page, 'collapse', 2.2);
   await shot('02-collapse');
-  await until(page, 'collapse', 5);
+  await until(page, 'collapse', 3.6);
   // Grab a handful off the floor and fling it.
   await page.mouse.move(width * 0.3, height - 40);
   await page.mouse.down();
@@ -84,9 +84,9 @@ async function watch(page, before, shot) {
   await page.mouse.move(width * 0.65, height * 0.3, { steps: 6 });
   await shot('03-grabbed');
   await page.mouse.up();
-  await until(page, 'collapse', 9);
+  await until(page, 'collapse', 6.6);
   await shot('04-gravity');
-  await until(page, 'collapse', 14.8);
+  await until(page, 'collapse', 11.5);
   await shot('05-whirl');
 
   await until(page, 'assemble', 2.4);

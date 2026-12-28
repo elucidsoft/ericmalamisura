@@ -92,7 +92,7 @@ export function fight(): Act {
       if ((pointer.down || pointer.pressed || stage.space || alone) && cooldown <= 0) {
         cooldown = alone ? 0.42 : 0.17;
         LENSES.forEach((_, lens) => bolts.push({ lens, x: aim.x, y: aim.y, gone: 0, landed: false }));
-        stats.shots += 1;
+        if (!alone) stats.shots += 1;
         show.sound.play('zap');
       }
 

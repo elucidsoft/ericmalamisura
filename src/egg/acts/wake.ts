@@ -2,7 +2,7 @@
 import type { Act, Show } from '../show-types';
 import { between, ease } from './math';
 
-const PATIENCE = 12;
+const PATIENCE = 9;
 
 export function wake(): Act {
   let answeredAt: number | null = null;

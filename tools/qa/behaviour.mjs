@@ -84,6 +84,10 @@ await check('terminal commands take names as shown and say what is wrong', async
   const without = names.find((p) => !p.url);
   if (without) assert.match((await command(page, `visit ${without.name}`)).join(' '), new RegExp(without.slug));
   const spaced = names.find((p) => p.slug === 'cloudlayer-io');
+  await Promise.all([page.waitForNavigation(), page.type('[data-terminal-input]', 'open cloudlayer\n')]);
+  assert.match(page.url(), /\/work\/cloudlayer-io\/$/, 'a short name was not taken');
+  await open(page);
+  await page.keyboard.press('Backquote');
   await Promise.all([page.waitForNavigation(), page.type('[data-terminal-input]', `open ${spaced.name.toUpperCase()}\n`)]);
   assert.match(page.url(), /\/work\/cloudlayer-io\/$/);
 });
@@ -155,9 +159,41 @@ await check('the robot show cannot be opened under, and skipping at once still t
   const buttons = await page.$$('.show__bar .show__button');
   await buttons[1].click();
   await page.waitForSelector('.show__panel li');
+  const [said, calm] = await page.evaluate(() => [
+    document.querySelector('.show__panel p').textContent,
+    JSON.parse(document.getElementById('egg-text').textContent)['egg.calm'],
+  ]);
+  assert.notEqual(said, calm, 'skipping spoke of reduced motion to someone who did not ask for it');
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.querySelector('.show'), { polling: 'raf' });
   assert.equal(await page.evaluate(() => document.activeElement?.matches('[data-robot]')), true, 'focus was not handed back');
+});
+
+await check('a drawing dragged hard never turns edge on', async (page) => {
+  await open(page);
+  const canvas = await page.waitForSelector('canvas[data-model]');
+  await canvas.scrollIntoView();
+  await page.waitForFunction(() => document.querySelector('canvas[data-model]').dataset.pose, { polling: 'raf' });
+  const box = await canvas.boundingBox();
+  const middle = box.y + box.height / 2;
+  for (const way of [1, -1]) {
+    await page.mouse.move(box.x + box.width / 2, middle);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + way * 600, middle, { steps: 20 });
+    await settled(page);
+    await settled(page);
+    const turned = Number(await page.$eval('canvas[data-model]', (node) => node.dataset.pose));
+    await page.mouse.up();
+    assert.ok(Math.abs(turned - 0.25) <= 0.81, `turned to ${turned}`);
+  }
+});
+
+await check('the link back to the top goes all the way', async (page) => {
+  await open(page, '/contact/');
+  await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await page.click('footer a[href="#top"]');
+  await page.waitForFunction(() => scrollY === 0, { polling: 'raf', timeout: 10_000 });
 });
 
 await browser.close();
