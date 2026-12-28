@@ -14,3 +14,7 @@ pnpm-debug.log*
 
 .agents/
 .codex/
+.local/
+head-photos/
+CLAUDE.local.md
+.claude/scheduled_tasks.lock
