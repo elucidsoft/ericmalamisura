@@ -8,9 +8,21 @@ let last = 0;
 function run(now: number) {
   const elapsed = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
   last = now;
-  for (const tick of [...ticks]) tick(now, elapsed);
-  frame = ticks.size ? requestAnimationFrame(run) : 0;
-  if (!frame) last = 0;
+  // Ask for the next frame first: a tick that throws must not stop the others.
+  frame = requestAnimationFrame(run);
+  for (const tick of [...ticks]) {
+    try {
+      tick(now, elapsed);
+    } catch (error) {
+      ticks.delete(tick);
+      console.error(error);
+    }
+  }
+  if (!ticks.size) {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    last = 0;
+  }
 }
 
 export function onFrame(tick: Tick): () => void {

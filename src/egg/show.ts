@@ -1,2 +1,262 @@
-/** The robot's show. */
-export async function playShow(): Promise<void> {}
+/**
+ * The robot's show: a full-window stage over the page. It never changes the
+ * page's content, and leaving at any moment puts everything back as it was.
+ */
+import './show.css';
+import { loadCloud } from '../ascii/cloud';
+import { onFrame } from '../ascii/clock';
+import { robot } from '../ascii/models';
+import { assemble } from './acts/assemble';
+import { collapse } from './acts/collapse';
+import { fight } from './acts/fight';
+import { refuse } from './acts/refuse';
+import { restore } from './acts/restore';
+import { summon } from './acts/summon';
+import { wake } from './acts/wake';
+import { Figure } from './figure';
+import { Mech } from './mech';
+import type { Act, Show } from './show-types';
+import { Sound } from './sound';
+import { Stage } from './stage';
+
+function element<K extends keyof HTMLElementTagNameMap>(tag: K, name: string): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  node.className = name;
+  return node;
+}
+
+/** Put an element's style attribute back exactly as it was. */
+function restyle(node: Element, style: string | null): void {
+  // Written first: Chrome leaves an empty attribute when one it has not yet
+  // written out is removed.
+  node.setAttribute('style', style ?? '');
+  if (style === null) node.removeAttribute('style');
+}
+
+/** Resolves once the show has been closed and the page is itself again. */
+export async function playShow(): Promise<void> {
+  const island = document.getElementById('egg-text');
+  if (!island) return;
+  const lines: Record<string, string> = JSON.parse(island.textContent || '{}');
+  const text: Show['text'] = (key, slots = {}) =>
+    (lines[key] ?? '').replace(/\{([a-z]+)\}/g, (whole, name) => String(slots[name] ?? whole));
+
+  const headCloud = await loadCloud('/head.bin');
+  await document.fonts.load('700 16px "IBM Plex Mono"');
+
+  const opener = document.activeElement as HTMLElement | null;
+  const robotButton = document.querySelector('[data-robot]')?.getBoundingClientRect();
+  const onScreen = robotButton && robotButton.top < window.innerHeight && robotButton.bottom > 0;
+
+  const root = element('div', 'show');
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-modal', 'true');
+  root.setAttribute('aria-label', text('egg.stage'));
+  const canvas = element('canvas', 'show__canvas');
+  const bar = element('div', 'show__bar');
+  const note = element('p', 'show__note');
+  const caption = element('p', 'show__caption');
+  caption.setAttribute('aria-live', 'polite');
+  const panel = element('div', 'show__panel');
+  panel.hidden = true;
+  root.append(canvas, bar, note, caption, panel);
+
+  // Everything outside the stage is out of reach while it is up.
+  const others = [...document.body.children].map((node) => ({
+    node: node as HTMLElement,
+    style: node.getAttribute('style'),
+    inert: node.hasAttribute('inert'),
+  }));
+  const scroll = document.documentElement.getAttribute('style');
+  document.documentElement.style.overflow = 'hidden';
+  document.documentElement.dataset.show = 'on';
+  document.body.append(root);
+  others.forEach(({ node }) => node.setAttribute('inert', ''));
+
+  const putBack = () => {
+    for (const { node, style, inert } of others) {
+      restyle(node, style);
+      if (!inert) node.removeAttribute('inert');
+    }
+  };
+
+  const stage = new Stage(canvas);
+  const sound = new Sound();
+  const night = document.documentElement.dataset.theme === 'night';
+
+  const button = (key: string, press: () => void) => {
+    const node = element('button', 'show__button');
+    node.type = 'button';
+    node.textContent = text(key);
+    node.addEventListener('click', press);
+    return node;
+  };
+
+  const show: Show = {
+    stage,
+    sound,
+    colours: stage.page,
+    night,
+    letters: [],
+    planks: [],
+    mech: new Mech(),
+    head: new Figure(headCloud, 4.25),
+    robot: new Figure(robot(), 3.5),
+    from: onScreen
+      ? { x: robotButton.left + robotButton.width / 2, y: robotButton.top + robotButton.height / 2 }
+      : { x: stage.width - 50, y: stage.height - 40 },
+    stats: { letters: 0, shots: 0 },
+    text,
+    say(key, slots) {
+      caption.textContent = text(key, slots);
+    },
+    note(line) {
+      if (note.textContent !== line) note.textContent = line;
+    },
+    panel(...content) {
+      panel.replaceChildren(...content);
+      panel.hidden = !content.length;
+    },
+    button,
+    hidePage() {
+      others.forEach(({ node }) => (node.style.visibility = 'hidden'));
+    },
+    quake(strength) {
+      stage.quake(strength);
+    },
+  };
+
+  return new Promise((closed) => {
+    let acts: Act[] = [];
+    let act: Act | null = null;
+    let at = 0;
+    let stop: (() => void) | null = null;
+
+    const finishAct = () => {
+      act?.end?.(show);
+      act = null;
+    };
+
+    const halt = () => {
+      stop?.();
+      stop = null;
+      finishAct();
+    };
+
+    const close = () => {
+      halt();
+      stage.dispose();
+      sound.close();
+      root.remove();
+      putBack();
+      restyle(document.documentElement, scroll);
+      delete document.documentElement.dataset.show;
+      window.removeEventListener('keydown', escape, true);
+      opener?.focus({ preventScroll: true });
+      closed();
+    };
+
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+    };
+    window.addEventListener('keydown', escape, true);
+
+    /** The page is back and a note says what that was. */
+    const ending = () => {
+      halt();
+      putBack();
+      others.forEach(({ node }) => node.setAttribute('inert', ''));
+      root.dataset.act = 'end';
+      root.classList.add('show--over');
+      canvas.style.transform = '';
+      bar.replaceChildren();
+      caption.textContent = '';
+      note.textContent = '';
+      const title = document.createElement('p');
+      title.textContent = text('egg.ending');
+      const stats = document.createElement('p');
+      stats.textContent = text('egg.stats', show.stats);
+      const again = button('egg.again', play);
+      show.panel(title, stats, again, button('egg.done', close));
+      again.focus({ preventScroll: true });
+    };
+
+    const start = () => {
+      act = acts.shift() ?? null;
+      at = 0;
+      if (!act) return ending();
+      root.dataset.act = act.name;
+      root.dataset.at = '0';
+      act.start?.(show);
+    };
+
+    const controls = () => {
+      const noise = button(sound.on ? 'egg.sound.off' : 'egg.sound.on', () => {
+        noise.textContent = text(sound.toggle() ? 'egg.sound.off' : 'egg.sound.on');
+      });
+      const skip = button('egg.skip', () => {
+        if (act?.name === 'restore') return;
+        const last = acts.at(-1);
+        finishAct();
+        // Nothing to bring home if the page has not come apart yet.
+        if (!show.letters.length || !last) return close();
+        acts = [last];
+        start();
+      });
+      bar.replaceChildren(noise, skip, button('egg.exit', close));
+      return skip;
+    };
+
+    function play() {
+      root.classList.remove('show--over');
+      show.panel();
+      others.forEach(({ node }) => (node.style.visibility = ''));
+      show.letters = [];
+      show.planks = [];
+      show.stats = { letters: 0, shots: 0 };
+      show.mech = new Mech();
+      acts = [wake(), collapse(), assemble(), summon(), fight(), refuse(), restore()];
+      controls().focus({ preventScroll: true });
+      start();
+      stop = onFrame((_now, elapsed) => {
+        if (!act) return;
+        at += elapsed;
+        // Read by the tests, to look at a given moment of a given act.
+        root.dataset.at = at.toFixed(1);
+        // Nobody is left in front of a hidden page: a show that fails closes.
+        try {
+          stage.begin(elapsed);
+          const over = act.frame(show, elapsed, at);
+          stage.end(elapsed);
+          if (over) {
+            finishAct();
+            start();
+          }
+        } catch (error) {
+          console.error('the show failed', error);
+          close();
+        }
+      });
+    }
+
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return play();
+
+    // For those who would rather not watch things fly about: the story in words.
+    root.dataset.act = 'told';
+    root.classList.add('show--over');
+    const words = document.createElement('p');
+    words.textContent = text('egg.calm');
+    const story = document.createElement('ol');
+    for (let i = 1; i <= 5; i++) {
+      const line = document.createElement('li');
+      line.textContent = text(`egg.told.${i}`);
+      story.append(line);
+    }
+    const done = button('egg.done', close);
+    show.panel(words, story, button('egg.told.play', play), done);
+    done.focus({ preventScroll: true });
+  });
+}

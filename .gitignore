@@ -27,3 +27,10 @@ src/content/copy.private.stamp.json
 /*.zip
 *.glb
 __pycache__/
+
+# Photos and scans left in the root are the person's own; they are never published.
+/*.jpg
+/*.jpeg
+/*.png
+/*.heic
+/*.xmp

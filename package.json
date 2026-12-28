@@ -6,11 +6,12 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "node tools/copy/check.mjs && astro build",
+    "build": "npm run check && astro build",
     "preview": "astro preview",
     "astro": "astro",
     "copy": "node tools/copy/write.mjs",
-    "test": "node --test tools/copy/*.test.mjs"
+    "test": "node --test tools/copy/*.test.mjs",
+    "check": "node tools/copy/check.mjs && tsc --noEmit"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.4.0",
@@ -20,6 +21,7 @@
     "astro": "^5.13.0"
   },
   "devDependencies": {
-    "puppeteer-core": "^26.3.0"
+    "puppeteer-core": "^26.3.0",
+    "typescript": "^5.9.3"
   }
 }

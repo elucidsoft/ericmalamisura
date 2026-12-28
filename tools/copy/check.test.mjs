@@ -37,6 +37,11 @@ test('a changed brief, a lost slot and a long line are refused', () => {
   assert.match(auditSet(stale, ok, stampFor(ok)).join(), /brief changed/);
 });
 
+test('talk of vibe coding is refused', () => {
+  const source = written('{name} vibe coded it');
+  assert.match(auditSet(briefs, source, stampFor(source)).join(), /worn-out word "vibe"/);
+});
+
 test('prose typed into a template is refused', () => {
   assert.deepEqual(literalProse('---\n---\n<p>Read my work</p>', 'astro'), ['Read my work']);
   assert.deepEqual(literalProse('---\n---\n<img alt="A portrait" />', 'astro'), ['A portrait']);

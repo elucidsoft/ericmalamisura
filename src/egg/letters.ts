@@ -1,0 +1,230 @@
+/**
+ * Every letter of the page as a loose thing. The page itself is only measured;
+ * nothing in it is changed.
+ */
+import { MONO, type Palette, type Stage } from './stage';
+
+export interface Letter {
+  glyph: string;
+  font: string;
+  size: number;
+  colour: string;
+  /** Where it belongs, in the window's coordinates. */
+  homeX: number;
+  homeY: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  angle: number;
+  spin: number;
+  /** home: still on the page. loose: falling. held: owned by whoever moves it. */
+  state: 'home' | 'loose' | 'held';
+  /** Seconds after the collapse starts before it lets go. */
+  delay: number;
+  /** How far above the floor it comes to rest, so that letters pile up. */
+  rest: number;
+  grabbed: boolean;
+  offsetX: number;
+  offsetY: number;
+}
+
+/** A box on the page: a card, a button, the header. */
+export interface Plank {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  homeX: number;
+  homeY: number;
+  vy: number;
+  angle: number;
+  spin: number;
+  delay: number;
+  /** What was drawn on it, for a canvas that leaves the page. */
+  picture?: HTMLCanvasElement;
+}
+
+const LIMIT = 3200;
+const SKIP = 'script, style, noscript, template, .show, .term, .sr-only, .skip'; // not-copy: selectors
+const BOXES = '.project, .button, .nav__tool, table, aside, .code, .rail a, .files a, dl, form, .layer__head, canvas.ascii'; // not-copy: selectors
+
+const loose = (homeX: number, homeY: number) => ({
+  homeX,
+  homeY,
+  x: homeX,
+  y: homeY,
+  vx: 0,
+  vy: 0,
+  angle: 0,
+  spin: 0,
+});
+
+/** Measure every visible character of the document, on screen or not. */
+export function collectLetters(height: number): Letter[] {
+  const near: Letter[] = [];
+  const far: Letter[] = [];
+  const range = document.createRange();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent = node.parentElement;
+    const text = node.textContent ?? '';
+    if (!parent || !text.trim() || parent.closest(SKIP) || !parent.checkVisibility()) continue;
+    const style = getComputedStyle(parent);
+    if (style.visibility === 'hidden') continue;
+    const size = Math.min(parseFloat(style.fontSize), 140);
+    const font = `${style.fontStyle} ${style.fontWeight} ${size}px ${style.fontFamily}`;
+    for (let i = 0; i < text.length; i++) {
+      if (/\s/.test(text[i])) continue;
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      const box = range.getBoundingClientRect();
+      if (!box.width) continue;
+      const letter: Letter = {
+        glyph: text[i],
+        font,
+        size,
+        colour: style.color,
+        ...loose(box.left + box.width / 2, box.top + box.height / 2),
+        state: 'home',
+        delay: 0,
+        rest: 0,
+        grabbed: false,
+        offsetX: 0,
+        offsetY: 0,
+      };
+      (box.bottom > 0 && box.top < height ? near : far).push(letter);
+    }
+  }
+  // All that can be seen, and an even share of the rest to rain down on it.
+  const room = Math.max(0, LIMIT - near.length);
+  const step = Math.max(1, far.length / Math.max(1, room));
+  for (let i = 0; i < far.length && near.length < LIMIT; i += step) near.push(far[Math.floor(i)]);
+  return near;
+}
+
+function snapshot(element: Element): HTMLCanvasElement | undefined {
+  if (!(element instanceof HTMLCanvasElement) || !element.width) return undefined;
+  const picture = document.createElement('canvas');
+  picture.width = element.width;
+  picture.height = element.height;
+  picture.getContext('2d')!.drawImage(element, 0, 0);
+  return picture;
+}
+
+export function collectPlanks(height: number): Plank[] {
+  return [...document.querySelectorAll<HTMLElement>(BOXES)]
+    .map((element) => ({ box: element.getBoundingClientRect(), picture: snapshot(element) }))
+    .filter(({ box }) => box.width && box.bottom > 0 && box.top < height)
+    .map(({ box, picture }) => ({
+      picture,
+      x: box.left + box.width / 2,
+      y: box.top + box.height / 2,
+      homeX: box.left + box.width / 2,
+      homeY: box.top + box.height / 2,
+      width: box.width,
+      height: box.height,
+      vy: 0,
+      angle: 0,
+      spin: 0,
+      delay: 0,
+    }));
+}
+
+/** A letter that was never on the page, such as one knocked off the robot. */
+export function chip(glyph: string, x: number, y: number, size: number, colour: string): Letter {
+  return {
+    glyph,
+    font: `600 ${size}px ${MONO}`,
+    size,
+    colour,
+    ...loose(x, y),
+    // It has no place on the page: when everything goes home it leaves upward.
+    homeY: -100,
+    state: 'loose',
+    delay: 0,
+    rest: Math.random() ** 2 * 60,
+    grabbed: false,
+    offsetX: 0,
+    offsetY: 0,
+  };
+}
+
+export interface World {
+  width: number;
+  height: number;
+  gravityX: number;
+  gravityY: number;
+  /** Strength of the whirl about its middle. */
+  whirl: number;
+}
+
+export function fall(letter: Letter, world: World, dt: number): void {
+  if (letter.state !== 'loose' || letter.grabbed) return;
+  letter.vx += world.gravityX * dt;
+  letter.vy += world.gravityY * dt;
+  if (world.whirl) {
+    const dx = world.width / 2 - letter.x;
+    const dy = world.height / 2 - letter.y;
+    const distance = Math.hypot(dx, dy) || 1;
+    letter.vx += ((dx - dy * 1.6) / distance) * world.whirl * dt;
+    letter.vy += ((dy + dx * 1.6) / distance) * world.whirl * dt;
+    letter.vx *= 1 - 1.4 * dt;
+    letter.vy *= 1 - 1.4 * dt;
+  }
+  letter.x += letter.vx * dt;
+  letter.y += letter.vy * dt;
+  letter.angle += letter.spin * dt;
+
+  const margin = 6;
+  const floor = world.height - margin - (world.gravityY > 0 ? letter.rest : 0);
+  const ceiling = margin + (world.gravityY < 0 ? letter.rest : 0);
+  const bounce = (speed: number) => (Math.abs(speed) < 60 ? 0 : -speed * 0.32);
+  if (letter.y > floor && letter.vy >= 0) {
+    letter.y = floor;
+    letter.vy = bounce(letter.vy);
+    letter.vx *= 0.82;
+    letter.spin *= 0.7;
+  } else if (letter.y < ceiling && letter.vy < 0 && world.gravityY < 0) {
+    letter.y = ceiling;
+    letter.vy = bounce(letter.vy);
+    letter.vx *= 0.82;
+    letter.spin *= 0.7;
+  }
+  if (letter.x < margin) {
+    letter.x = margin;
+    letter.vx = Math.abs(letter.vx) * 0.4;
+  } else if (letter.x > world.width - margin) {
+    letter.x = world.width - margin;
+    letter.vx = -Math.abs(letter.vx) * 0.4;
+  }
+}
+
+export function drawLetters(stage: Stage, letters: Letter[]): void {
+  for (const letter of letters) {
+    if (letter.y < -200 || letter.y > stage.height + 200) continue;
+    stage.stamp(stage.sprite(letter.glyph, letter.font, letter.size, letter.colour), letter.x, letter.y, letter.angle);
+  }
+  stage.flat();
+}
+
+export function drawPlanks(stage: Stage, planks: Plank[], colours: Palette): void {
+  const context = stage.context;
+  context.lineWidth = 2;
+  for (const plank of planks) {
+    if (plank.y - plank.height > stage.height) continue;
+    context.save();
+    context.translate(plank.x, plank.y);
+    context.rotate(plank.angle);
+    const [left, top] = [-plank.width / 2, -plank.height / 2];
+    if (plank.picture) {
+      context.drawImage(plank.picture, left, top, plank.width, plank.height);
+    } else {
+      context.fillStyle = colours.card;
+      context.fillRect(left, top, plank.width, plank.height);
+      context.strokeStyle = colours.ink;
+      context.strokeRect(left, top, plank.width, plank.height);
+    }
+    context.restore();
+  }
+}

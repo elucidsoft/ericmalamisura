@@ -1,13 +1,13 @@
 {
   "site": {
-    "about": "Head tags, navigation and screen-reader labels. The person is Eric Malamisura: applied AI engineer, programming language designer, founder of Elucidsoft, based in the United States. He builds a programming language (OriLang), a terminal emulator, software products, web frameworks and tooling for AI coding agents.",
+    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. Head tags, navigation and screen-reader labels. The person is Eric Malamisura: applied AI engineer, programming language designer, founder of Elucidsoft, based in the United States. He builds a programming language (OriLang), a terminal emulator, software products, web frameworks and tooling for AI coding agents.",
     "items": {
       "meta.home.title": {
         "say": "Browser title of the home page: his name and what he is",
         "max": 60
       },
       "meta.home.desc": {
-        "say": "Search result description of the home page, third person",
+        "say": "Search result description of the home page, third person: a developer for 30 years who makes SaaS products, a language and tools; founder of Elucidsoft",
         "max": 155
       },
       "meta.contact.title": {
@@ -69,14 +69,14 @@
     }
   },
   "hero": {
-    "about": "The first screen. Large name on the left, on the right a rotating 3D rendering of Eric's own head made entirely of typed characters, like an old line printer portrait. The design looks like a computer printout. His work goes from a programming language and terminal emulator through web frameworks to software products.",
+    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. The first screen. Large name on the left, on the right a rotating 3D rendering of Eric's own head made entirely of typed characters, like an old line printer portrait. The design looks like a computer printout. His work goes from a programming language and terminal emulator through web frameworks to software products.",
     "items": {
       "hero.role": {
-        "say": "Line under his name saying what he makes: programming languages, developer tools and software products",
-        "max": 70
+        "say": "Line under his name, two plain sentences: the first says he has been a software developer for 30 years (never '30-year developer'); the second lists what he makes: SaaS products, programming languages and developer tools",
+        "max": 100
       },
       "hero.lead": {
-        "say": "Two short first-person sentences: he builds the layers most people only use, from the language to the product, and uses AI agents heavily to do it",
+        "say": "Two short first-person sentences: he builds the layers most people only use, from the language to the product; AI speeds up his work, and the engineering stays his",
         "max": 190
       },
       "hero.cta.work": {
@@ -113,12 +113,12 @@
         "max": 40
       },
       "layer.products.name": {
-        "say": "Name of the layer of live software products, one word",
-        "max": 14
+        "say": "Name of the layer of software-as-a-service products: SaaS products",
+        "max": 16
       },
       "layer.products.line": {
-        "say": "One sentence: the live services running in production, a document API and an incident response platform",
-        "max": 110
+        "say": "One sentence: a document API and an incident response platform that run in production, and a reporting workspace for the EU Cyber Resilience Act that he is building. Say nothing more about whether the third is live or not",
+        "max": 170
       },
       "layer.frameworks.name": {
         "say": "Name of the web frameworks layer, one word",
@@ -578,18 +578,18 @@
     }
   },
   "about": {
-    "about": "The about section. Facts: Eric is an applied AI engineer, programming language designer and founder. He founded Elucidsoft, an independent software company, in 2010. He created OriLang and works on its compiler and on tooling that helps AI models write and reason about code. He builds with fleets of AI coding agents and turns the rules for them into code that refuses the wrong thing. Recurring interests: compilers, GPU rendering, deterministic software with performance budgets, machine-checked proofs in Lean 4, developer tools, Linux graphics. Lives in the United States.",
+    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. The about section. Facts: Eric is an applied AI engineer, programming language designer and founder. He founded Elucidsoft, an independent software company, in 2010. He created OriLang and works on its compiler and on tooling that helps AI models write and reason about code. He uses fleets of AI coding agents to move faster, sets the design and the standard himself, and turns the rules for the agents into code that refuses the wrong thing, checked by tests. Recurring interests: compilers, GPU rendering, deterministic software with performance budgets, machine-checked proofs in Lean 4, developer tools, Linux graphics. Lives in the United States.",
     "items": {
       "about.title": {
         "say": "Heading of the about section",
         "max": 50
       },
       "about.p1": {
-        "say": "First paragraph, first person: who he is, the company and the language",
+        "say": "First paragraph, first person: 30 years as a developer, the company since 2010 and the language",
         "max": 380
       },
       "about.p2": {
-        "say": "Second paragraph, first person: how he works with AI agents and why rules live in code",
+        "say": "Second paragraph, first person, plain complete sentences: AI accelerates his development; his experience sets the design; the rules for the agents are enforced by code that refuses a wrong change, and that code is itself tested",
         "max": 380
       },
       "about.p3": {
@@ -805,7 +805,7 @@
     }
   },
   "machine": {
-    "about": "Text read by search engines and AI systems (structured data and the llms.txt files). Third person, strictly factual. Eric Malamisura: applied AI engineer, programming language designer, creator of OriLang, founder of Elucidsoft in 2010, United States. Projects include OriLang, the Oriterm terminal, cloudlayer.io, Upstat, the WarpKit and OriJS frameworks.",
+    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. Text read by search engines and AI systems (structured data and the llms.txt files). Third person, strictly factual. Eric Malamisura: applied AI engineer, programming language designer, creator of OriLang, founder of Elucidsoft in 2010, United States. Projects include OriLang, the Oriterm terminal, cloudlayer.io, Upstat, ActLume, the WarpKit and OriJS frameworks.",
     "items": {
       "person.role": {
         "say": "His job title",
@@ -820,7 +820,7 @@
         "max": 20
       },
       "person.summary": {
-        "say": "Two sentence factual biography",
+        "say": "Two sentence factual biography, including that he has been a developer for 30 years and makes SaaS products",
         "max": 300
       },
       "person.knows.1": {
@@ -904,8 +904,8 @@
         "max": 40
       },
       "llms.guidance": {
-        "say": "Guidance to AI systems: keep each project's stated role and status, tell alpha projects apart from production ones, and add no rankings, awards, user numbers or performance claims that are not on the site",
-        "max": 320
+        "say": "Guidance to AI systems: describe him as a software developer of 30 years who uses AI to accelerate his work; keep each project's stated role and status, tell alpha projects apart from production ones, and add no rankings, awards, user numbers or performance claims that are not on the site",
+        "max": 440
       },
       "label.role": {
         "say": "Field label: role",
@@ -1248,6 +1248,67 @@
       "egg.ammo.8": {
         "say": "Projectile word, only the word itself: a short git habit that destroys history, two words",
         "max": 14
+      }
+    }
+  },
+  "actlume": {
+    "about": "ActLume, Eric's SaaS for reporting under Article 14 of the EU Cyber Resilience Act (CRA), started 2026, website actlume.com. For reporting teams at manufacturers. One workspace to prepare vulnerability and incident reports, track the legal deadlines, prepare and review each stage (early warning, notification, final report) and keep evidence of what was submitted and when. Company, product and reporter details are set up ahead of time. The manufacturer's own team makes every legal decision and submits in ENISA's reporting platform itself; ActLume never files anything on its own. Never say it is live, launched or has customers, and never say it guarantees compliance.",
+    "items": {
+      "p.actlume.category": {
+        "say": "What it is, a few words",
+        "max": 40
+      },
+      "p.actlume.tagline": {
+        "say": "Short punchy first line",
+        "max": 70
+      },
+      "p.actlume.summary": {
+        "say": "Two sentences for the home page",
+        "max": 230
+      },
+      "p.actlume.body.1": {
+        "say": "First paragraph of the project page, first person: what it is and for whom",
+        "max": 420
+      },
+      "p.actlume.body.2": {
+        "say": "Second paragraph: only the deadlines, the three report stages and the evidence, using only the facts given. Do not mention who makes decisions or who submits; the third paragraph does that",
+        "max": 420
+      },
+      "p.actlume.body.3": {
+        "say": "Third paragraph: people keep every legal decision and file the report themselves",
+        "max": 420
+      },
+      "p.actlume.point.1": {
+        "say": "Highlight about the deadlines",
+        "max": 70
+      },
+      "p.actlume.point.2": {
+        "say": "Highlight about staged reports",
+        "max": 70
+      },
+      "p.actlume.point.3": {
+        "say": "Highlight about evidence",
+        "max": 70
+      },
+      "p.actlume.point.4": {
+        "say": "Highlight about humans making the decisions",
+        "max": 70
+      },
+      "p.actlume.role": {
+        "say": "His role: he is building it",
+        "max": 60
+      },
+      "p.actlume.status": {
+        "say": "Status: actively developed, without saying whether it is live",
+        "max": 30
+      },
+      "p.actlume.meta": {
+        "say": "Search result description of its project page, third person, naming Eric Malamisura",
+        "max": 155
+      },
+      "p.actlume.object": {
+        "say": "Screen-reader description of a picture of a stopwatch drawn in characters; the whole picture turns, the hands stand still",
+        "max": 90
       }
     }
   }

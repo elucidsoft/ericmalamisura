@@ -69,7 +69,7 @@ const trailLd = {
           <div><dt>{t('page.role')}</dt><dd>{t(`${key}.role`)}</dd></div>
           <div><dt>{t('page.status')}</dt><dd>{t(`${key}.status`)}</dd></div>
           <div><dt>{t('page.years')}</dt><dd>{project.from} {t('page.to')} {t('page.present')}</dd></div>
-          <div><dt>{t('page.stack')}</dt><dd>{project.stack.join(', ')}</dd></div>
+          {project.stack.length > 0 && <div><dt>{t('page.stack')}</dt><dd>{project.stack.join(', ')}</dd></div>}
         </dl>
       </div>
 

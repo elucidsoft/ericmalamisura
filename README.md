@@ -24,6 +24,7 @@ linking to repository files or raw GitHub URLs.
 - OriTerminal: https://ericmalamisura.com/work/ori-term
 - cloudlayer.io: https://ericmalamisura.com/work/cloudlayer-io
 - Upstat: https://ericmalamisura.com/work/upstat-io
+- ActLume: https://ericmalamisura.com/work/actlume
 - WarpKit: https://ericmalamisura.com/work/warpkit
 - OriJS: https://ericmalamisura.com/work/orijs
 
@@ -58,6 +59,18 @@ npm ci
 npm run dev
 ```
 
+No sentence of the site is typed by hand. Facts and length limits are in
+`copy/briefs.json`; `npm run copy` has a language model write what is new or
+changed, and `npm run check` refuses hand edits, stale briefs and prose typed
+into templates.
+
+```sh
+npm run copy
+npm test
+node tools/qa/robot.mjs http://127.0.0.1:4321/ .local/qa/robot   # the easter egg, end to end
+node tools/card.mjs http://127.0.0.1:4321/                        # the social sharing card
+```
+
 ## Build
 
 ```sh
@@ -72,4 +85,4 @@ GitHub Pages should be configured with:
 - Source: `GitHub Actions`
 - Custom domain: `ericmalamisura.com`
 
-The canonical site URL is configured in `astro.config.mjs` and `src/consts.ts`.
+The canonical site URL is configured in `astro.config.mjs`.

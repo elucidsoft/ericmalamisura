@@ -20,7 +20,7 @@ export const hash = (value) => createHash('sha256').update(value).digest('hex');
 
 export const briefHash = (group, item) => hash(JSON.stringify([group.about, item.say, item.max]));
 
-const BANNED = /\b(cutting[- ]edge|passionate|leverag\w+|seamless\w*|robust|elevat\w+|delv\w+|game[- ]chang\w+|unlock\w*|empower\w*)\b/i;
+const BANNED = /\b(cutting[- ]edge|passionate|leverag\w+|seamless\w*|robust|elevat\w+|delv\w+|game[- ]chang\w+|unlock\w*|empower\w*|vibe\w*)\b/i;
 
 /** Why a written string does not satisfy its brief, or null. */
 export function fault(item, text) {

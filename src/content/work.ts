@@ -4,7 +4,7 @@
  */
 import type { ModelName } from '../ascii/models';
 
-export const LAYERS = ['worlds', 'engine', 'products', 'frameworks', 'tools', 'language'] as const;
+export const LAYERS = ['products', 'worlds', 'engine', 'frameworks', 'tools', 'language'] as const;
 export type Layer = (typeof LAYERS)[number];
 
 export interface Project {
@@ -26,6 +26,10 @@ const PUBLIC: Project[] = [
   {
     slug: 'upstat-io', name: 'Upstat', layer: 'products', model: 'pulse', from: 2022,
     stack: ['TypeScript', 'SvelteKit', 'PostgreSQL', 'Redis', 'Cloudflare'], url: 'https://upstat.io',
+  },
+  {
+    slug: 'actlume', name: 'ActLume', layer: 'products', model: 'deadline', from: 2026,
+    stack: [], url: 'https://actlume.com',
   },
   {
     slug: 'warpkit', name: 'WarpKit', layer: 'frameworks', model: 'states', from: 2026,

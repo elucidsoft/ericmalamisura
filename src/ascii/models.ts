@@ -229,6 +229,31 @@ function cloud(): Cloud {
   return shape.build();
 }
 
+/** A stopwatch running down to a filing deadline. */
+function deadline(): Cloud {
+  const shape = new Shape(13);
+  const face: Vec = [1, 0, 0];
+  const up: Vec = [0, 1, 0];
+  shape.disc([0, 0, 0.12], 1.12, [0, 0, 1], () => 0.9);
+  shape.disc([0, 0, -0.28], 1.12, [0, 0, -1], () => 0.5);
+  for (const z of [-0.28, -0.08, 0.12]) shape.ring([0, 0, z], 1.18, face, up, 0.11, 0.22);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const long = i % 3 === 0 ? 0.2 : 0.1;
+    shape.pipe([[Math.sin(a) * (0.95 - long), Math.cos(a) * (0.95 - long), 0.28], [Math.sin(a) * 0.95, Math.cos(a) * 0.95, 0.28]], 0.035, 0.1);
+  }
+  // The time already used up, and the hands.
+  shape.ring([0, 0, 0.3], 0.5, face, up, 0.09, 0.45, true, 0, Math.PI / 2);
+  shape.pipe([[0, 0, 0.34], [0, 0.82, 0.34]], 0.055, 0.1);
+  shape.pipe([[0, 0, 0.36], [0.62, 0.04, 0.36]], 0.055, 0.45, true);
+  shape.ball([0, 0, 0.38], 0.11, 0.2);
+  // The crown and the two buttons.
+  shape.pipe([[0, 1.26, -0.08], [0, 1.52, -0.08]], 0.09, 0.3);
+  shape.box([0, 1.6, -0.08], [0.42, 0.16, 0.3], 0.4, true);
+  for (const side of [-1, 1]) shape.pipe([[side * 0.88, 0.88, -0.08], [side * 1.04, 1.04, -0.08]], 0.09, 0.25);
+  return shape.build();
+}
+
 /** A globe with a heartbeat running round it. */
 function pulse(): Cloud {
   const shape = new Shape(11);
@@ -332,18 +357,19 @@ function swarm(): Cloud {
 /** A syntax tree, the way a compiler sees a line of code. */
 function tree(): Cloud {
   const shape = new Shape(29);
-  const root: Vec = [0, 1.25, 0];
-  shape.ball(root, 0.34, 0.45, true);
-  const branches: [Vec, Vec[]][] = [
-    [[-0.85, 0.15, 0.2], [[-1.35, -1.05, 0.55], [-0.5, -1.05, -0.35]]],
-    [[0.85, 0.15, -0.2], [[0.45, -1.05, 0.4], [1.35, -1.05, -0.55]]],
-  ];
-  for (const [node, leaves] of branches) {
-    shape.pipe([root, node], 0.045, 0.25);
-    shape.ball(node, 0.26, 0.6);
-    for (const leaf of leaves) {
-      shape.pipe([node, leaf], 0.04, 0.25);
-      shape.box(leaf, [0.36, 0.36, 0.36], 0.4, false, leaf[0]);
+  const root: Vec = [0, 1.45, 0];
+  shape.ball(root, 0.32, 0.45, true);
+  // Three ways round, so that it reads as a tree from any side.
+  const around = (angle: number, radius: number, y: number): Vec => [Math.cos(angle) * radius, y, Math.sin(angle) * radius];
+  for (let i = 0; i < 3; i++) {
+    const angle = (i / 3) * Math.PI * 2 + 0.4;
+    const node = around(angle, 0.95, 0.25);
+    shape.pipe([root, node], 0.04, 0.2);
+    shape.ball(node, 0.22, 0.8);
+    for (const side of [-0.42, 0.42]) {
+      const leaf = around(angle + side, 1.4, -1.05);
+      shape.pipe([node, leaf], 0.035, 0.2);
+      shape.box(leaf, [0.3, 0.3, 0.3], 0.45, false, -angle);
     }
   }
   return shape.build();
@@ -373,7 +399,7 @@ export function robot(): Cloud {
   return shape.build();
 }
 
-const MODELS = { planet, colony, mirror, cloud, pulse, states, modules, terminal, swarm, tree, robot };
+const MODELS = { planet, colony, mirror, cloud, pulse, deadline, states, modules, terminal, swarm, tree, robot };
 export type ModelName = keyof typeof MODELS;
 
 export const buildModel = (name: ModelName): Cloud => MODELS[name]();

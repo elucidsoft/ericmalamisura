@@ -15,7 +15,7 @@ export const GET: APIRoute = () => {
         `- ${t('label.status')}: ${t(`${key}.status`)}`,
         `- ${t('label.years')}: ${p.from} ${t('page.to')} ${t('page.present')}`,
         `- ${t('label.role')}: ${t(`${key}.role`)}`,
-        `- ${t('label.stack')}: ${p.stack.join(', ')}`,
+        ...(p.stack.length ? [`- ${t('label.stack')}: ${p.stack.join(', ')}`] : []),
       ].join('\n'),
       list(`${key}.body`).join('\n\n'),
       list(`${key}.point`).map((point) => `- ${point}`).join('\n'),
