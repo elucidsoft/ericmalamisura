@@ -11,7 +11,7 @@
     "astro": "astro",
     "copy": "node tools/copy/write.mjs",
     "test": "node --test tools/*.test.mjs tools/copy/*.test.mjs tools/head/*.test.mjs",
-    "check": "node tools/copy/check.mjs && tsc --noEmit"
+    "check": "node tools/copy/check.mjs && astro sync && tsc --noEmit"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.4.0",
