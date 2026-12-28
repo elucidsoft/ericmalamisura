@@ -218,17 +218,20 @@ function planet(): Cloud {
 /** A few houses on a round plot, with steam rising from the spring between them. */
 function colony(): Cloud {
   const shape = new Shape(5);
-  shape.disc([0, -0.8, 0], 1.75, [0, 1, 0], (r) => (r > 0.95 ? 0.2 : 0.92));
-  const houses: [number, number, number, number][] = [[-1.12, 0.1, 0.72, 0.66], [1.12, 0.1, 0.72, 0.66], [0, -1.15, 0.6, 0.5]];
-  for (const [x, z, wide, tall] of houses) {
-    shape.house(x, -0.8, z, wide, tall, 0.8);
-    shape.slab(x, -0.8 + tall * 0.3, wide * 0.26, tall * 0.56, z + wide / 2 + 0.03, 0.04, 0.12);
+  // The plot is only its rim, so that what stands on it is not lost in shading.
+  shape.ring([0, -0.8, 0], 1.75, [1, 0, 0], [0, 0, 1], 0.04, 0.25);
+  // A house at each side, drawn flat to the front: walls, a gable and a door.
+  for (const x of [-1.05, 1.05]) {
+    shape.stroke([[x - 0.45, -0.75], [x - 0.45, -0.05], [x + 0.45, -0.05], [x + 0.45, -0.75], [x - 0.45, -0.75]], 0.1, 0.018, 0.2);
+    shape.stroke([[x - 0.62, -0.05], [x, 0.56], [x + 0.62, -0.05]], 0.1, 0.045, 0.2, true);
+    shape.slab(x, -0.53, 0.22, 0.42, 0.14, 0.04, 0.12);
   }
-  shape.ring([0, -0.76, 0.35], 0.46, [1, 0, 0], [0, 0, 1], 0.05, 0.3);
-  // Three wavy lines, the usual sign for a hot spring.
-  for (const x of [-0.42, 0, 0.42]) {
-    const wave = Array.from({ length: 25 }, (_, i): [number, number] => [x + Math.sin((i / 24) * Math.PI * 2) * 0.12, -0.45 + (i / 24) * (x ? 1.2 : 1.65)]);
-    shape.stroke(wave, 0.35, 0.012, 0.55);
+  // The spring between them, and three curls of steam: the usual sign for it.
+  shape.ring([0, -0.74, 0.45], 0.42, [1, 0, 0], [0, 0, 1], 0.06, 0.3, true);
+  for (const x of [-0.3, 0, 0.3]) {
+    const tall = x ? 0.8 : 1.15;
+    const wave = Array.from({ length: 25 }, (_, i): [number, number] => [x + Math.sin((i / 24) * Math.PI * 2) * 0.11, -0.45 + (i / 24) * tall]);
+    shape.stroke(wave, 0.45, 0.012, 0.55);
   }
   return shape.build();
 }
@@ -236,31 +239,23 @@ function colony(): Cloud {
 /** A signalling mirror on a tripod: light comes in from the sun and leaves as a signal. */
 function mirror(): Cloud {
   const shape = new Shape(7);
-  const hub: Vec = [0, -0.72, 0];
-  for (const foot of [[-0.85, -1.65, 0.25], [0.85, -1.65, 0.25], [0, -1.65, -0.6]] as Vec[]) shape.pipe([hub, foot], 0.04, 0.2);
-  shape.pipe([hub, [0, -0.34, 0]], 0.06, 0.15);
-  // A round glass in a ring, held by a fork at its sides.
-  const centre: Vec = [0, 0.3, 0];
-  shape.disc(centre, 0.66, [0, 0, 1], () => 0.96);
-  shape.ring(centre, 0.68, [1, 0, 0], [0, 1, 0], 0.035, 0.3);
-  // The glint on the glass.
-  shape.stroke([[-0.34, 0.16], [0.08, 0.58]], 0.1, 0.03, 0.4);
-  shape.stroke([[-0.04, 0.08], [0.2, 0.32]], 0.1, 0.03, 0.4);
-  // The sun, the beam that arrives and the flash that leaves.
-  shape.plate((x, y) => Math.hypot(x + 1.45, y - 1.42) <= 0.24, [-1.72, -1.18, 1.15, 1.7], 0, 0.1, 0.3, true);
+  const hub: Vec = [0, -0.85, 0];
+  for (const foot of [[-0.7, -1.65, 0.25], [0.7, -1.65, 0.25], [0, -1.65, -0.6]] as Vec[]) shape.pipe([hub, foot], 0.045, 0.2);
+  shape.pipe([hub, [0, -0.62, 0]], 0.07, 0.15);
+  // A round glass in a wide frame.
+  const centre: Vec = [0, 0.2, 0];
+  shape.disc(centre, 0.8, [0, 0, 1], () => 0.96);
+  shape.ring(centre, 0.82, [1, 0, 0], [0, 1, 0], 0.06, 0.25);
+  // The sun, its ray down to the glass, and the flash sent on.
+  shape.disc([-1.25, 1.35, 0], 0.26, [0, 0, 1], () => 0.2, true, 0.035);
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
-    shape.stroke([[-1.45 + Math.cos(a) * 0.36, 1.42 + Math.sin(a) * 0.36], [-1.45 + Math.cos(a) * 0.5, 1.42 + Math.sin(a) * 0.5]], 0, 0.025, 0.3, true);
+    shape.stroke([[-1.25 + Math.cos(a) * 0.38, 1.35 + Math.sin(a) * 0.38], [-1.25 + Math.cos(a) * 0.54, 1.35 + Math.sin(a) * 0.54]], 0, 0.02, 0.3, true);
   }
-  // Light in dashes, so that neither beam reads as an arm.
-  const beam = ([x0, y0]: number[], [x1, y1]: number[]) => {
-    for (let i = 0; i < 4; i++) {
-      const at = (k: number): [number, number] => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k];
-      shape.stroke([at(i / 4), at((i + 0.55) / 4)], 0.12, 0.03, 0.3, true, i === 3 ? 1.5 : false);
-    }
-  };
-  beam([-1.06, 1.14], [-0.3, 0.6]);
-  beam([0.36, 0.64], [1.75, 1.36]);
+  shape.stroke([[-0.8, 0.98], [-0.14, 0.38]], 0.16, 0.025, 0.3, true, 0.9);
+  for (const [x, y] of [[1.55, 1.3], [1.7, 0.75], [1.05, 1.6]] as [number, number][]) {
+    shape.stroke([[0.14 + (x - 0.14) * 0.4, 0.34 + (y - 0.34) * 0.4], [x, y]], 0.16, 0.022, 0.3, true);
+  }
   return shape.build();
 }
 
