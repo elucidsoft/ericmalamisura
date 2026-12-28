@@ -41,6 +41,8 @@ export class Stage {
   space = false;
   private sprites = new Map<string, HTMLCanvasElement>();
   private listening = new AbortController();
+  /** Whether a turned letter has left the canvas turned. */
+  private turned = false;
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this.context = canvas.getContext('2d')!;
@@ -113,7 +115,7 @@ export class Stage {
 
   /** Start a frame on an empty canvas. */
   begin(elapsed: number): void {
-    this.context.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
+    this.flat();
     this.context.clearRect(0, 0, this.width, this.height);
     this.tremor = Math.max(0, this.tremor - elapsed);
     // The whole canvas element is moved, so that nothing drawn on it needs to know.
@@ -157,17 +159,27 @@ export class Stage {
     return sprite;
   }
 
-  /** Draw a sprite with its middle at x, y, turned and sized. */
-  stamp(sprite: HTMLCanvasElement, x: number, y: number, angle: number, scale = 1): void {
+  /** Draw a sprite with its middle at x, y, turned and sized, here or onto another canvas of this scale. */
+  stamp(sprite: HTMLCanvasElement, x: number, y: number, angle: number, scale = 1, onto = this.context): void {
+    const { ratio } = this;
+    // Upright letters need no transform of their own, which is what costs.
+    if (!angle && scale === 1 && onto === this.context) {
+      if (this.turned) this.flat();
+      const [wide, tall] = [sprite.width / ratio, sprite.height / ratio];
+      onto.drawImage(sprite, x - wide / 2, y - tall / 2, wide, tall);
+      return;
+    }
     const c = Math.cos(angle) * scale;
     const s = Math.sin(angle) * scale;
-    this.context.setTransform(c, s, -s, c, x * this.ratio, y * this.ratio);
-    this.context.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
+    onto.setTransform(c, s, -s, c, x * ratio, y * ratio);
+    onto.drawImage(sprite, -sprite.width / 2, -sprite.height / 2);
+    if (onto === this.context) this.turned = true;
   }
 
   /** Back to plain page coordinates after stamping. */
   flat(): void {
     this.context.setTransform(this.ratio, 0, 0, this.ratio, 0, 0);
+    this.turned = false;
   }
 
   dispose(): void {

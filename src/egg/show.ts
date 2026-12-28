@@ -14,6 +14,7 @@ import { restore } from './acts/restore';
 import { summon } from './acts/summon';
 import { wake } from './acts/wake';
 import { Figure } from './figure';
+import { Pile } from './letters';
 import { Mech } from './mech';
 import type { Act, Show } from './show-types';
 import { Sound } from './sound';
@@ -99,6 +100,7 @@ export async function playShow(): Promise<void> {
     night,
     letters: [],
     planks: [],
+    pile: new Pile(),
     mech: new Mech(),
     head: new Figure(headCloud, 4.25),
     robot: new Figure(robot(), 3.5),
@@ -216,6 +218,7 @@ export async function playShow(): Promise<void> {
       others.forEach(({ node }) => (node.style.visibility = ''));
       show.letters = [];
       show.planks = [];
+      show.pile = new Pile();
       show.stats = { letters: 0, shots: 0 };
       show.mech = new Mech();
       acts = [wake(), collapse(), assemble(), summon(), fight(), refuse(), restore()];

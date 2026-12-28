@@ -1,5 +1,4 @@
 /** A giant head comes up over the horizon. */
-import { drawLetters, fall } from '../letters';
 import { backdrop, place } from '../scene';
 import type { Act } from '../show-types';
 import { between, ease } from './math';
@@ -17,8 +16,7 @@ export function summon(): Act {
       mech.move(dt);
       backdrop(show, 1, t);
       const world = { width: stage.width, height: stage.height, gravityX: 0, gravityY: 1500, whirl: 0 };
-      for (const letter of show.letters) fall(letter, world, dt);
-      drawLetters(stage, show.letters.filter((l) => l.state === 'loose'));
+      show.pile.draw(stage, show.letters, world, dt);
       mech.draw(stage);
 
       const up = ease(t / 3.6);

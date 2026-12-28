@@ -1,6 +1,6 @@
 /** What every act of the show is given, and what it has to do. */
 import type { Figure } from './figure';
-import type { Letter, Plank } from './letters';
+import type { Letter, Pile, Plank } from './letters';
 import type { Mech } from './mech';
 import type { Sound } from './sound';
 import type { Palette, Stage } from './stage';
@@ -13,6 +13,8 @@ export interface Show {
   sound: Sound;
   letters: Letter[];
   planks: Plank[];
+  /** The letters on the floor, once the page is down. */
+  pile: Pile;
   mech: Mech;
   /** The visitor's host, as a giant head. */
   head: Figure;

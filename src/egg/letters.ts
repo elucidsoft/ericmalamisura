@@ -208,6 +208,46 @@ export function drawLetters(stage: Stage, letters: Letter[]): void {
   stage.flat();
 }
 
+/** A letter with nothing left to do but lie there. */
+const settled = (letter: Letter, world: World) =>
+  letter.y >= world.height - 8 - letter.rest &&
+  Math.abs(letter.vx) < 4 &&
+  Math.abs(letter.vy) < 40 &&
+  Math.abs(letter.spin) < 0.2;
+
+/**
+ * Loose letters on a world whose floor stays put. Each one that comes to rest is
+ * drawn once onto a sheet, so that thousands of them cost one picture a frame.
+ */
+export class Pile {
+  private sheet = document.createElement('canvas');
+  private laid = new WeakSet<Letter>();
+
+  /** Move what is still falling, and draw every loose letter. */
+  draw(stage: Stage, letters: Letter[], world: World, dt: number): void {
+    const { sheet } = this;
+    if (sheet.width !== stage.canvas.width || sheet.height !== stage.canvas.height) {
+      sheet.width = stage.canvas.width;
+      sheet.height = stage.canvas.height;
+      this.laid = new WeakSet();
+    }
+    const onto = sheet.getContext('2d')!;
+    const falling: Letter[] = [];
+    for (const letter of letters) {
+      if (letter.state !== 'loose' || this.laid.has(letter)) continue;
+      fall(letter, world, dt);
+      if (!settled(letter, world)) {
+        falling.push(letter);
+        continue;
+      }
+      this.laid.add(letter);
+      stage.stamp(stage.sprite(letter.glyph, letter.font, letter.size, letter.colour), letter.x, letter.y, letter.angle, 1, onto);
+    }
+    stage.context.drawImage(sheet, 0, 0, stage.width, stage.height);
+    drawLetters(stage, falling);
+  }
+}
+
 export function drawPlanks(stage: Stage, planks: Plank[], colours: Palette): void {
   const context = stage.context;
   context.lineWidth = 2;

@@ -181,6 +181,7 @@ try {
   const still = await state(calm);
   await calm.click('[data-robot]');
   await calm.waitForSelector('.show__panel li');
+  await settled(calm);
   await calm.screenshot({ path: `${out}/17-told.png` });
   await calm.keyboard.press('Escape');
   await settled(calm);

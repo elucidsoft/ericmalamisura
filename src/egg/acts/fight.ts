@@ -2,7 +2,7 @@
  * The visitor fires lasers from the head's glasses and knocks the robot apart
  * letter by letter. Left alone, the head fights on by itself: nobody can lose.
  */
-import { chip, drawLetters, fall, type Letter } from '../letters';
+import { chip, type Letter } from '../letters';
 import { backdrop, place } from '../scene';
 import type { Act, Show } from '../show-types';
 import { clamp, spread } from './math';
@@ -117,8 +117,7 @@ export function fight(): Act {
 
       backdrop(show, 1, t);
       const world = { width, height, gravityX: 0, gravityY: 1500, whirl: 0 };
-      for (const letter of show.letters) fall(letter, world, dt);
-      drawLetters(stage, show.letters.filter((l) => l.state === 'loose'));
+      show.pile.draw(stage, show.letters, world, dt);
       mech.draw(stage);
       head.draw(stage, carbon, true);
 

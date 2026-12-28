@@ -2,7 +2,6 @@
  * The robot's last move is to delete the portfolio. Its function has no test,
  * so the compiler will not build it. The test it then writes fails.
  */
-import { drawLetters, fall } from '../letters';
 import { backdrop, place } from '../scene';
 import type { Act, Show } from '../show-types';
 import { clamp, spread } from './math';
@@ -50,8 +49,7 @@ export function refuse(): Act {
 
       backdrop(show, 1, t);
       const world = { width, height, gravityX: 0, gravityY: 1500, whirl: 0 };
-      for (const letter of show.letters) fall(letter, world, dt);
-      drawLetters(stage, show.letters.filter((l) => l.state === 'loose'));
+      show.pile.draw(stage, show.letters, world, dt);
       mech.draw(stage);
       head.draw(stage, carbon, true);
 
