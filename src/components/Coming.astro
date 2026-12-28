@@ -1,0 +1,49 @@
+---
+import { t } from '../content/text';
+import { STILL_TO_COME } from '../content/work';
+---
+
+{
+  STILL_TO_COME.length > 0 && (
+    <section class="coming wrap" aria-labelledby="coming-title">
+      <h2 id="coming-title">{t('soon.title')}</h2>
+      <dl>
+        {STILL_TO_COME.map((work) => (
+          <div>
+            <dt>{work.name}</dt>
+            <dd>{t(`soon.${work.slug}`)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+<style>
+  .coming {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  }
+  h2 {
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+  }
+  dl {
+    margin-top: 1.4rem;
+    border-top: 2px solid var(--ink);
+  }
+  div {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: 0.3rem 1.5rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px dashed var(--rule);
+  }
+  dt {
+    font-family: var(--mono);
+    font-weight: 700;
+  }
+  @media (max-width: 640px) {
+    div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

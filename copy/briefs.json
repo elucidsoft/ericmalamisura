@@ -76,7 +76,7 @@
     "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. The first screen. Large name on the left, on the right a rotating 3D rendering of Eric's own head made entirely of typed characters, like an old line printer portrait. The design looks like a computer printout. His work goes from a compiler and a terminal emulator through web frameworks to software products.",
     "items": {
       "hero.role": {
-        "say": "Line under his name, two plain sentences: the first says he has been a software developer for 30 years (never '30-year developer'); the second lists what he makes: SaaS products, compilers and developer tools",
+        "say": "Line under his name, two plain sentences: the first says he has been a software developer for 30 years (never '30-year developer'); the second lists what he makes: SaaS products, compilers, developer tools and games",
         "max": 100
       },
       "hero.lead": {
@@ -1447,6 +1447,36 @@
       "p.actlume.figure": {
         "say": "Caption under the drawing: name only what is drawn (a stopwatch), never how it is drawn, two to six words, no full stop",
         "max": 36,
+        "stop": false
+      }
+    }
+  },
+  "coming": {
+    "about": "A short list on the home page of projects he is building that are not released yet. Each line says only what the thing is, plainly, from its brief: add no other fact, claim or detail. Do not write the name of the project in its line.",
+    "items": {
+      "soon.title": {
+        "say": "Heading of the list: projects still in development, not released",
+        "max": 36,
+        "stop": false
+      },
+      "soon.void-worlds": {
+        "say": "A 2D survival game about getting from a wrecked ship to another star",
+        "max": 90,
+        "stop": false
+      },
+      "soon.core-world": {
+        "say": "A colony simulation game",
+        "max": 70,
+        "stop": false
+      },
+      "soon.heliograph": {
+        "say": "His game engine, a fork of Godot, written in first person",
+        "max": 70,
+        "stop": false
+      },
+      "soon.aios": {
+        "say": "A harness that keeps AI coding agents from breaking each other's work",
+        "max": 90,
         "stop": false
       }
     }

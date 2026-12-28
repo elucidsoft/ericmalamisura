@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { COMPANY, NAMES, PERSON, REVIEWED, SITE_URL } from '../content/facts';
 import { t } from '../content/text';
-import { PROJECTS } from '../content/work';
+import { PROJECTS, STILL_TO_COME } from '../content/work';
 
 /** /llms.txt: a short index for language models, in the llms.txt layout. */
 export const GET: APIRoute = () => {
@@ -22,6 +22,9 @@ export const GET: APIRoute = () => {
     `${t('llms.note')} (${REVIEWED})`,
     `## ${t('llms.projects')}`,
     projects.join('\n'),
+    ...(STILL_TO_COME.length
+      ? [`## ${t('soon.title')}`, STILL_TO_COME.map((work) => `- ${work.name}: ${t(`soon.${work.slug}`)}`).join('\n')]
+      : []),
     `## ${t('llms.links')}`,
     links.map(([name, url, key]) => `- [${name}](${url}): ${t(key)}`).join('\n'),
   ].join('\n\n');

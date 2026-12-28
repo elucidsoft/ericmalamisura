@@ -16,7 +16,7 @@
   "nav.day": "Light mode",
   "nav.primary": "Main navigation",
   "nav.motion": "Pause motion",
-  "hero.role": "I've been a software developer for 30 years. I build SaaS products, compilers and developer tools.",
+  "hero.role": "I've been a software developer for 30 years. I make SaaS products, compilers, dev tools and games.",
   "hero.lead": "I design the architecture and make the engineering decisions, from my compiler to the software products. AI helps me build faster.",
   "hero.cta.work": "See my work",
   "hero.cta.contact": "Contact me",
@@ -331,5 +331,10 @@
   "p.actlume.status": "In active development",
   "p.actlume.meta": "Eric Malamisura is building ActLume, a SaaS that helps manufacturers' teams prepare CRA Article 14 reports.",
   "p.actlume.object": "The drawing uses text characters to form a stopwatch.",
-  "p.actlume.figure": "A stopwatch"
+  "p.actlume.figure": "A stopwatch",
+  "soon.title": "Still in development, not released",
+  "soon.void-worlds": "A 2D survival game about getting from a wrecked ship to another star",
+  "soon.core-world": "A colony simulation game",
+  "soon.heliograph": "My game engine, a fork of Godot",
+  "soon.aios": "A harness that keeps AI coding agents from breaking each other's work"
 }

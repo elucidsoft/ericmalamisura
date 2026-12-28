@@ -1,7 +1,7 @@
 {
   "model": "claude-haiku-5-5",
   "effort": "max",
-  "text": "8f95f60564c31155efbb1d4db3834e579a37fac283477cdf50bf1aa0fd5715a3",
+  "text": "92b6b23ed93c5eb620b2c75fc69baaf4e0f422f4afa2716610c231bfb8697cf8",
   "briefs": {
     "meta.home.title": "611fdbe9e623ff0a6e9afe5464780d59d3c6c164306092eafcebf9ce412b1ddd",
     "meta.home.desc": "078e697e9f40f17b1069d4e4165b958cd566f497cfe480e39090d46fa789bbdf",
@@ -20,7 +20,7 @@
     "nav.day": "8b349d779e495392b82d2785df5eb40c0cd5eace53402e3db678a1957e26e151",
     "nav.primary": "fc3bc9f3dbd02881bd081b00d2c8ac25e37873dab135d6dc081635df7033d9a7",
     "nav.motion": "06124bf3f9047c52b3e610c3c90f7277747dad6b6d92802065c19fd302fc0342",
-    "hero.role": "b30053e7700ec34c87c058fc93322d3dff29835477e160d5640635f04b205cfe",
+    "hero.role": "f13006170851925defe69f6a7c16b5a62bf1f6c3cb34bb84ccbe00cccd5cbce2",
     "hero.lead": "845b4745a9da13978eb83b61c9f63f1b5e2b8b234bdc6fe03209d09dc6ddfcc3",
     "hero.cta.work": "eafba30476aa5a41df679c6101173629015be77f82afd51abdf8cf36c937b5da",
     "hero.cta.contact": "8e8fbd707579439fd8bc8cc8e76011cd5fc1ea61c8f7712690620903c379e771",
@@ -335,6 +335,11 @@
     "p.actlume.status": "745e4bd452ee598122c01cca44634c232c69ecbc5641c6b05c9868ccd1003587",
     "p.actlume.meta": "df0791aa5b3bb87652187496294b42d41ebfa7d0c2b11150fbd56dba64c10ad0",
     "p.actlume.object": "badda55449f102c3dd7d9d5cc0bfa4060cbd2eb49e4b79e1f12ea5d2024250b1",
-    "p.actlume.figure": "8cac4931deff1bfa7221cb8402e244cb19c7a0857f3b16aac685772db4f87f63"
+    "p.actlume.figure": "8cac4931deff1bfa7221cb8402e244cb19c7a0857f3b16aac685772db4f87f63",
+    "soon.title": "2f16178bc75030fbb465a86c5e9de6513c50a2e07a9b2976f0fd7cf07a6074b0",
+    "soon.void-worlds": "89e57fb9804cbdb385beeb93bda160a8acc61d0688fdbec8b7d13a933e701290",
+    "soon.core-world": "f779bfc409202119f546a6fe83d5aa460e4972ef00dfd1670ada9780cbd3d8ad",
+    "soon.heliograph": "9728ae457dd659f6622f21006f594bcca8ad2769250ea6e6eb97284e8054c761",
+    "soon.aios": "d1b2f0f4c3371a07bbb2d7d548980d34564be119e838bcbde17ffd384db5a597"
   }
 }

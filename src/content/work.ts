@@ -2,6 +2,7 @@
  * The work, as a stack: each layer stands on the ones after it. A project's
  * sentences are in the copy under p.<slug>.
  */
+import { ANNOUNCED } from './announced';
 import { unreleased } from './unreleased';
 import { ORI_BENCH, type Bench } from './facts';
 import type { ModelName } from '../ascii/models';
@@ -70,3 +71,6 @@ export const PROJECTS: Project[] = [...PUBLIC, ...unreleased(extra).flat()].sort
 );
 
 export const USED_LAYERS = LAYERS.filter((layer) => PROJECTS.some((p) => p.layer === layer));
+
+/** Announced work that has no page in this build, to be listed by name. */
+export const STILL_TO_COME = ANNOUNCED.filter((work) => !PROJECTS.some((p) => p.slug === work.slug));
