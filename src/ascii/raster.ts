@@ -340,7 +340,9 @@ export function toRows(grid: Grid, dark: boolean, upTo = grid.rows): Rows {
  * strength of the ink follows the tone as well as the choice of character.
  * `low` and `high` are the tones printed darkest and lightest.
  */
-const PORTRAIT = { low: 0.03, high: 0.78, gamma: 0.85, floor: 0.2, faint: 0.3, curve: 1.15, steps: 6 };
+const PORTRAIT = { low: 0.03, high: 0.78, gamma: 0.85, floor: 0.2, steps: 6 };
+// The weakest ink and how it builds up. Light ink on a dark ground looks fainter, so it starts stronger.
+const INK = { day: { faint: 0.3, curve: 1.15 }, night: { faint: 0.46, curve: 0.95 } };
 
 /** The characters that are printed at one strength of ink. */
 export interface Layer {
@@ -351,7 +353,8 @@ export interface Layer {
 /** Read the grid as a face: one layer of text for each strength of ink. */
 export function toPortrait(grid: Grid, dark: boolean, upTo = grid.rows): Layer[] {
   const { cols, rows, light, hits } = grid;
-  const { low, high, gamma, floor, faint, curve, steps } = PORTRAIT;
+  const { low, high, gamma, floor, steps } = PORTRAIT;
+  const { faint, curve } = dark ? INK.night : INK.day;
   const last = RAMP.length - 1;
   const layers: Layer[] = Array.from({ length: steps }, (_, step) => ({ strength: faint + ((1 - faint) * step) / (steps - 1), lines: [] }));
   for (let row = 0; row < Math.min(rows, upTo); row++) {

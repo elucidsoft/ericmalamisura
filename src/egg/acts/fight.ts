@@ -131,32 +131,24 @@ export function fight(): Act {
         const reach = bolt.gone * 4;
         const tip = at(Math.min(1, reach));
         const tail = at(clamp((bolt.gone - 0.6) * 2.5));
-        context.strokeStyle = carbon.ribbon;
-        context.lineWidth = 9;
-        context.globalAlpha = 0.3;
-        context.beginPath();
-        context.moveTo(tail.x, tail.y);
-        context.lineTo(tip.x, tip.y);
-        context.stroke();
-        context.globalAlpha = 1;
-        const beam = stage.sprite('=', `700 22px "IBM Plex Mono"`, 22, carbon.ribbon);
+        const typed = (glyph: string) => stage.sprite(glyph, `700 22px "IBM Plex Mono"`, 22, carbon.ribbon);
         const angle = Math.atan2(tip.y - tail.y, tip.x - tail.x);
         const length = Math.hypot(tip.x - tail.x, tip.y - tail.y);
-        for (let d = 0; d < length; d += 12) {
-          stage.stamp(beam, tail.x + Math.cos(angle) * d, tail.y + Math.sin(angle) * d, angle);
+        // Characters strung from the lens to the mark, thinning on the way and flickering.
+        const step = Math.floor(t * 24) + bolt.lens;
+        for (let d = 0, i = 0; d < length; d += 13, i++) {
+          const size = 1.25 - 0.55 * (d / length);
+          stage.stamp(typed('=#=+'[(i + step) % 4]), tail.x + Math.cos(angle) * d, tail.y + Math.sin(angle) * d, angle, size);
+        }
+        if (bolt.gone < 0.6) {
+          stage.stamp(typed('@'), from.x, from.y, angle, 1.3);
+          // What it strikes throws off sparks.
+          for (let i = 0; reach >= 1 && i < 6; i++) {
+            const around = (i / 6) * Math.PI * 2 + step;
+            stage.stamp(typed(i % 2 ? '*' : '+'), bolt.x + Math.cos(around) * 22, bolt.y + Math.sin(around) * 22, around);
+          }
         }
         stage.flat();
-        context.lineWidth = 3;
-        context.beginPath();
-        context.moveTo(tail.x, tail.y);
-        context.lineTo(tip.x, tip.y);
-        context.stroke();
-        if (bolt.gone < 0.6) {
-          context.fillStyle = carbon.ribbon;
-          context.beginPath();
-          context.arc(from.x, from.y, 7, 0, Math.PI * 2);
-          context.fill();
-        }
 
         // A thrown word can be shot out of the air.
         ammo = ammo.filter((shot) => {
@@ -210,6 +202,8 @@ export function fight(): Act {
       const full = Math.ceil(clamp(health) * cells);
       // On a narrow screen the controls run across the top, so the bar goes under them.
       const barY = width < 600 ? show.top() + 40 : 58;
+      context.fillStyle = carbon.paper;
+      context.fillRect(width / 2 - cells * 5.4 - 22, barY - 40, cells * 10.8 + 44, 56);
       stage.text(show.text('egg.health'), width / 2, barY - 24, 14, carbon.ink);
       stage.text(`[${'#'.repeat(full)}${'-'.repeat(cells - full)}]`, width / 2, barY, 17, carbon.ribbon, 700);
       if (mech.stomped(dt)) show.sound.play('stomp');

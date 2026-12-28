@@ -1,5 +1,6 @@
 /** Start everything on the page that moves or answers. */
 import { loadCloud } from '../ascii/cloud';
+import { HEAD_VIEW } from '../ascii/headview';
 import { buildModel, type ModelName } from '../ascii/models';
 import { initMotion } from '../ascii/motion';
 import { mountView } from '../ascii/view';
@@ -12,7 +13,7 @@ function mountHead() {
   if (!canvas) return;
   const narrow = matchMedia('(max-width: 860px)').matches;
   loadCloud('/head.bin').then(
-    (cloud) => mountView(canvas, cloud, { cell: narrow ? 5.6 : 7, height: 4.25, spin: 0.55, yaw: -0.45, print: true, linger: true, portrait: true }),
+    (cloud) => mountView(canvas, cloud, { cell: narrow ? HEAD_VIEW.narrow : HEAD_VIEW.wide, height: HEAD_VIEW.units, spin: 0.55, yaw: -0.45, print: true, linger: true, portrait: true }),
     (error) => console.error('head not drawn', error),
   );
 }

@@ -1,5 +1,5 @@
 /** The robot breathes in every letter and stands up as big as the window. */
-import { chip, drawLetters, fall } from '../letters';
+import { chip, drawLetters, fall, RUBBLE } from '../letters';
 import { backdrop, place } from '../scene';
 import type { Act } from '../show-types';
 import { between, clamp, ease } from './math';
@@ -37,6 +37,8 @@ export function assemble(): Act {
       mech.move(dt);
       backdrop(show, ease((t - 2) / 3), t);
 
+      // The sky is turning.
+      if (t > 2.5) for (const letter of show.letters) letter.dim = RUBBLE;
       const world = { width: stage.width, height: stage.height, gravityX: 0, gravityY: 1500, whirl: 0 };
       for (const letter of show.letters) fall(letter, world, dt);
       drawLetters(stage, show.letters.filter((l) => l.state === 'loose'));

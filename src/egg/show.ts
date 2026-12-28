@@ -105,8 +105,8 @@ export async function playShow(): Promise<void> {
     planks: [],
     pile: new Pile(),
     mech: new Mech(),
-    head: new Figure(headCloud, 4.25, true),
-    robot: new Figure(robot(), 3.5),
+    head: new Figure(headCloud, 4.25, 'portrait'),
+    robot: new Figure(robot(), 3.5, 'drawing'),
     from: onScreen
       ? { x: robotButton.left + robotButton.width / 2, y: robotButton.top + robotButton.height / 2 }
       : { x: stage.width - 50, y: stage.height - 40 },

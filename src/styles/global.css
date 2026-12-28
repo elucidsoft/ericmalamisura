@@ -11,6 +11,8 @@
   --ribbon: #b3260f;
   --rule: rgba(20, 33, 26, 0.22);
   --hole: #c9d3c5;
+  /* The boxes round things. */
+  --frame: var(--ink);
 
   /* The carbon copy: the night edition, and the sky of the robot's show. */
   --carbon-paper: #121a2d;
@@ -39,6 +41,7 @@
   --ribbon: var(--carbon-ribbon);
   --rule: rgba(228, 234, 251, 0.2);
   --hole: #070b15;
+  --frame: #47557c;
   color-scheme: dark;
 }
 

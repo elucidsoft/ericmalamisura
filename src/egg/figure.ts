@@ -1,6 +1,6 @@
 /** A cloud of points typed large on the show's canvas. */
 import type { Cloud } from '../ascii/cloud';
-import { clearGrid, createGrid, draw, fillGaps, project, relieve, toPortrait, toRows, type Camera, type Grid } from '../ascii/raster';
+import { clearGrid, createGrid, draw, fillGaps, project, relieve, toDrawing, toPortrait, type Camera, type Grid } from '../ascii/raster';
 import { MONO, type Palette, type Stage } from './stage';
 
 export class Figure {
@@ -19,12 +19,12 @@ export class Figure {
     private cloud: Cloud,
     /** How many model units make up the height. */
     private units: number,
-    /** A face: its features are deepened and its ink is shaded. */
-    private portrait = false,
+    /** A face has its features deepened and its ink shaded; a drawing is strokes. */
+    private look: 'portrait' | 'drawing',
   ) {}
 
   private layout() {
-    const cell = Math.max(5.5, Math.min(10, this.height / 90));
+    const cell = Math.max(7, Math.min(11, this.height / 70));
     const wide = cell * 0.6;
     const tall = cell * 1.02;
     const cols = Math.ceil((this.height * 1.15) / wide);
@@ -72,11 +72,11 @@ export class Figure {
     draw(this.grid, this.cloud, camera);
     fillGaps(this.grid);
     let layers: { strength: number; colour: string; lines: string[] }[];
-    if (this.portrait) {
+    if (this.look === 'portrait') {
       relieve(this.grid);
       layers = toPortrait(this.grid, dark).map((layer) => ({ ...layer, colour: colours.ink }));
     } else {
-      const text = toRows(this.grid, dark);
+      const text = toDrawing(this.grid);
       layers = [
         { strength: 1, colour: colours.ink, lines: text.plain },
         { strength: 1, colour: colours.ribbon, lines: text.accent },
@@ -87,7 +87,7 @@ export class Figure {
     picture.height = Math.ceil(rows * tall * ratio);
     const context = picture.getContext('2d')!;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.font = `500 ${cell}px ${MONO}`;
+    context.font = `${this.look === 'drawing' ? 700 : 500} ${cell}px ${MONO}`;
     context.textAlign = 'left';
     context.textBaseline = 'top';
     // A backing behind the figure, so that the scene does not show through it.

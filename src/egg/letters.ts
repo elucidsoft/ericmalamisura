@@ -9,6 +9,8 @@ export interface Letter {
   font: string;
   size: number;
   colour: string;
+  /** The colour it takes in the dark: see RUBBLE. */
+  dim?: string;
   /** Where it belongs, in the window's coordinates. */
   homeX: number;
   homeY: number;
@@ -28,6 +30,9 @@ export interface Letter {
   offsetX: number;
   offsetY: number;
 }
+
+/** Page ink would be mud against the night sky; loose letters turn to this. */
+export const RUBBLE = 'rgba(163, 176, 208, 0.34)';
 
 /** A box on the page: a card, a button, the header. */
 export interface Plank {
@@ -203,7 +208,7 @@ export function fall(letter: Letter, world: World, dt: number): void {
 export function drawLetters(stage: Stage, letters: Letter[]): void {
   for (const letter of letters) {
     if (letter.y < -200 || letter.y > stage.height + 200) continue;
-    stage.stamp(stage.sprite(letter.glyph, letter.font, letter.size, letter.colour), letter.x, letter.y, letter.angle);
+    stage.stamp(stage.sprite(letter.glyph, letter.font, letter.size, letter.dim ?? letter.colour), letter.x, letter.y, letter.angle);
   }
   stage.flat();
 }
@@ -241,7 +246,7 @@ export class Pile {
         continue;
       }
       this.laid.add(letter);
-      stage.stamp(stage.sprite(letter.glyph, letter.font, letter.size, letter.colour), letter.x, letter.y, letter.angle, 1, onto);
+      stage.stamp(stage.sprite(letter.glyph, letter.font, letter.size, letter.dim ?? letter.colour), letter.x, letter.y, letter.angle, 1, onto);
     }
     stage.context.drawImage(sheet, 0, 0, stage.width, stage.height);
     drawLetters(stage, falling);

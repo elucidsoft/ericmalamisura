@@ -27,6 +27,11 @@ export function wake(): Act {
       now = t;
       const { stage, robot, from } = show;
       const up = ease(t / 1.4);
+      // The page is veiled, so that the robot is not lost among its words.
+      stage.context.globalAlpha = 0.9 * up;
+      stage.context.fillStyle = show.colours.paper;
+      stage.context.fillRect(0, 0, stage.width, stage.height);
+      stage.context.globalAlpha = 1;
       robot.x = between(from.x, stage.width / 2, up);
       robot.y = between(from.y, stage.height * 0.66, up) - Math.sin(up * Math.PI) * 160;
       robot.height = between(44, Math.min(stage.height * 0.46, stage.width * 0.8, 380), up);

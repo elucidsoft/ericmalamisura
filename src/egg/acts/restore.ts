@@ -15,6 +15,7 @@ export function restore(): Act {
     start(show) {
       show.say('egg.restore');
       show.sound.play('home');
+      for (const letter of show.letters) delete letter.dim;
       letters = show.letters.map((l) => ({ x: l.x, y: l.y, angle: l.angle % (Math.PI * 2), delay: Math.random() * 1.3 }));
       planks = show.planks.map((p) => ({ x: p.x, y: p.y, angle: p.angle % (Math.PI * 2) }));
     },
