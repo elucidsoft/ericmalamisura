@@ -182,11 +182,11 @@ def lens_frame(cx, cy, half_w, half_h):
     return np.stack([x, y, z], axis=1)
 
 
-def glasses():
+def glasses(wire=0.030):
     parts = []
     left, right = (-0.52, 0.03, 0.36, 0.23), (0.47, 0.01, 0.38, 0.23)
     for lens in (left, right):
-        parts.append(tube(lens_frame(*lens), 0.030))
+        parts.append(tube(lens_frame(*lens), wire))
     parts.append(tube([(-0.17, 0.14, 1.18), (-0.02, 0.19, 1.23), (0.12, 0.14, 1.18)], 0.028))
     for side, edge in ((-1, -0.88), (1, 0.85)):
         parts.append(tube([
@@ -237,17 +237,20 @@ def superellipsoid(centre, radii, power, step):
     return p + centre, n
 
 
+def neck():
+    p, n = superellipsoid(np.array([0, -1.38, -0.20]), np.array([0.70, 0.75, 0.66]), 2.6, 0.042)
+    keep = ~inside_head(p, 1.02) & (p[:, 1] < -0.55)
+    return p[keep], n[keep], np.full(keep.sum(), 0.66)
+
+
+def trunk(step=0.055):
+    p, n = superellipsoid(np.array([0, -2.42, -0.22]), np.array([2.05, 0.80, 0.88]), 2.5, step)
+    keep = p[:, 1] > -2.04
+    return p[keep], n[keep], np.full(keep.sum(), 0.42)
+
+
 def body():
-    neck_p, neck_n = superellipsoid(np.array([0, -1.38, -0.20]), np.array([0.70, 0.75, 0.66]), 2.6, 0.042)
-    keep = ~inside_head(neck_p, 1.02) & (neck_p[:, 1] < -0.55)
-    neck_p, neck_n = neck_p[keep], neck_n[keep]
-    trunk_p, trunk_n = superellipsoid(np.array([0, -2.42, -0.22]), np.array([2.05, 0.80, 0.88]), 2.5, 0.055)
-    keep = trunk_p[:, 1] > -2.04
-    trunk_p, trunk_n = trunk_p[keep], trunk_n[keep]
-    p = np.concatenate([neck_p, trunk_p])
-    n = np.concatenate([neck_n, trunk_n])
-    t = np.concatenate([np.full(len(neck_p), 0.66), np.full(len(trunk_p), 0.42)])
-    return p, n, t
+    return tuple(np.concatenate(parts) for parts in zip(neck(), trunk()))
 
 
 def hair():
@@ -289,11 +292,11 @@ def beard():
 
 
 def skin():
-    p, n, _ = shell(0.029)
+    p, n, _ = shell(0.025)
     covered = hair_zone(p) > 0.06
     p, n = p[~covered], n[~covered]
     x, v = p[:, 0], p[:, 1]
-    tone = np.full(len(p), 0.80)
+    tone = np.full(len(p), 0.66)
     front = np.clip(p[:, 2] / 0.6, 0, 1)
     moustache = gauss(x, v, 0, -0.55, 0.42, 0.075)
     jaw = np.clip((-0.62 - v) / 0.35, 0, 1) * np.clip(1.1 - np.abs(x), 0, 1)
@@ -308,8 +311,9 @@ def portrait(path):
     image = Image.open(path).convert("L")
     soft = np.asarray(image.filter(ImageFilter.GaussianBlur(1.4)), dtype=float) / 255
     broad = np.asarray(image.filter(ImageFilter.GaussianBlur(11)), dtype=float) / 255
-    # Local contrast, so that eyes, brows and mouth survive the coarse character grid.
-    tone = np.clip(soft + 0.9 * (soft - broad), 0, 1)
+    # Local contrast, so that eyes, brows and mouth survive the coarse character grid,
+    # a gamma that pulls the bright skin apart into steps, and a ceiling below white.
+    tone = 0.78 * np.clip(soft + 2.2 * (soft - broad), 0, 1) ** 1.8
     mask = Image.new("L", image.size, 0)
     ImageDraw.Draw(mask).polygon(OUTLINE, fill=255)
     mask = np.asarray(mask.filter(ImageFilter.GaussianBlur(5)), dtype=float) / 255
@@ -334,7 +338,7 @@ def main(source, target):
     photo, mask = portrait(source)
     parts = []
     for build, strength, reach in (
-        (skin, 1.0, 0.92), (hair, 0.55, 1.4), (beard, 0.6, 1.4), (body, 0.9, 2.5), (ears, 0.2, 1.4), (glasses, 0.0, 0.0),
+        (skin, 1.0, 0.95), (hair, 0.55, 1.4), (beard, 0.6, 1.4), (body, 0.9, 2.5), (ears, 0.2, 1.4), (glasses, 0.0, 0.0),
     ):
         p, n, t = build()
         if strength:

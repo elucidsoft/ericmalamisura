@@ -1,0 +1,92 @@
+---
+import { EARLIER } from '../content/facts';
+import { t } from '../content/text';
+---
+
+<section class="earlier sheet">
+  <div class="wrap">
+    <h2>{t('earlier.title')}</h2>
+    <p class="earlier__intro">{t('earlier.intro')}</p>
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{t('earlier.project')}</th>
+          <th scope="col">{t('earlier.what')}</th>
+          <th scope="col" class="stars">{t('earlier.stars')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          EARLIER.map((item) => (
+            <tr>
+              <th scope="row"><a href={item.url} rel="noopener" target="_blank">{item.name}</a></th>
+              <td>{t(`earlier.${item.key}`).replace(`${item.name}: `, '')}</td>
+              <td class="stars">{item.stars}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  h2 {
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+  }
+  .earlier__intro {
+    margin-top: 0.8rem;
+    max-width: 62ch;
+  }
+  table {
+    width: 100%;
+    margin-top: 2rem;
+    border-collapse: collapse;
+    background: var(--card);
+    border: 2px solid var(--ink);
+  }
+  th,
+  td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px dashed var(--rule);
+  }
+  thead th {
+    border-bottom: 2px solid var(--ink);
+    font-weight: 600;
+  }
+  tbody th {
+    font: 500 0.92rem / var(--line) var(--mono);
+    overflow-wrap: anywhere;
+  }
+  .stars {
+    text-align: right;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 640px) {
+    thead {
+      display: none;
+    }
+    tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      border-bottom: 1px dashed var(--rule);
+      padding-block: 0.4rem;
+    }
+    th,
+    td {
+      border: 0;
+      padding-block: 0.2rem;
+    }
+    td:not(.stars) {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+    td.stars {
+      grid-row: 1;
+      grid-column: 2;
+    }
+  }
+</style>

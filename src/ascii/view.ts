@@ -9,8 +9,8 @@ import { clearGrid, createGrid, draw, fillGaps, toRows, type Grid } from './rast
 export interface ViewOptions {
   /** Font size of one character in CSS pixels. */
   cell: number;
-  /** How many model units fill the height of the canvas. */
-  height: number;
+  /** How many model units fill the height of the canvas; left out, the object is fitted. */
+  height?: number;
   /** Turn speed in radians a second. */
   spin?: number;
   yaw?: number;
@@ -22,6 +22,17 @@ export interface ViewOptions {
 }
 
 const FRAME = 1000 / 30;
+
+/** How far the cloud reaches from its turning axis, and how far up or down. */
+function reach({ count, position }: Cloud) {
+  let across = 0;
+  let up = 0;
+  for (let k = 0; k < count * 3; k += 3) {
+    across = Math.max(across, Math.hypot(position[k], position[k + 2]));
+    up = Math.max(up, Math.abs(position[k + 1]));
+  }
+  return { across, up };
+}
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: ViewOptions) {
@@ -45,6 +56,7 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
   let accent = '';
   let dark = false;
   let font = '';
+  const bounds = options.height ? null : reach(cloud);
 
   const readTheme = () => {
     const style = getComputedStyle(canvas);
@@ -72,7 +84,14 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
   const paint = () => {
     if (!grid) return;
     const tall = canvas.height / ratio;
-    const unit = tall / options.height;
+    // Fitted objects keep a little room for perspective, and for the tilt they are seen at.
+    const tilt = Math.abs(options.pitch ?? 0);
+    const unit = bounds
+      ? Math.min(
+          tall / (2.12 * (bounds.up * Math.cos(tilt) + bounds.across * Math.sin(tilt))),
+          canvas.width / ratio / (2.25 * bounds.across),
+        )
+      : tall / options.height!;
     clearGrid(grid);
     draw(grid, cloud, {
       yaw,
@@ -105,7 +124,7 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
   };
 
   const tick = (now: number, elapsed: number) => {
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden || document.documentElement.dataset.show) return;
     if (printed !== Infinity) {
       printed += elapsed * 70;
       dirty = true;

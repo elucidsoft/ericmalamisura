@@ -1,29 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
-import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
-import Ticker from '../components/Ticker.astro';
+import Stack from '../components/Stack.astro';
+import Earlier from '../components/Earlier.astro';
 import About from '../components/About.astro';
-import CodeFeature from '../components/CodeFeature.astro';
-import Projects from '../components/Projects.astro';
-import Disciplines from '../components/Disciplines.astro';
-import Contact from '../components/Contact.astro';
-import { PERSON } from '../consts';
+import Closing from '../components/Closing.astro';
 ---
 
-<Base
-  title={`${PERSON.name} — Applied AI Engineer & Creator of OriLang`}
-  description={PERSON.metaDescription}
-  type="profile"
->
-  <Nav />
+<Base type="profile">
   <main id="main-content">
     <Hero />
-    <Ticker />
+    <Stack />
+    <Earlier />
     <About />
-    <CodeFeature />
-    <Projects />
-    <Disciplines />
-    <Contact />
+    <Closing />
   </main>
 </Base>

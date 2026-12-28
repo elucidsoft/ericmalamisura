@@ -1,0 +1,88 @@
+---
+import { t } from '../content/text';
+import type { Project } from '../content/work';
+
+interface Props {
+  project: Project;
+  /** A project alone on its layer gets the full width. */
+  wide: boolean;
+}
+
+const { project, wide } = Astro.props;
+const key = `p.${project.slug}`;
+---
+
+<article class:list={['project', { 'project--wide': wide }]}>
+  <canvas class="ascii project__object" data-model={project.model} tabindex="0" role="img" aria-label={t(`${key}.object`)}></canvas>
+  <div class="project__words">
+    <h4 class="project__name"><a href={`/work/${project.slug}`}>{project.name}</a></h4>
+    <p class="project__tagline">{t(`${key}.tagline`)}</p>
+    <p class="quiet">{t(`${key}.summary`)}</p>
+    <p class="project__links">
+      <a href={`/work/${project.slug}`}>{t('stack.more', { name: project.name })}</a>
+      {project.url && <a href={project.url} rel="noopener" target="_blank">{t('stack.visit', { name: project.name })}</a>}
+    </p>
+  </div>
+</article>
+
+<style>
+  .project {
+    display: flex;
+    flex-direction: column;
+    background: var(--card);
+    border: 2px solid var(--ink);
+  }
+  .project__object {
+    height: 17rem;
+    border-bottom: 1px dashed var(--rule);
+  }
+  .project__words {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 1.2rem 1.3rem 1.4rem;
+    flex: 1;
+  }
+  .project__name {
+    font-family: var(--display);
+    font-stretch: 100%;
+    font-weight: 800;
+    font-size: 1.45rem;
+    letter-spacing: -0.045em;
+  }
+  .project__name a {
+    text-decoration: none;
+  }
+  .project__tagline {
+    font-weight: 600;
+  }
+  .project__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.4rem;
+    margin-top: auto;
+    padding-top: 0.4rem;
+    font-size: 0.95rem;
+  }
+  @media (min-width: 900px) {
+    .project--wide {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-column: 1 / -1;
+    }
+    .project--wide .project__object {
+      height: 22rem;
+      align-self: center;
+      border-bottom: 0;
+    }
+    .project--wide .project__words {
+      border-left: 1px dashed var(--rule);
+    }
+    .project--wide .project__words {
+      justify-content: center;
+    }
+    .project--wide .project__links {
+      margin-top: 0.4rem;
+    }
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+import { ORI_SAMPLE } from '../content/facts';
+import { t } from '../content/text';
+
+const code = `// ${t('code.comment')}\n${ORI_SAMPLE}`;
+---
+
+<figure class="code">
+  <figcaption>
+    <h4>{t('code.title')}</h4>
+    <p>{t('code.intro')}</p>
+  </figcaption>
+  <pre tabindex="0"><code>{code}</code></pre>
+  <p class="code__verdict">{t('code.verdict')}</p>
+  <p class="code__note quiet">{t('code.provenance')}</p>
+</figure>
+
+<style>
+  .code {
+    margin-top: 1.5rem;
+    border: 2px solid var(--ink);
+    background: var(--card);
+  }
+  figcaption {
+    padding: 1.2rem 1.3rem;
+    border-bottom: 1px dashed var(--rule);
+  }
+  h4 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.04em;
+    margin-bottom: 0.4rem;
+  }
+  pre {
+    overflow-x: auto;
+    padding: 1.2rem 1.3rem;
+    font: 400 0.86rem / 1.6 var(--mono);
+  }
+  .code__verdict {
+    padding: 0.5rem 1.3rem;
+    border-block: 1px dashed var(--rule);
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 0.86rem;
+  }
+  .code__note {
+    padding: 0.7rem 1.3rem;
+    font-size: 0.92rem;
+  }
+</style>

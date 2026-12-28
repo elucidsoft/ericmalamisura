@@ -6,8 +6,8 @@
 export type Edition = 'day' | 'night';
 
 const META_COLORS: Record<Edition, string> = {
-  day: '#e9e8e5',
-  night: '#0d0d0b',
+  day: '#f6f8f1',
+  night: '#121a2d',
 };
 
 export function currentEdition(): Edition {

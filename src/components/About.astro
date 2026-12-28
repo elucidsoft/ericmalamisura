@@ -1,61 +1,69 @@
 ---
-import { PERSON } from '../consts';
-import { bindAI } from '../utils';
+import { list, t } from '../content/text';
 ---
 
-<section class="about" id="about">
-  <div class="wrap">
-    <div class="about__head">
-      <span class="eyebrow" data-reveal>(01) — About</span>
-      <h2 class="about__title display" data-reveal>
-        From language<br />design to<br />working products.
-      </h2>
+<section class="about sheet" id="about">
+  <div class="wrap about__grid">
+    <div>
+      <h2>{t('about.title')}</h2>
+      <p class="about__first">{t('about.p1')}</p>
+      <p>{t('about.p2')}</p>
+      <p>{t('about.p3')}</p>
     </div>
-
-    <div class="about__body">
-      {
-        PERSON.bio.map((para, i) => (
-          <p class="about__para" data-reveal style={`transition-delay:${i * 90}ms`}>
-            {bindAI(para)}
-          </p>
-        ))
-      }
-    </div>
+    <aside>
+      <h3>{t('about.interests')}</h3>
+      <ul>
+        {list('about.interest').map((interest) => <li>{interest}</li>)}
+      </ul>
+    </aside>
   </div>
 </section>
 
 <style>
-  .about {
-    padding-block: clamp(5rem, 12vh, 11rem);
-    border-top: 1px solid var(--line);
-  }
-  .about__head {
+  .about__grid {
     display: grid;
-    gap: 1.5rem;
-    margin-bottom: clamp(2.5rem, 6vw, 5rem);
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
   }
-  .about__title {
-    font-size: clamp(2.2rem, 5vw, 4.2rem);
+  h2 {
+    font-size: clamp(1.9rem, 4vw, 3.2rem);
+    margin-bottom: 1.5rem;
   }
-  .about__body {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: clamp(1.5rem, 4vw, 3.5rem);
-    max-width: 1300px;
-    margin-left: auto;
+  p {
+    max-width: 62ch;
+    margin-bottom: 1.2rem;
   }
-  .about__para {
-    font-size: clamp(1rem, 1.25vw, 1.18rem);
+  .about__first {
+    font-size: 1.3rem;
     line-height: 1.6;
-    color: var(--smoke);
-    font-weight: 400;
-    border-left: 1px solid var(--line);
-    padding-left: clamp(1rem, 2vw, 2rem);
   }
-  .about__para:first-child {
-    color: var(--paper);
+  aside {
+    border: 2px solid var(--ink);
+    background: var(--card);
+  }
+  h3 {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.98rem;
+    letter-spacing: -0.04em;
+    padding: 1rem 1.2rem;
+    border-bottom: 2px solid var(--ink);
+  }
+  ul {
+    list-style: none;
+  }
+  li {
+    padding: 0.85rem 1.2rem;
+    border-bottom: 1px dashed var(--rule);
     font-weight: 500;
-    border-left: none;
-    padding-left: 0;
+  }
+  li:last-child {
+    border-bottom: 0;
+  }
+  @media (max-width: 800px) {
+    .about__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>

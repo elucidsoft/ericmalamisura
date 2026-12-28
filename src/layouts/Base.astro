@@ -1,67 +1,58 @@
 ---
+import '@fontsource-variable/martian-mono/standard.css';
+import '@fontsource/ibm-plex-sans/latin-400.css';
+import '@fontsource/ibm-plex-sans/latin-500.css';
+import '@fontsource/ibm-plex-sans/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource/ibm-plex-mono/latin-600.css';
 import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
 import Terminal from '../components/Terminal.astro';
-import { PERSON, SITE_URL, PROJECTS } from '../consts';
+import { COMPANY, NAMES, PERSON, SITE_URL } from '../content/facts';
+import { list, t } from '../content/text';
+import { PROJECTS } from '../content/work';
 
 interface Props {
   title?: string;
   description?: string;
   /** Path-relative canonical, e.g. "/work/ori-lang". Defaults to current path. */
   path?: string;
-  ogImage?: string;
   type?: 'website' | 'profile' | 'article';
   noIndex?: boolean;
 }
 
 const {
-  title = `${PERSON.name} — ${PERSON.role}`,
-  description = PERSON.metaDescription,
+  title = t('meta.home.title'),
+  description = t('meta.home.desc'),
   path = Astro.url.pathname,
-  ogImage = '/og.png',
   type = 'website',
   noIndex = false,
 } = Astro.props;
 
 const canonical = new URL(path, SITE_URL).href;
-const ogImageUrl = new URL(ogImage, SITE_URL).href;
+const image = new URL('/og.png', SITE_URL).href;
 const isHome = path === '/' || path === '';
+const robots = noIndex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'; // not-copy: crawler directive
+const organisation = { '@type': 'Organization', name: COMPANY.name, url: COMPANY.url, '@id': COMPANY.id };
 
-// Person + creative works JSON-LD (SSOT from consts).
-const jsonLd = {
+const personLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   '@id': `${SITE_URL}/#person`,
   name: PERSON.name,
   givenName: PERSON.firstName,
   familyName: PERSON.lastName,
-  alternateName: PERSON.social.githubHandle,
+  alternateName: PERSON.githubHandle,
   url: SITE_URL,
-  jobTitle: PERSON.role,
-  description: PERSON.metaDescription,
+  jobTitle: t('person.role'),
+  description: t('person.summary'),
   image: `${SITE_URL}/eric.jpg`,
-  sameAs: [PERSON.social.github, 'https://elucidsoft.com'],
-  knowsAbout: [
-    'Artificial intelligence',
-    'AI tooling for code generation',
-    'Compiler design',
-    'Programming language design',
-    'Type systems',
-    'LLVM',
-    'Systems programming',
-    'Distributed systems',
-  ],
-  worksFor: {
-    '@type': 'Organization',
-    name: 'Elucidsoft',
-    url: 'https://elucidsoft.com',
-    '@id': 'https://elucidsoft.com/#organization',
-  },
-  founderOf: {
-    '@type': 'Organization',
-    name: 'Elucidsoft',
-    url: 'https://elucidsoft.com',
-    '@id': 'https://elucidsoft.com/#organization',
-  },
+  sameAs: [PERSON.github, COMPANY.url],
+  knowsAbout: list('person.knows'),
+  worksFor: organisation,
+  founderOf: organisation,
   mainEntityOfPage: SITE_URL,
 };
 
@@ -75,8 +66,8 @@ const worksLd = {
       '@type': 'CreativeWork',
       '@id': `${SITE_URL}/work/${p.slug}#project`,
       name: p.name,
-      description: p.summary,
-      genre: p.category,
+      description: t(`p.${p.slug}.summary`),
+      genre: t(`p.${p.slug}.category`),
       url: `${SITE_URL}/work/${p.slug}`,
       ...(p.url ? { sameAs: p.url } : {}),
       creator: { '@id': `${SITE_URL}/#person` },
@@ -90,7 +81,7 @@ const siteLd = {
   '@id': `${SITE_URL}/#website`,
   url: SITE_URL,
   name: PERSON.name,
-  description: PERSON.metaDescription,
+  description: t('meta.home.desc'),
   inLanguage: 'en',
   publisher: { '@id': `${SITE_URL}/#person` },
   about: { '@id': `${SITE_URL}/#person` },
@@ -107,87 +98,63 @@ const siteLd = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {
-      noIndex ? (
-        <meta name="robots" content="noindex, nofollow" />
-      ) : (
-        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-      )
-    }
+    <meta name="robots" content={robots} />
     <meta name="author" content={PERSON.name} />
-    <meta name="theme-color" content="#e9e8e5" />
+    <meta name="theme-color" content="#f6f8f1" />
     <script is:inline>
-      document.documentElement.classList.add('js');
       (() => {
         try {
           const stored = localStorage.getItem('edition');
-          const night = stored
-            ? stored === 'night'
-            : matchMedia('(prefers-color-scheme: dark)').matches;
+          const night = stored ? stored === 'night' : matchMedia('(prefers-color-scheme: dark)').matches;
           if (night) {
             document.documentElement.dataset.theme = 'night';
-            const meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', '#0d0d0b');
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#121a2d');
           }
         } catch {}
       })();
     </script>
 
-    <!-- Open Graph -->
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={PERSON.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${PERSON.name} — ${PERSON.role}`} />
+    <meta property="og:image:alt" content={t('meta.og.alt')} />
     <meta property="og:locale" content="en_US" />
     {
       type === 'profile' && (
         <>
           <meta property="profile:first_name" content={PERSON.firstName} />
           <meta property="profile:last_name" content={PERSON.lastName} />
-          <meta property="profile:username" content={PERSON.social.githubHandle} />
+          <meta property="profile:username" content={PERSON.githubHandle} />
         </>
       )
     }
-
-    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImageUrl} />
+    <meta name="twitter:image" content={image} />
 
-    <!-- AI / LLM discovery -->
-    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary" />
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
-
+    <link rel="alternate" type="text/plain" href={`/${NAMES.llms}`} title={NAMES.llms} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(personLd)} />
     {isHome && <script type="application/ld+json" set:html={JSON.stringify(worksLd)} />}
     <script type="application/ld+json" set:html={JSON.stringify(siteLd)} />
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <div class="bg-grid" aria-hidden="true"></div>
-    <div class="grain" aria-hidden="true"></div>
+    <a class="skip" href="#main-content">{t('nav.skip')}</a>
+    <Nav />
     <slot />
+    <Footer />
     <Terminal />
 
     <script>
-      import { initSite } from '../scripts/site';
-      initSite();
+      import '../scripts/site';
     </script>
   </body>
 </html>

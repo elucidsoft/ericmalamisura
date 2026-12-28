@@ -1,61 +1,70 @@
-/**
- * Boot orchestrator. Reveals run first and can never gate content on
- * failure; every other module is an isolated enhancement.
- */
-
-import { initReveals, revealEverything } from './reveal';
-import { initTheme } from './theme';
-import { initTerminal } from './terminal';
+/** Start everything on the page that moves or answers. */
+import { loadCloud } from '../ascii/cloud';
+import { buildModel, type ModelName } from '../ascii/models';
+import { mountView } from '../ascii/view';
 import { initContactForm } from './contactform';
-import { initMotion } from './motion';
-import { initCursor } from './cursor';
-import { initScramble } from './scramble';
-import { initAscii } from './ascii';
-import { initTypewriter } from './typewriter';
+import { initTerminal } from './terminal';
+import { initTheme } from './theme';
 
-const prefersReduced =
-  typeof window !== 'undefined' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-let started = false;
-
-export function initSite() {
-  if (started) return;
-  started = true;
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot, { once: true });
-  } else {
-    boot();
-  }
+function mountHead() {
+  const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-head]');
+  if (!canvas) return;
+  const narrow = matchMedia('(max-width: 860px)').matches;
+  loadCloud('/head.bin').then(
+    (cloud) => mountView(canvas, cloud, { cell: narrow ? 5.6 : 7, height: 4.25, spin: 0.55, yaw: -0.45, print: true, linger: true }),
+    (error) => console.error('head not drawn', error),
+  );
 }
 
-function boot() {
+/** Project objects are built only when they come near the screen. */
+function mountObjects() {
+  const near = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        near.unobserve(entry.target);
+        const canvas = entry.target as HTMLCanvasElement;
+        mountView(canvas, buildModel(canvas.dataset.model as ModelName), { cell: 6.5, spin: 0.45, yaw: 0.5, pitch: 0.28 });
+      }
+    },
+    { rootMargin: '300px' },
+  );
+  document.querySelectorAll('canvas[data-model]').forEach((canvas) => near.observe(canvas));
+}
+
+/** Mark the layer being read in the side view of the stack. */
+function markLayer() {
+  const links = document.querySelectorAll<HTMLElement>('[data-rail]');
+  const seen = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const layer = (entry.target as HTMLElement).dataset.layer;
+        links.forEach((link) => link.setAttribute('aria-current', String(link.dataset.rail === layer)));
+      }
+    },
+    { rootMargin: '-30% 0px -60% 0px' },
+  );
+  document.querySelectorAll('[data-layer]').forEach((layer) => seen.observe(layer));
+}
+
+let running = false;
+async function wakeRobot() {
+  if (running) return;
+  running = true;
   try {
-    initReveals();
-  } catch (err) {
-    revealEverything();
-    console.error('[site] reveal failed, showing all content', err);
+    const { playShow } = await import('../egg/show');
+    await playShow();
+  } finally {
+    running = false;
   }
-
-  // Functional (motion-free) features — always on.
-  safe(initTheme);
-  safe(initTerminal);
-  safe(initContactForm);
-
-  if (prefersReduced) return;
-
-  // Motion enhancements — each isolated so one failure can't blank the page.
-  safe(initMotion);
-  safe(initCursor);
-  safe(initScramble);
-  safe(initAscii);
-  safe(initTypewriter);
 }
 
-function safe(fn: () => void) {
+for (const start of [initTheme, mountHead, mountObjects, markLayer, initContactForm, () => initTerminal(wakeRobot)]) {
   try {
-    fn();
-  } catch (err) {
-    console.error('[site] enhancement skipped', err);
+    start();
+  } catch (error) {
+    console.error('part of the page did not start', error);
   }
 }
+document.querySelectorAll('[data-robot]').forEach((button) => button.addEventListener('click', wakeRobot));

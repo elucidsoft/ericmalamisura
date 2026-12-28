@@ -18,3 +18,12 @@ pnpm-debug.log*
 head-photos/
 CLAUDE.local.md
 .claude/scheduled_tasks.lock
+copy/briefs.private.json
+src/content/private.json
+src/content/copy.private.json
+src/content/copy.private.stamp.json
+
+# The head scan and its parts stay off GitHub; only the drawn point cloud is published.
+/*.zip
+*.glb
+__pycache__/

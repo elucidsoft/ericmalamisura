@@ -1,0 +1,86 @@
+/**
+ * What counts as properly written site text. Pure functions: strings go in,
+ * problems come out.
+ */
+import { createHash } from 'node:crypto';
+
+export const WRITER = { model: 'claude-haiku-5-5', effort: 'max' };
+
+export const SETS = [
+  { briefs: 'copy/briefs.json', text: 'src/content/copy.json', stamp: 'src/content/copy.stamp.json' },
+  {
+    briefs: 'copy/briefs.private.json',
+    text: 'src/content/copy.private.json',
+    stamp: 'src/content/copy.private.stamp.json',
+    optional: true,
+  },
+];
+
+export const hash = (value) => createHash('sha256').update(value).digest('hex');
+
+export const briefHash = (group, item) => hash(JSON.stringify([group.about, item.say, item.max]));
+
+const BANNED = /\b(cutting[- ]edge|passionate|leverag\w+|seamless\w*|robust|elevat\w+|delv\w+|game[- ]chang\w+|unlock\w*|empower\w*)\b/i;
+
+/** Why a written string does not satisfy its brief, or null. */
+export function fault(item, text) {
+  if (typeof text !== 'string' || !text.trim()) return 'is empty';
+  if (text.length > item.max) return `is ${text.length} characters, the limit is ${item.max}`;
+  if (/[—–·→←]/.test(text)) return 'uses a dash, middle dot or arrow as punctuation';
+  if (BANNED.test(text)) return `uses the worn-out word "${text.match(BANNED)[0]}"`;
+  for (const slot of item.say.match(/\{[a-z]+\}/g) ?? []) {
+    if (!text.includes(slot)) return `must contain ${slot} exactly`;
+  }
+  return null;
+}
+
+/** Faults of a written file against its briefs and the writer's stamp. */
+export function auditSet(briefs, textSource, stamp) {
+  const faults = [];
+  if (stamp.model !== WRITER.model || stamp.effort !== WRITER.effort) {
+    faults.push(`written by ${stamp.model} at ${stamp.effort}, not ${WRITER.model} at ${WRITER.effort}`);
+  }
+  if (stamp.text !== hash(textSource)) faults.push('text was changed after the writer wrote it');
+  const text = JSON.parse(textSource);
+  const wanted = new Set();
+  for (const group of Object.values(briefs)) {
+    for (const [key, item] of Object.entries(group.items)) {
+      wanted.add(key);
+      if (stamp.briefs[key] !== briefHash(group, item)) faults.push(`${key}: brief changed since it was written`);
+      const why = fault(item, text[key]);
+      if (why) faults.push(`${key}: ${why}`);
+    }
+  }
+  for (const key of Object.keys(text)) if (!wanted.has(key)) faults.push(`${key}: has no brief`);
+  return faults;
+}
+
+const words = /(^|\s)[A-Za-z][a-z’']+([ ,]+[A-Za-z][a-z’']*){2,}/;
+
+/** Visitor-facing prose typed straight into a template or a script. */
+export function literalProse(source, kind) {
+  const found = [];
+  if (kind === 'astro') {
+    let body = source.replace(/^---[\s\S]*?\n---/, '');
+    body = body.replace(/<!--[\s\S]*?-->|<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, ' ');
+    for (let before = ''; before !== body; ) {
+      before = body;
+      body = body.replace(/\{[^{}<]*\}/g, ' ');
+    }
+    for (const [, text] of body.matchAll(/>([^<>{}]*)</g)) {
+      const plain = text.replace(/&[a-z]+;/g, ' ').trim();
+      if (/[A-Za-z]{2,}/.test(plain)) found.push(plain);
+    }
+    for (const [, value] of body.matchAll(/\s(?:alt|aria-label|title|placeholder)="([^"]*)"/g)) {
+      if (/[A-Za-z]{2,}/.test(value)) found.push(value);
+    }
+    source = source.match(/^---[\s\S]*?\n---/)?.[0] ?? '';
+  }
+  for (const line of source.split('\n')) {
+    if (/Error\(|console\.|querySelector|\bimport\b|font|not-copy|^\s*(\*|\/\/|\/\*)/.test(line)) continue;
+    for (const [, , value] of line.matchAll(/(['"`])((?:\\.|(?!\1).)*)\1/g)) {
+      if (words.test(value) && !/[[\]{}=<>#]/.test(value.replace(/\$\{[^}]*\}/g, ''))) found.push(value);
+    }
+  }
+  return found;
+}

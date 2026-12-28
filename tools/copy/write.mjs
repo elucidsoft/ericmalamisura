@@ -1,0 +1,147 @@
+/**
+ * Have the site's text written. Only the strings whose brief is new or changed
+ * are sent to the writer; the rest stay as they are.
+ *
+ *     node tools/copy/write.mjs
+ */
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { SETS, WRITER, briefHash, fault, hash } from './rules.mjs';
+
+const root = resolve(import.meta.dirname, '../..');
+const AT_ONCE = 4;
+
+const VOICE = `You write every word on Eric Malamisura's portfolio website.
+Write plain, specific, confident English in sentence case. Short sentences. Active voice.
+No marketing filler and no hype words. No em dashes, en dashes, middle dots or arrows. Exclamation marks only for a joke.
+Use only the facts you are given. Never invent numbers, awards, users or claims.
+Write in the first person on the pages, unless an item asks for the third person; descriptions for search engines and screen readers are third person.
+Each item says what its text must convey and its maximum length in characters. Stay under the maximum.
+Keep any {placeholder} exactly as written. Code identifiers such as @obliterate stay exactly as written.
+Return every requested key.`;
+
+function ask(prompt, schema) {
+  return new Promise((done, failed) => {
+    const child = spawn(
+      'claude',
+      [
+        '-p', '--model', WRITER.model, '--effort', WRITER.effort, '--safe-mode', '--tools', '',
+        '--no-session-persistence', '--output-format', 'json',
+        '--system-prompt', VOICE, '--json-schema', JSON.stringify(schema),
+      ],
+      { cwd: root, stdio: ['pipe', 'pipe', 'pipe'] },
+    );
+    let out = '';
+    let err = '';
+    child.stdout.on('data', (chunk) => (out += chunk));
+    child.stderr.on('data', (chunk) => (err += chunk));
+    child.on('error', failed);
+    child.on('close', (code) => {
+      try {
+        const reply = JSON.parse(out);
+        if (!Object.keys(reply.modelUsage ?? {}).includes(WRITER.model)) throw new Error('another model answered');
+        if (!reply.structured_output) throw new Error(reply.result || 'no structured output');
+        done(reply.structured_output);
+      } catch (error) {
+        failed(new Error(`writer exited ${code}: ${error.message} ${err.slice(0, 300)}`));
+      }
+    });
+    child.stdin.end(prompt);
+  });
+}
+
+async function writeGroup(name, group, keys) {
+  const accepted = {};
+  let open = keys;
+  let complaint = '';
+  for (let round = 0; round < 4 && open.length; round++) {
+    const items = Object.fromEntries(open.map((key) => [key, group.items[key]]));
+    const schema = {
+      type: 'object',
+      properties: Object.fromEntries(open.map((key) => [key, { type: 'string' }])),
+      required: open,
+      additionalProperties: false,
+    };
+    const reply = await ask(
+      `Section: ${name}\n\nFacts and setting:\n${group.about}\n\n` +
+        `Already written in this section, for consistency:\n${JSON.stringify(accepted)}\n\n` +
+        `Write these items (key, what to say, maximum length):\n${JSON.stringify(items, null, 1)}\n${complaint}`,
+      schema,
+    );
+    const problems = [];
+    open = open.filter((key) => {
+      const why = fault(group.items[key], reply[key]);
+      if (why) problems.push(`${key} ${why} (you wrote: ${JSON.stringify(reply[key])})`);
+      else accepted[key] = reply[key];
+      return Boolean(why);
+    });
+    complaint = `\nYour last attempt had these problems, fix them:\n${problems.join('\n')}`;
+  }
+  if (open.length) throw new Error(`${name}: could not get acceptable text for ${open.join(', ')}`);
+  return accepted;
+}
+
+const read = (path, fallback) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : fallback);
+
+for (const set of SETS) {
+  const briefsPath = resolve(root, set.briefs);
+  if (!existsSync(briefsPath)) continue;
+  const briefs = read(briefsPath);
+  const text = read(resolve(root, set.text), {});
+  const stamp = read(resolve(root, set.stamp), { briefs: {} });
+
+  const jobs = Object.entries(briefs)
+    .map(([name, group]) => ({
+      name,
+      group,
+      keys: Object.keys(group.items).filter(
+        (key) => stamp.briefs[key] !== briefHash(group, group.items[key]) || fault(group.items[key], text[key]),
+      ),
+    }))
+    .filter((job) => job.keys.length);
+
+  const save = () => {
+    const ordered = {};
+    const hashes = {};
+    for (const group of Object.values(briefs)) {
+      for (const [key, item] of Object.entries(group.items)) {
+        if (text[key] === undefined) continue;
+        ordered[key] = text[key];
+        hashes[key] = stamp.briefs[key] ?? briefHash(group, item);
+      }
+    }
+    const source = `${JSON.stringify(ordered, null, 2)}\n`;
+    mkdirSync(dirname(resolve(root, set.text)), { recursive: true });
+    writeFileSync(resolve(root, set.text), source);
+    writeFileSync(
+      resolve(root, set.stamp),
+      `${JSON.stringify({ ...WRITER, text: hash(source), briefs: hashes }, null, 2)}\n`,
+    );
+  };
+
+  let next = 0;
+  const failures = [];
+  const worker = async () => {
+    while (next < jobs.length) {
+      const { name, group, keys } = jobs[next++];
+      try {
+        const written = await writeGroup(name, group, keys);
+        for (const [key, value] of Object.entries(written)) {
+          text[key] = value;
+          stamp.briefs[key] = briefHash(group, group.items[key]);
+        }
+        save();
+        console.log(`${name}: ${keys.length} written`);
+      } catch (error) {
+        failures.push(error.message);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: AT_ONCE }, worker));
+  save();
+  if (failures.length) {
+    console.error(failures.join('\n'));
+    process.exitCode = 1;
+  }
+}

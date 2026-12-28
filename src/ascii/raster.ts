@@ -70,6 +70,16 @@ export function rotation(yaw: number, pitch: number, roll: number): number[] {
   ];
 }
 
+/** Where one point of a model lands, in the cells of a grid seen by this camera. */
+export function project(camera: Camera, px: number, py: number, pz: number) {
+  const [a, b, c, d, e, f, g, h, i] = rotation(camera.yaw, camera.pitch, camera.roll);
+  const near = camera.distance / (camera.distance - (g * px + h * py + i * pz));
+  return {
+    x: camera.x + (a * px + b * py + c * pz) * near * camera.scaleX,
+    y: camera.y - (d * px + e * py + f * pz) * near * camera.scaleY,
+  };
+}
+
 /** Add one cloud to the grid. Several clouds may share a grid. */
 export function draw(grid: Grid, cloud: Cloud, camera: Camera, limit = cloud.count): void {
   const count = Math.min(limit, cloud.count);
@@ -123,7 +133,7 @@ export function draw(grid: Grid, cloud: Cloud, camera: Camera, limit = cloud.cou
     const lz = g * nx + h * ny + i * nz;
     const lit = Math.max(0, lx * LIGHT[0] + ly * LIGHT[1] + lz * LIGHT[2]);
     const rim = Math.max(0, 0.45 - Math.abs(lz));
-    light[cell] += Math.min(1, tone[n] * (0.56 + 0.56 * lit) + 0.34 * lit ** 7 - rim * 0.3);
+    light[cell] += Math.min(1, tone[n] * (0.42 + 0.72 * lit) + 0.12 * lit ** 7 - rim * 0.3);
     hits[cell] += 1;
     if (accent[n]) grid.accent[cell] += 1;
   }
@@ -189,8 +199,10 @@ export function toRows(grid: Grid, dark: boolean, upTo = grid.rows): Rows {
         continue;
       }
       const value = Math.max(0, Math.min(1, light[cell] / hits[cell]));
-      const amount = dark ? value : 1 - value;
-      const curved = Math.max(0, Math.min(1, (amount - 0.1) / 0.8));
+      // On paper even the brightest surface keeps some ink, so that it reads as a surface.
+      const curved = dark
+        ? Math.max(0, Math.min(1, (value - 0.08) / 0.92))
+        : 0.2 + 0.8 * Math.max(0, Math.min(1, (0.94 - value) / 0.78));
       let glyph = RAMP[1 + Math.round(curved * (last - 1))];
 
       // Draw the outline where the surface ends or drops away.

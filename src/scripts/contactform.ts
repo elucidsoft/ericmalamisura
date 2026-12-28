@@ -1,47 +1,35 @@
 /**
- * Contact form (Web3Forms) enhancement: async submit with inline status.
- * Without JS the form POSTs natively and the `redirect` field returns the
- * visitor to /contact/?sent=1 — handled here on load as well.
+ * Send the contact form without leaving the page. Without scripts the form
+ * posts natively and comes back to /contact/?sent=1. The status texts are on
+ * the status element, so they come from the same place as the rest.
  */
-
-const MSG = {
-  sending: 'Posting…',
-  sent: 'Letter received. A reply follows.',
-  error: 'The mailroom jammed — try again or use GitHub.',
-};
-
 export function initContactForm() {
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
-  if (!form) return;
   const status = document.querySelector<HTMLElement>('[data-form-status]');
+  if (!form || !status) return;
   const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-  const say = (text: string) => {
-    if (status) status.textContent = text;
+  const say = (which: 'sending' | 'sent' | 'error') => {
+    status.textContent = status.dataset[which] ?? '';
   };
 
-  if (new URLSearchParams(location.search).get('sent') === '1') {
-    say(MSG.sent);
-  }
+  if (new URLSearchParams(location.search).get('sent') === '1') say('sent');
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    say(MSG.sending);
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    say('sending');
     if (submit) submit.disabled = true;
     try {
-      const res = await fetch(form.action, {
+      const response = await fetch(form.action, {
         method: 'POST',
         body: new FormData(form),
         headers: { Accept: 'application/json' },
       });
-      const json = await res.json();
-      if (res.ok && json.success) {
-        form.reset();
-        say(MSG.sent);
-      } else {
-        say(json.message || MSG.error);
-      }
+      const reply = await response.json();
+      if (!response.ok || !reply.success) return say('error');
+      form.reset();
+      say('sent');
     } catch {
-      say(MSG.error);
+      say('error');
     } finally {
       if (submit) submit.disabled = false;
     }

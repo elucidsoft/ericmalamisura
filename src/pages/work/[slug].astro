@@ -1,281 +1,184 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Nav from '../../components/Nav.astro';
-import ProjectPlate from '../../components/ProjectPlate.astro';
-import { PROJECTS, PERSON, SITE_URL } from '../../consts';
+import { PERSON, SITE_URL } from '../../content/facts';
+import { list, t } from '../../content/text';
+import { PROJECTS } from '../../content/work';
 
 export function getStaticPaths() {
-  return PROJECTS.map((project, index) => ({
-    params: { slug: project.slug },
-    props: { project, index },
-  }));
+  return PROJECTS.map((project, index) => ({ params: { slug: project.slug }, props: { project, index } }));
 }
 
 const { project, index } = Astro.props;
-const num = String(index + 1).padStart(2, '0');
-
-const prev = PROJECTS[(index - 1 + PROJECTS.length) % PROJECTS.length];
+const key = `p.${project.slug}`;
+const previous = PROJECTS[(index - 1 + PROJECTS.length) % PROJECTS.length];
 const next = PROJECTS[(index + 1) % PROJECTS.length];
+const url = `${SITE_URL}/work/${project.slug}`;
 
-const articleLd = {
+const workLd = {
   '@context': 'https://schema.org',
   '@type': 'CreativeWork',
-  '@id': `${SITE_URL}/work/${project.slug}#project`,
+  '@id': `${url}#project`,
   name: project.name,
-  description: project.summary,
-  genre: project.category,
-  url: `${SITE_URL}/work/${project.slug}`,
+  description: t(`${key}.summary`),
+  genre: t(`${key}.category`),
+  url,
   ...(project.url ? { sameAs: project.url } : {}),
   creator: { '@id': `${SITE_URL}/#person` },
-  mainEntityOfPage: `${SITE_URL}/work/${project.slug}`,
+  mainEntityOfPage: url,
 };
 
-const breadcrumbLd = {
+const trailLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
     { '@type': 'ListItem', position: 1, name: PERSON.name, item: SITE_URL },
-    { '@type': 'ListItem', position: 2, name: 'Work', item: `${SITE_URL}/#work` },
-    {
-      '@type': 'ListItem',
-      position: 3,
-      name: project.name,
-      item: `${SITE_URL}/work/${project.slug}`,
-    },
+    { '@type': 'ListItem', position: 2, name: t('nav.work'), item: `${SITE_URL}/#work` },
+    { '@type': 'ListItem', position: 3, name: project.name, item: url },
   ],
 };
 ---
 
-<Base
-  title={`${project.name} — ${project.category} by ${PERSON.name}`}
-  description={project.metaDescription}
-  path={`/work/${project.slug}`}
-  type="article"
->
-  <Nav />
-  <main class="proj" id="main-content">
-    <article class="wrap">
-      <header class="proj__head">
-        <div class="proj__meta eyebrow" data-reveal>
-          <span>{num} / Work</span>
-          <span>{project.category}</span>
-          <span>{project.year}</span>
+<Base title={`${project.name}, ${PERSON.name}`} description={t(`${key}.meta`)} path={`/work/${project.slug}`} type="article">
+  <main class="project wrap" id="main-content">
+    <article>
+      <header class="head">
+        <div>
+          <p class="quiet">{t(`${key}.category`)}</p>
+          <h1>{project.name}</h1>
+          <p class="tagline">{t(`${key}.tagline`)}</p>
+          {
+            project.url && (
+              <p class="visit">
+                <a class="button" href={project.url} target="_blank" rel="noopener">{t('stack.visit', { name: project.name })}</a>
+              </p>
+            )
+          }
         </div>
-        <h1 class="proj__title display" data-reveal>{project.name}</h1>
-        <p class="proj__tagline" data-reveal>{project.tagline}</p>
+        <canvas class="ascii" data-model={project.model} tabindex="0" role="img" aria-label={t(`${key}.object`)}></canvas>
       </header>
 
-      <div class="proj__grid">
-        <div class="proj__body">
-          {project.description.map((p, i) => (
-            <p class="proj__para" data-reveal style={`transition-delay:${i * 70}ms`}>{p}</p>
-          ))}
-
-          <h2 class="proj__sub mono" data-reveal>// Highlights</h2>
-          <ul class="proj__highlights">
-            {project.highlights.map((h, i) => (
-              <li data-reveal style={`transition-delay:${i * 50}ms`}>
-                <span class="mono proj__hl-num">{String(i + 1).padStart(2, '0')}</span>
-                <span>{h}</span>
-              </li>
-            ))}
+      <div class="grid sheet">
+        <div class="body">
+          {list(`${key}.body`).map((paragraph) => <p>{paragraph}</p>)}
+          <h2>{t('page.points')}</h2>
+          <ul>
+            {list(`${key}.point`).map((point) => <li>{point}</li>)}
           </ul>
         </div>
-
-        <aside class="proj__aside">
-          <div class="proj__plate" data-reveal aria-hidden="true">
-            <ProjectPlate slug={project.slug} index={index} />
-          </div>
-          <dl class="proj__facts" data-reveal>
-            <div><dt class="mono">Role</dt><dd>{project.role}</dd></div>
-            <div><dt class="mono">Status</dt><dd>{project.status}</dd></div>
-            <div><dt class="mono">Years</dt><dd>{project.year}</dd></div>
-            <div>
-              <dt class="mono">Stack</dt>
-              <dd class="proj__stack">
-                {project.stack.map((s) => <span class="mono">{s}</span>)}
-              </dd>
-            </div>
-          </dl>
-          {project.url && (
-            <a href={project.url} class="btn hover-target" data-magnetic="0.3" target="_blank" rel="noopener">
-              Visit {project.name} →
-            </a>
-          )}
-        </aside>
+        <dl>
+          <div><dt>{t('page.role')}</dt><dd>{t(`${key}.role`)}</dd></div>
+          <div><dt>{t('page.status')}</dt><dd>{t(`${key}.status`)}</dd></div>
+          <div><dt>{t('page.years')}</dt><dd>{project.from} {t('page.to')} {t('page.present')}</dd></div>
+          <div><dt>{t('page.stack')}</dt><dd>{project.stack.join(', ')}</dd></div>
+        </dl>
       </div>
 
-      <nav class="proj__pager" aria-label="More work">
-        <a href={`/work/${prev.slug}`} class="proj__pager-link hover-target">
-          <span class="mono">← Prev</span>
-          <span class="display">{prev.name}</span>
-        </a>
-        <a href="/#work" class="mono link-underline hover-target proj__pager-all">All work</a>
-        <a href={`/work/${next.slug}`} class="proj__pager-link proj__pager-link--right hover-target">
-          <span class="mono">Next →</span>
-          <span class="display">{next.name}</span>
-        </a>
+      <nav class="pager sheet" aria-label={t('page.all')}>
+        <a href={`/work/${previous.slug}`}><span class="quiet">{t('page.prev')}</span><strong>{previous.name}</strong></a>
+        <a href="/#work">{t('page.all')}</a>
+        <a href={`/work/${next.slug}`} class="pager__next"><span class="quiet">{t('page.next')}</span><strong>{next.name}</strong></a>
       </nav>
     </article>
   </main>
 
-  <script type="application/ld+json" set:html={JSON.stringify(articleLd)} />
-  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(workLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(trailLd)} />
 </Base>
 
 <style>
-  .proj {
-    padding-top: clamp(7rem, 16vh, 12rem);
-    padding-bottom: clamp(4rem, 10vh, 8rem);
+  .project {
+    padding-block: clamp(2rem, 6vh, 4rem);
   }
-  .proj__head {
-    border-bottom: 1px solid var(--line);
-    padding-bottom: clamp(1.5rem, 4vw, 3rem);
-  }
-  .proj__meta {
-    display: flex;
-    gap: 1.5rem;
-    flex-wrap: wrap;
-    margin-bottom: clamp(1rem, 3vw, 2rem);
-  }
-  .proj__title {
-    font-size: clamp(2.6rem, 7vw, 6rem);
-    line-height: 0.95;
-  }
-  .proj__tagline {
-    font-size: clamp(1.2rem, 2.6vw, 2.2rem);
-    font-weight: 600;
-    margin-top: clamp(1rem, 2vw, 1.6rem);
-    max-width: 26ch;
-  }
-  .proj__grid {
+  .head {
     display: grid;
-    grid-template-columns: 1.6fr 0.9fr;
-    gap: clamp(2rem, 6vw, 6rem);
-    margin-top: clamp(2.5rem, 6vw, 5rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+    padding-bottom: 2rem;
   }
-  .proj__para {
-    font-size: clamp(1.05rem, 1.4vw, 1.35rem);
-    line-height: 1.6;
-    color: var(--smoke);
-    margin-bottom: 1.4rem;
-    max-width: 60ch;
+  .head canvas {
+    height: 24rem;
   }
-  .proj__para:first-child {
-    color: var(--paper);
-    font-weight: 500;
+  h1 {
+    font-size: clamp(2.2rem, 5.6vw, 4.6rem);
+    letter-spacing: -0.065em;
+    margin-block: 0.6rem 1.2rem;
+    overflow-wrap: anywhere;
   }
-  .proj__sub {
-    font-size: 0.8rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--ash);
-    margin-top: clamp(2rem, 4vw, 3rem);
-    margin-bottom: 1.2rem;
+  .tagline {
+    font-size: 1.35rem;
+    font-weight: 600;
+    max-width: 28ch;
   }
-  .proj__highlights {
+  .visit {
+    margin-top: 1.8rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .body p {
+    max-width: 66ch;
+    margin-bottom: 1.3rem;
+  }
+  h2 {
+    font-size: 1.3rem;
+    margin-block: 2.5rem 0.8rem;
+  }
+  ul {
     list-style: none;
   }
-  .proj__highlights li {
-    display: flex;
-    gap: 1.2rem;
-    align-items: baseline;
-    border-top: 1px solid var(--line);
-    padding-block: 1rem;
-    font-size: clamp(1rem, 1.4vw, 1.25rem);
+  li {
+    padding-block: 0.8rem;
+    border-bottom: 1px dashed var(--rule);
   }
-  .proj__hl-num {
-    color: var(--ash);
-    font-size: 0.8rem;
-    flex-shrink: 0;
+  dl {
+    border: 2px solid var(--ink);
+    background: var(--card);
   }
-  .proj__aside {
-    position: sticky;
-    top: 7rem;
-    align-self: start;
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
+  dl div {
+    padding: 0.9rem 1.2rem;
+    border-bottom: 1px dashed var(--rule);
   }
-  .proj__plate {
-    max-width: 220px;
-    opacity: 0.85;
+  dl div:last-child {
+    border-bottom: 0;
   }
-  @media (max-width: 880px) {
-    .proj__plate {
-      display: none;
-    }
+  dt {
+    color: var(--pencil);
+    font-size: 0.9rem;
   }
-  .proj__facts {
-    display: grid;
-    gap: 1.4rem;
-    border: 1px solid var(--line);
-    padding: clamp(1.4rem, 3vw, 2rem);
+  dd {
+    font-weight: 500;
   }
-  .proj__facts dt {
-    font-size: 0.66rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ash);
-    margin-bottom: 0.4rem;
-  }
-  .proj__facts dd {
-    font-size: 1rem;
-    color: var(--paper);
-  }
-  .proj__stack {
+  .pager {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-  .proj__stack span {
-    font-size: 0.66rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    padding: 0.25rem 0.65rem;
-    color: var(--smoke);
-  }
-  .proj__pager {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    gap: 1.5rem;
-    margin-top: clamp(3rem, 8vw, 7rem);
-    border-top: 1px solid var(--line);
-    padding-top: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 0;
   }
-  .proj__pager-link {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+  .pager a span {
+    display: block;
+    font-size: 0.9rem;
   }
-  .proj__pager-link--right {
+  .pager strong {
+    font-family: var(--display);
+    letter-spacing: -0.04em;
+    font-size: 1.15rem;
+  }
+  .pager__next {
     text-align: right;
   }
-  .proj__pager-link .display {
-    font-size: clamp(1.6rem, 4vw, 3rem);
-    transition: opacity 0.4s;
-  }
-  .proj__pager-link:hover .display {
-    opacity: 0.55;
-  }
-  .proj__pager-link .mono {
-    font-size: 0.72rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--ash);
-  }
-  @media (max-width: 880px) {
-    .proj__grid {
-      grid-template-columns: 1fr;
+  @media (max-width: 800px) {
+    .head,
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
     }
-    .proj__aside {
-      position: static;
-    }
-    .proj__pager-all {
-      display: none;
+    .head canvas {
+      height: 18rem;
     }
   }
 </style>

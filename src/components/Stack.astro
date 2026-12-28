@@ -1,0 +1,124 @@
+---
+import Project from './Project.astro';
+import CodeSample from './CodeSample.astro';
+import { t } from '../content/text';
+import { PROJECTS, USED_LAYERS } from '../content/work';
+
+const layers = USED_LAYERS.map((layer) => ({ layer, projects: PROJECTS.filter((p) => p.layer === layer) }));
+---
+
+<section class="stack sheet" id="work">
+  <div class="wrap">
+    <h2 class="stack__title">{t('stack.title')}</h2>
+    <p class="stack__intro">{t('stack.intro')}</p>
+
+    <div class="stack__body">
+      <nav class="rail" aria-label={t('stack.rail')}>
+        <ol>
+          {
+            USED_LAYERS.map((layer, i) => (
+              <li style={`--w:${58 + (42 * i) / Math.max(1, USED_LAYERS.length - 1)}%`}>
+                <a href={`#layer-${layer}`} data-rail={layer}>{t(`layer.${layer}.name`)}</a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+
+      <div class="stack__layers">
+        {
+          layers.map(({ layer, projects }) => (
+            <div class="layer" id={`layer-${layer}`} data-layer={layer}>
+              <header class="layer__head">
+                <h3>{t(`layer.${layer}.name`)}</h3>
+                <p>{t(`layer.${layer}.line`)}</p>
+              </header>
+              <div class="layer__projects">
+                {projects.map((project) => <Project project={project} wide={projects.length === 1} />)}
+              </div>
+              {layer === 'language' && <CodeSample />}
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stack__title {
+    font-size: clamp(1.9rem, 4vw, 3.2rem);
+    max-width: 22ch;
+  }
+  .stack__intro {
+    margin-top: 1rem;
+    max-width: 58ch;
+    font-size: 1.15rem;
+  }
+  .stack__body {
+    display: grid;
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
+    margin-top: 3rem;
+  }
+  /* The rail is the stack seen from the side: each block wider than the one above it. */
+  .rail ol {
+    position: sticky;
+    top: 5.2rem;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .rail li {
+    width: var(--w);
+  }
+  .rail a {
+    display: block;
+    text-align: center;
+    padding: 0.5rem 0.2rem;
+    border: 2px solid var(--ink);
+    background: var(--card);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  .rail a:hover,
+  .rail a[aria-current='true'] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .layer + .layer {
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+  .layer__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1.5rem;
+    border-bottom: 6px double var(--ink);
+    padding-bottom: 0.7rem;
+    margin-bottom: 1.5rem;
+  }
+  .layer__head h3 {
+    font-size: 1.6rem;
+  }
+  .layer__head p {
+    color: var(--pencil);
+  }
+  .layer__projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+    gap: 1.5rem;
+  }
+  @media (max-width: 860px) {
+    .stack__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rail {
+      display: none;
+    }
+  }
+</style>

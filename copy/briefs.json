@@ -1,0 +1,1254 @@
+{
+  "site": {
+    "about": "Head tags, navigation and screen-reader labels. The person is Eric Malamisura: applied AI engineer, programming language designer, founder of Elucidsoft, based in the United States. He builds a programming language (OriLang), a terminal emulator, software products, web frameworks and tooling for AI coding agents.",
+    "items": {
+      "meta.home.title": {
+        "say": "Browser title of the home page: his name and what he is",
+        "max": 60
+      },
+      "meta.home.desc": {
+        "say": "Search result description of the home page, third person",
+        "max": 155
+      },
+      "meta.contact.title": {
+        "say": "Browser title of the contact page",
+        "max": 60
+      },
+      "meta.contact.desc": {
+        "say": "Search result description of the contact page, third person",
+        "max": 155
+      },
+      "meta.ai.title": {
+        "say": "Browser title of a page of plain facts about him for people, search engines and AI systems",
+        "max": 60
+      },
+      "meta.ai.desc": {
+        "say": "Search result description of that facts page, third person",
+        "max": 155
+      },
+      "meta.og.alt": {
+        "say": "Alt text for the social sharing card, which shows his name and role",
+        "max": 100
+      },
+      "nav.work": {
+        "say": "Navigation link to the work section, one word",
+        "max": 12
+      },
+      "nav.about": {
+        "say": "Navigation link to the about section, one word",
+        "max": 12
+      },
+      "nav.contact": {
+        "say": "Navigation link to the contact page, one word",
+        "max": 12
+      },
+      "nav.home": {
+        "say": "Screen-reader label for the link with his name that goes home",
+        "max": 60
+      },
+      "nav.skip": {
+        "say": "Skip link for keyboard users, goes to the main content",
+        "max": 30
+      },
+      "nav.terminal": {
+        "say": "Screen-reader label of the button that opens a built-in text terminal; the backtick key does the same",
+        "max": 60
+      },
+      "nav.night": {
+        "say": "Button that switches to the dark colour scheme, called the carbon copy, one or two words",
+        "max": 14
+      },
+      "nav.day": {
+        "say": "Button that switches to the light colour scheme, called the printout, one or two words",
+        "max": 14
+      },
+      "nav.primary": {
+        "say": "Screen-reader name of the main navigation",
+        "max": 20
+      }
+    }
+  },
+  "hero": {
+    "about": "The first screen. Large name on the left, on the right a rotating 3D rendering of Eric's own head made entirely of typed characters, like an old line printer portrait. The design looks like a computer printout. His work goes from a programming language and terminal emulator through web frameworks to software products.",
+    "items": {
+      "hero.role": {
+        "say": "Line under his name saying what he makes: programming languages, developer tools and software products",
+        "max": 70
+      },
+      "hero.lead": {
+        "say": "Two short first-person sentences: he builds the layers most people only use, from the language to the product, and uses AI agents heavily to do it",
+        "max": 190
+      },
+      "hero.cta.work": {
+        "say": "Button that scrolls to the work",
+        "max": 20
+      },
+      "hero.cta.contact": {
+        "say": "Link to the contact page",
+        "max": 20
+      },
+      "hero.head.label": {
+        "say": "Screen-reader description of the rotating head made of characters, third person; say it can be turned by dragging or with the arrow keys",
+        "max": 140
+      },
+      "hero.head.hint": {
+        "say": "Tiny hint under the head that it can be dragged to turn it, with a light wink that this is really him",
+        "max": 60
+      }
+    }
+  },
+  "stack": {
+    "about": "The work section is a stack: each layer rests on the ones below it, listed from the top: products (live software services), frameworks (web frameworks), tools (developer tools), language (programming language). Each project is shown beside a slowly turning 3D object drawn in characters.",
+    "items": {
+      "stack.title": {
+        "say": "Heading of the work section: these projects build on one another, plain words, no colon",
+        "max": 36
+      },
+      "stack.intro": {
+        "say": "Two short plain sentences to the visitor: near the top is what people use, further down is what it is built on; you can drag any object to turn it",
+        "max": 150
+      },
+      "stack.rail": {
+        "say": "Screen-reader name of the small side navigation that jumps between layers",
+        "max": 40
+      },
+      "layer.products.name": {
+        "say": "Name of the layer of live software products, one word",
+        "max": 14
+      },
+      "layer.products.line": {
+        "say": "One sentence: the live services running in production, a document API and an incident response platform",
+        "max": 110
+      },
+      "layer.frameworks.name": {
+        "say": "Name of the web frameworks layer, one word",
+        "max": 14
+      },
+      "layer.frameworks.line": {
+        "say": "One sentence: he wrote the frontend and backend frameworks his products use",
+        "max": 110
+      },
+      "layer.tools.name": {
+        "say": "Name of the developer tools layer, one word",
+        "max": 14
+      },
+      "layer.tools.line": {
+        "say": "One sentence: tools for the people and agents who write the software",
+        "max": 110
+      },
+      "layer.language.name": {
+        "say": "Name of the bottom layer: a programming language, one word",
+        "max": 14
+      },
+      "layer.language.line": {
+        "say": "One sentence: at the bottom, the language itself",
+        "max": 110
+      },
+      "stack.visit": {
+        "say": "Link to a project's own website; {name} is the project name",
+        "max": 30
+      },
+      "stack.more": {
+        "say": "Link to the page with the full story of a project; {name} is the project name",
+        "max": 30
+      }
+    }
+  },
+  "ori-lang": {
+    "about": "OriLang, a programming language Eric designed and wrote the compiler for, started 2026, in active development, website ori-lang.com, public source. Statically typed, expression based, compiles to standalone native executables on Windows, Linux and macOS through LLVM. No garbage collector, no borrow checker, no VM. Automatic reference counting with value semantics, so assignments behave as copies and reference cycles cannot be made. Testing is part of the language: every function ships with its test and the compiler enforces it. Hindley-Milner type inference, capability-based effects, const generics, traits with associated types. Ships a reference written for AI models so they can write the language.",
+    "items": {
+      "p.ori-lang.category": {
+        "say": "What it is, a few words",
+        "max": 40
+      },
+      "p.ori-lang.tagline": {
+        "say": "Short punchy first line about the language",
+        "max": 70
+      },
+      "p.ori-lang.summary": {
+        "say": "Two sentences for the home page",
+        "max": 230
+      },
+      "p.ori-lang.body.1": {
+        "say": "First paragraph of the project page, first person: what it is and how it compiles",
+        "max": 420
+      },
+      "p.ori-lang.body.2": {
+        "say": "Second paragraph: the memory model",
+        "max": 420
+      },
+      "p.ori-lang.body.3": {
+        "say": "Third paragraph: testing in the compiler, the type system, AI models writing it",
+        "max": 420
+      },
+      "p.ori-lang.point.1": {
+        "say": "Highlight about native code through LLVM",
+        "max": 70
+      },
+      "p.ori-lang.point.2": {
+        "say": "Highlight about reference counting and value semantics",
+        "max": 70
+      },
+      "p.ori-lang.point.3": {
+        "say": "Highlight about mandatory tests",
+        "max": 70
+      },
+      "p.ori-lang.point.4": {
+        "say": "Highlight about the reference written for AI models",
+        "max": 70
+      },
+      "p.ori-lang.role": {
+        "say": "His role",
+        "max": 60
+      },
+      "p.ori-lang.status": {
+        "say": "Status: actively developed",
+        "max": 30
+      },
+      "p.ori-lang.meta": {
+        "say": "Search result description of its project page, third person, naming Eric Malamisura",
+        "max": 155
+      },
+      "p.ori-lang.object": {
+        "say": "Screen-reader description of its turning object: a syntax tree drawn in characters",
+        "max": 90
+      },
+      "code.title": {
+        "say": "Heading over a short piece of real OriLang code",
+        "max": 50
+      },
+      "code.intro": {
+        "say": "One or two sentences: in Ori the test is part of the program, the compiler refuses a function without one",
+        "max": 170
+      },
+      "code.comment": {
+        "say": "A one-line code comment, without the slashes, saying every function ships with its test and the compiler enforces it",
+        "max": 70
+      },
+      "code.provenance": {
+        "say": "Note under the code: real Ori taken from the compiler's own specification tests, compiled with the test passing before it was published here",
+        "max": 150
+      },
+      "code.verdict": {
+        "say": "Result line under the code as a test runner would print it: 1 test passed, 0 failed",
+        "max": 40
+      }
+    }
+  },
+  "ori-term": {
+    "about": "Oriterm, a GPU drawn terminal emulator Eric wrote in Rust, started 2026, public source, website oriterm.com, alpha with public releases. Runs on Linux, Windows and macOS with a processor fallback when there is no GPU. Tabs, splits and floating panes. A background daemon keeps programs running when the window crashes or closes. Remote panes over ssh. tmux windows appear as native tabs. Lua plugins with permissions per plugin. Every action can be driven over the Model Context Protocol, so AI agents can use it. More than 700 colour schemes. Custom renderer draws both the terminal grid and the window chrome, aiming at 60 frames a second or more.",
+    "items": {
+      "p.ori-term.category": {
+        "say": "What it is, a few words",
+        "max": 40
+      },
+      "p.ori-term.tagline": {
+        "say": "Short punchy first line",
+        "max": 70
+      },
+      "p.ori-term.summary": {
+        "say": "Two sentences for the home page",
+        "max": 230
+      },
+      "p.ori-term.body.1": {
+        "say": "First paragraph of the project page, first person: what it is and the renderer",
+        "max": 420
+      },
+      "p.ori-term.body.2": {
+        "say": "Second paragraph: sessions that survive, remote panes, tmux",
+        "max": 420
+      },
+      "p.ori-term.body.3": {
+        "say": "Third paragraph: plugins, agents driving it, colour schemes",
+        "max": 420
+      },
+      "p.ori-term.point.1": {
+        "say": "Highlight about the GPU renderer",
+        "max": 70
+      },
+      "p.ori-term.point.2": {
+        "say": "Highlight about sessions surviving",
+        "max": 70
+      },
+      "p.ori-term.point.3": {
+        "say": "Highlight about plugins and agent control",
+        "max": 70
+      },
+      "p.ori-term.point.4": {
+        "say": "Highlight about the three operating systems",
+        "max": 70
+      },
+      "p.ori-term.role": {
+        "say": "His role",
+        "max": 60
+      },
+      "p.ori-term.status": {
+        "say": "Status: alpha, releases are public",
+        "max": 30
+      },
+      "p.ori-term.meta": {
+        "say": "Search result description of its project page, third person, naming Eric Malamisura",
+        "max": 155
+      },
+      "p.ori-term.object": {
+        "say": "Screen-reader description of its turning object: a terminal window drawn in characters",
+        "max": 90
+      }
+    }
+  },
+  "cloudlayer-io": {
+    "about": "cloudlayer.io, Eric's document generation API, founded 2020, in production, website cloudlayer.io. Turns HTML, URLs and templates into PDF, PNG and WEBP files through one API. Customers use it for invoices, reports, certificates and automated documents. Queue driven: a public API, a job coordinator and a fleet of headless browser workers. Official SDKs in JavaScript, Python, PHP, Go, Java, Ruby and .NET.",
+    "items": {
+      "p.cloudlayer-io.category": {
+        "say": "What it is, a few words",
+        "max": 40
+      },
+      "p.cloudlayer-io.tagline": {
+        "say": "Short punchy first line",
+        "max": 70
+      },
+      "p.cloudlayer-io.summary": {
+        "say": "Two sentences for the home page",
+        "max": 230
+      },
+      "p.cloudlayer-io.body.1": {
+        "say": "First paragraph of the project page, first person: what it does and who uses it for what",
+        "max": 420
+      },
+      "p.cloudlayer-io.body.2": {
+        "say": "Second paragraph: the architecture",
+        "max": 420
+      },
+      "p.cloudlayer-io.body.3": {
+        "say": "Third paragraph: the SDKs",
+        "max": 420
+      },
+      "p.cloudlayer-io.point.1": {
+        "say": "Highlight about the output formats",
+        "max": 70
+      },
+      "p.cloudlayer-io.point.2": {
+        "say": "Highlight about the queue and workers",
+        "max": 70
+      },
+      "p.cloudlayer-io.point.3": {
+        "say": "Highlight about SDKs in seven languages",
+        "max": 70
+      },
+      "p.cloudlayer-io.point.4": {
+        "say": "Highlight about it being in production",
+        "max": 70
+      },
+      "p.cloudlayer-io.role": {
+        "say": "His role",
+        "max": 60
+      },
+      "p.cloudlayer-io.status": {
+        "say": "Status: in production",
+        "max": 30
+      },
+      "p.cloudlayer-io.meta": {
+        "say": "Search result description of its project page, third person, naming Eric Malamisura",
+        "max": 155
+      },
+      "p.cloudlayer-io.object": {
+        "say": "Screen-reader description of its turning object: a cloud over stacked pages drawn in characters",
+        "max": 90
+      }
+    }
+  },
+  "upstat-io": {
+    "about": "Upstat, Eric's incident response and monitoring platform, founded 2022, in production, website upstat.io. For DevOps engineers, site reliability engineers and engineering managers. Full incident lifecycle, checks from several regions, heartbeat checks, on-call schedules, service catalogue with dependency and impact mapping, status pages hosted apart from the customer's own infrastructure, and an AI assistant that answers by role.",
+    "items": {
+      "p.upstat-io.category": {
+        "say": "What it is, a few words",
+        "max": 40
+      },
+      "p.upstat-io.tagline": {
+        "say": "Short punchy first line",
+        "max": 70
+      },
+      "p.upstat-io.summary": {
+        "say": "Two sentences for the home page",
+        "max": 230
+      },
+      "p.upstat-io.body.1": {
+        "say": "First paragraph of the project page, first person: what it is and for whom",
+        "max": 420
+      },
+      "p.upstat-io.body.2": {
+        "say": "Second paragraph: monitoring, incidents, on-call, status pages",
+        "max": 420
+      },
+      "p.upstat-io.body.3": {
+        "say": "Third paragraph: the AI assistant",
+        "max": 420
+      },
+      "p.upstat-io.point.1": {
+        "say": "Highlight about the incident lifecycle",
+        "max": 70
+      },
+      "p.upstat-io.point.2": {
+        "say": "Highlight about monitoring from several regions",
+        "max": 70
+      },
+      "p.upstat-io.point.3": {
+        "say": "Highlight about on-call and status pages",
+        "max": 70
+      },
+      "p.upstat-io.point.4": {
+        "say": "Highlight about the AI assistant",
+        "max": 70
+      },
+      "p.upstat-io.role": {
+        "say": "His role",
+        "max": 60
+      },
+      "p.upstat-io.status": {
+        "say": "Status: in production",
+        "max": 30
+      },
+      "p.upstat-io.meta": {
+        "say": "Search result description of its project page, third person, naming Eric Malamisura",
+        "max": 155
+      },
+      "p.upstat-io.object": {
+        "say": "Screen-reader description of its turning object: a globe with a heartbeat line drawn in characters",
+        "max": 90
+      }
+    }
+  },
+  "warpkit": {
+    "about": "WarpKit, Eric's framework for Svelte 5 single page applications, started 2026, open source, website warpkit.org, alpha but used in production by Upstat and cloudlayer.io. Routes by application state (signed out, onboarding, signed in) not only by URL. Every navigation passes a ten phase pipeline with guards. Data fetching with E-Tag caching and stale-while-revalidate, forms driven by schemas, typed WebSockets that reconnect by themselves.",
+    "items": {
+      "p.warpkit.category": {
+        "say": "What it is, a few words",
+        "max": 40
+      },
+      "p.warpkit.tagline": {
+        "say": "Short punchy first line",
+        "max": 70
+      },
+      "p.warpkit.summary": {
+        "say": "Two sentences for the home page",
+        "max": 230
+      },
+      "p.warpkit.body.1": {
+        "say": "First paragraph of the project page, first person: state based routing",
+        "max": 420
+      },
+      "p.warpkit.body.2": {
+        "say": "Second paragraph: data, forms, realtime",
+        "max": 420
+      },
+      "p.warpkit.body.3": {
+        "say": "Third paragraph: where it runs today",
+        "max": 420
+      },
+      "p.warpkit.point.1": {
+        "say": "Highlight about state based routing",
+        "max": 70
+      },
+      "p.warpkit.point.2": {
+        "say": "Highlight about caching",
+        "max": 70
+      },
+      "p.warpkit.point.3": {
+        "say": "Highlight about typed WebSockets",
+        "max": 70
+      },
+      "p.warpkit.point.4": {
+        "say": "Highlight about production use",
+        "max": 70
+      },
+      "p.warpkit.role": {
+        "say": "His role",
+        "max": 60
+      },
+      "p.warpkit.status": {
+        "say": "Status: alpha, used in production",
+        "max": 30
+      },
+      "p.warpkit.meta": {
+        "say": "Search result description of its project page, third person, naming Eric Malamisura",
+        "max": 155
+      },
+      "p.warpkit.object": {
+        "say": "Screen-reader description of its turning object: three connected states drawn in characters",
+        "max": 90
+      }
+    }
+  },
+  "orijs": {
+    "about": "OriJS, Eric's backend web framework for the Bun runtime, written in TypeScript, started 2026, open source, website orijs.org, alpha and used in production. Inspired by NestJS but without decorators or runtime reflection: dependency injection, guards, interceptors and controllers through plain TypeScript interfaces and a fluent builder. Swappable provider packages: caching with singleflight, saga workflows, WebSockets scaled over Redis. Schema validation and structured logging.",
+    "items": {
+      "p.orijs.category": {
+        "say": "What it is, a few words",
+        "max": 40
+      },
+      "p.orijs.tagline": {
+        "say": "Short punchy first line",
+        "max": 70
+      },
+      "p.orijs.summary": {
+        "say": "Two sentences for the home page",
+        "max": 230
+      },
+      "p.orijs.body.1": {
+        "say": "First paragraph of the project page, first person: what it is and why no decorators",
+        "max": 420
+      },
+      "p.orijs.body.2": {
+        "say": "Second paragraph: what it borrows and how it stays explicit and testable",
+        "max": 420
+      },
+      "p.orijs.body.3": {
+        "say": "Third paragraph: provider packages",
+        "max": 420
+      },
+      "p.orijs.point.1": {
+        "say": "Highlight about dependency injection without decorators",
+        "max": 70
+      },
+      "p.orijs.point.2": {
+        "say": "Highlight about type safety",
+        "max": 70
+      },
+      "p.orijs.point.3": {
+        "say": "Highlight about swappable providers",
+        "max": 70
+      },
+      "p.orijs.point.4": {
+        "say": "Highlight about testability",
+        "max": 70
+      },
+      "p.orijs.role": {
+        "say": "His role",
+        "max": 60
+      },
+      "p.orijs.status": {
+        "say": "Status: alpha, used in production",
+        "max": 30
+      },
+      "p.orijs.meta": {
+        "say": "Search result description of its project page, third person, naming Eric Malamisura",
+        "max": 155
+      },
+      "p.orijs.object": {
+        "say": "Screen-reader description of its turning object: linked blocks drawn in characters",
+        "max": 90
+      }
+    }
+  },
+  "earlier": {
+    "about": "Older open source work, mostly .NET and the Stellar blockchain network, shown as a short table.",
+    "items": {
+      "earlier.title": {
+        "say": "Heading over older open source work",
+        "max": 40
+      },
+      "earlier.intro": {
+        "say": "One sentence: before the current work, open source for .NET and the Stellar network that other people still starred and forked",
+        "max": 130
+      },
+      "earlier.stellar": {
+        "say": "dotnet-stellar-sdk: a .NET software development kit for the Stellar blockchain network, 2017 to 2024, he was its top contributor, now archived",
+        "max": 100
+      },
+      "earlier.vue": {
+        "say": "aspnetcore-Vue-starter-signalR: a starter kit for ASP.NET Core with Vue 2 and realtime SignalR, 2017 to 2018",
+        "max": 100
+      },
+      "earlier.bip39": {
+        "say": "dotnetstandard-bip39: an implementation of BIP39, the word lists that back up crypto wallets, for .NET",
+        "max": 100
+      },
+      "earlier.stars": {
+        "say": "Column label for GitHub stars, one word",
+        "max": 10
+      },
+      "earlier.project": {
+        "say": "Column label for the project, one word",
+        "max": 12
+      },
+      "earlier.what": {
+        "say": "Column label for what it is, one or two words",
+        "max": 16
+      }
+    }
+  },
+  "about": {
+    "about": "The about section. Facts: Eric is an applied AI engineer, programming language designer and founder. He founded Elucidsoft, an independent software company, in 2010. He created OriLang and works on its compiler and on tooling that helps AI models write and reason about code. He builds with fleets of AI coding agents and turns the rules for them into code that refuses the wrong thing. Recurring interests: compilers, GPU rendering, deterministic software with performance budgets, machine-checked proofs in Lean 4, developer tools, Linux graphics. Lives in the United States.",
+    "items": {
+      "about.title": {
+        "say": "Heading of the about section",
+        "max": 50
+      },
+      "about.p1": {
+        "say": "First paragraph, first person: who he is, the company and the language",
+        "max": 380
+      },
+      "about.p2": {
+        "say": "Second paragraph, first person: how he works with AI agents and why rules live in code",
+        "max": 380
+      },
+      "about.p3": {
+        "say": "Third paragraph, first person: what keeps pulling him back, the recurring interests",
+        "max": 380
+      },
+      "about.interests": {
+        "say": "Heading over a short list of interests",
+        "max": 30
+      },
+      "about.interest.1": {
+        "say": "Interest: compilers and type systems",
+        "max": 34
+      },
+      "about.interest.2": {
+        "say": "Interest: GPU rendering and Linux graphics",
+        "max": 34
+      },
+      "about.interest.3": {
+        "say": "Interest: proofs checked against the real code",
+        "max": 34
+      },
+      "about.interest.4": {
+        "say": "Interest: many AI agents working one codebase",
+        "max": 34
+      },
+      "about.interest.5": {
+        "say": "Interest: fast software with hard budgets",
+        "max": 34
+      }
+    }
+  },
+  "contact": {
+    "about": "The closing section of the home page, the footer, and the contact page with its form. No email address is shown anywhere; the form is the way in.",
+    "items": {
+      "contact.title": {
+        "say": "Big closing statement, two or three words, something like work still being in progress, in the language of compilers",
+        "max": 22
+      },
+      "contact.note": {
+        "say": "Invitation: if his areas overlap with a problem you have, send a note",
+        "max": 150
+      },
+      "contact.cta": {
+        "say": "Button to the contact page",
+        "max": 20
+      },
+      "contact.terminal": {
+        "say": "Button that opens the built-in terminal, one word",
+        "max": 12
+      },
+      "contact.ai": {
+        "say": "Link to the plain facts page for AI systems",
+        "max": 20
+      },
+      "footer.company": {
+        "say": "Says he is the founder of; the company name follows this text",
+        "max": 20
+      },
+      "footer.top": {
+        "say": "Link back to the top of the page",
+        "max": 20
+      },
+      "footer.print": {
+        "say": "Small footer line in the manner of the end of a computer printout, such as a note that the report is complete",
+        "max": 50
+      },
+      "form.title": {
+        "say": "Heading of the contact page",
+        "max": 30
+      },
+      "form.lead": {
+        "say": "Invitation to write about his work, a technical problem or working together",
+        "max": 160
+      },
+      "form.name": {
+        "say": "Label of the name field",
+        "max": 20
+      },
+      "form.email": {
+        "say": "Label of the email field, saying it is used for the reply",
+        "max": 40
+      },
+      "form.message": {
+        "say": "Label of the message field",
+        "max": 20
+      },
+      "form.send": {
+        "say": "Submit button",
+        "max": 20
+      },
+      "form.sending": {
+        "say": "Status while the message is being sent",
+        "max": 30
+      },
+      "form.sent": {
+        "say": "Status once it has been sent and he will reply",
+        "max": 60
+      },
+      "form.error": {
+        "say": "Status when sending failed: try again, or reach him through GitHub",
+        "max": 90
+      },
+      "form.other": {
+        "say": "Heading over other ways to reach him",
+        "max": 30
+      },
+      "form.terminal": {
+        "say": "Button: open the built-in terminal and type the command contact",
+        "max": 40
+      },
+      "form.support": {
+        "say": "Note: problems with one of the products go to that product's own support desk",
+        "max": 160
+      }
+    }
+  },
+  "pages": {
+    "about": "The project pages and the facts page for people, search engines and AI systems.",
+    "items": {
+      "page.role": {
+        "say": "Label: his role",
+        "max": 14
+      },
+      "page.status": {
+        "say": "Label: status",
+        "max": 14
+      },
+      "page.years": {
+        "say": "Label: years",
+        "max": 14
+      },
+      "page.stack": {
+        "say": "Label: technologies used",
+        "max": 14
+      },
+      "page.points": {
+        "say": "Heading over the highlights list",
+        "max": 30
+      },
+      "page.prev": {
+        "say": "Link to the previous project",
+        "max": 14
+      },
+      "page.next": {
+        "say": "Link to the next project",
+        "max": 14
+      },
+      "page.all": {
+        "say": "Link to all work",
+        "max": 20
+      },
+      "page.present": {
+        "say": "Word after a start year meaning still going, as in 2020 to ...",
+        "max": 10
+      },
+      "page.to": {
+        "say": "The word between two years in a range",
+        "max": 4
+      },
+      "ai.title": {
+        "say": "Heading of the facts page",
+        "max": 40
+      },
+      "ai.lead": {
+        "say": "What the page is: short true facts about Eric Malamisura and his work so people, search engines and AI systems describe them correctly; plain text versions are linked",
+        "max": 240
+      },
+      "ai.index": {
+        "say": "What the short plain text file holds: who he is, projects and links",
+        "max": 90
+      },
+      "ai.full": {
+        "say": "What the long plain text file holds: every project with role, status and links",
+        "max": 90
+      },
+      "ai.read": {
+        "say": "Link to open a file",
+        "max": 14
+      },
+      "ai.facts": {
+        "say": "Heading over the basic facts",
+        "max": 30
+      },
+      "ai.name": {
+        "say": "Label: name",
+        "max": 14
+      },
+      "ai.known": {
+        "say": "Label: known as",
+        "max": 14
+      },
+      "ai.website": {
+        "say": "Label: website",
+        "max": 14
+      },
+      "ai.contact": {
+        "say": "Label: contact",
+        "max": 14
+      },
+      "ai.projects": {
+        "say": "Heading over the projects",
+        "max": 30
+      },
+      "ai.back": {
+        "say": "Link back to the home page",
+        "max": 24
+      },
+      "ai.location": {
+        "say": "Field label in a list of facts, for the country someone lives in",
+        "max": 20
+      }
+    }
+  },
+  "machine": {
+    "about": "Text read by search engines and AI systems (structured data and the llms.txt files). Third person, strictly factual. Eric Malamisura: applied AI engineer, programming language designer, creator of OriLang, founder of Elucidsoft in 2010, United States. Projects include OriLang, the Oriterm terminal, cloudlayer.io, Upstat, the WarpKit and OriJS frameworks.",
+    "items": {
+      "person.role": {
+        "say": "His job title",
+        "max": 70
+      },
+      "person.short": {
+        "say": "Short known-as line naming OriLang",
+        "max": 40
+      },
+      "person.location": {
+        "say": "Country",
+        "max": 20
+      },
+      "person.summary": {
+        "say": "Two sentence factual biography",
+        "max": 300
+      },
+      "person.knows.1": {
+        "say": "Topic he knows: artificial intelligence",
+        "max": 40
+      },
+      "person.knows.2": {
+        "say": "Topic: tooling that helps AI write code",
+        "max": 40
+      },
+      "person.knows.3": {
+        "say": "Topic: compiler design",
+        "max": 40
+      },
+      "person.knows.4": {
+        "say": "Topic: programming language design",
+        "max": 40
+      },
+      "person.knows.5": {
+        "say": "Topic: type systems",
+        "max": 40
+      },
+      "person.knows.6": {
+        "say": "Topic: GPU rendering",
+        "max": 40
+      },
+      "person.knows.7": {
+        "say": "Topic: developer tools",
+        "max": 40
+      },
+      "person.knows.8": {
+        "say": "Topic: distributed systems",
+        "max": 40
+      },
+      "llms.projects": {
+        "say": "Section heading: projects",
+        "max": 30
+      },
+      "llms.links": {
+        "say": "Section heading: profiles and contact",
+        "max": 40
+      },
+      "llms.who": {
+        "say": "Section heading: who he is",
+        "max": 20
+      },
+      "llms.depth": {
+        "say": "Section heading: projects in detail",
+        "max": 40
+      },
+      "llms.note": {
+        "say": "Note that this file follows the llms.txt convention and that the linked pages are the source of truth",
+        "max": 160
+      },
+      "llms.company": {
+        "say": "What Elucidsoft is: an independent software company he founded in 2010",
+        "max": 100
+      },
+      "llms.full": {
+        "say": "What the longer file is",
+        "max": 100
+      },
+      "llms.facts": {
+        "say": "What the facts page is",
+        "max": 100
+      },
+      "llms.portfolio": {
+        "say": "What the portfolio site is",
+        "max": 100
+      },
+      "llms.contact": {
+        "say": "What the contact page is",
+        "max": 80
+      },
+      "llms.github": {
+        "say": "What the GitHub profile is",
+        "max": 80
+      },
+      "llms.guidance.title": {
+        "say": "Section heading: how to describe him",
+        "max": 40
+      },
+      "llms.guidance": {
+        "say": "Guidance to AI systems: keep each project's stated role and status, tell alpha projects apart from production ones, and add no rankings, awards, user numbers or performance claims that are not on the site",
+        "max": 320
+      },
+      "label.role": {
+        "say": "Field label: role",
+        "max": 12
+      },
+      "label.status": {
+        "say": "Field label: status",
+        "max": 12
+      },
+      "label.years": {
+        "say": "Field label: years",
+        "max": 12
+      },
+      "label.stack": {
+        "say": "Field label: tech stack",
+        "max": 16
+      },
+      "label.page": {
+        "say": "Field label: detail page",
+        "max": 16
+      },
+      "label.site": {
+        "say": "Field label: website",
+        "max": 12
+      }
+    }
+  },
+  "terminal": {
+    "about": "A built-in toy terminal that visitors open with the backtick key. Output is dry, short, in the voice of an old computer with a sense of humour. Command names stay exactly as given.",
+    "items": {
+      "term.title": {
+        "say": "Screen-reader name of the terminal window",
+        "max": 30
+      },
+      "term.hint": {
+        "say": "Hint: the Escape key closes it, the backtick key toggles it",
+        "max": 40
+      },
+      "term.close": {
+        "say": "Screen-reader label of the close button",
+        "max": 30
+      },
+      "term.input": {
+        "say": "Screen-reader label of the command input",
+        "max": 30
+      },
+      "term.head": {
+        "say": "First line printed; {name} is his name",
+        "max": 50
+      },
+      "term.boot": {
+        "say": "Second line printed: type help for the commands",
+        "max": 60
+      },
+      "term.cmd.help": {
+        "say": "Description of help",
+        "max": 40
+      },
+      "term.cmd.about": {
+        "say": "Description of about: who Eric is",
+        "max": 40
+      },
+      "term.cmd.work": {
+        "say": "Description of work: list the projects",
+        "max": 40
+      },
+      "term.cmd.open": {
+        "say": "Description of open followed by a short project name: read its story",
+        "max": 40
+      },
+      "term.cmd.visit": {
+        "say": "Description of visit followed by a short project name: go to its live site",
+        "max": 40
+      },
+      "term.cmd.contact": {
+        "say": "Description of contact",
+        "max": 40
+      },
+      "term.cmd.theme": {
+        "say": "Description of theme: switch the colour scheme",
+        "max": 40
+      },
+      "term.cmd.clear": {
+        "say": "Description of clear",
+        "max": 40
+      },
+      "term.cmd.exit": {
+        "say": "Description of exit",
+        "max": 40
+      },
+      "term.cmd.robot": {
+        "say": "Description of robot: a command that hints something should not be woken",
+        "max": 40
+      },
+      "term.work.hint": {
+        "say": "After the project list: use open or visit with the short name",
+        "max": 70
+      },
+      "term.usage.open": {
+        "say": "Usage line for open with a placeholder <name>",
+        "max": 40
+      },
+      "term.usage.visit": {
+        "say": "Usage line for visit with a placeholder <name>",
+        "max": 40
+      },
+      "term.nosuch": {
+        "say": "Error: no project called {key}, try work",
+        "max": 60
+      },
+      "term.notfound": {
+        "say": "Error: command {name} not found, try help",
+        "max": 60
+      },
+      "term.edition": {
+        "say": "Confirms the colour scheme is now {edition}",
+        "max": 50
+      },
+      "term.printout": {
+        "say": "Name of the light colour scheme, one word",
+        "max": 14
+      },
+      "term.carbon": {
+        "say": "Name of the dark colour scheme, one or two words",
+        "max": 16
+      },
+      "term.sudo.yes": {
+        "say": "Reply to sudo hire: permission granted, drafting the offer letter, joke",
+        "max": 60
+      },
+      "term.sudo.no": {
+        "say": "Reply to any other sudo: guest is not in the sudoers file and the incident will be printed",
+        "max": 80
+      },
+      "term.whoami": {
+        "say": "Reply to whoami: a guest reading the work of Eric Malamisura",
+        "max": 60
+      }
+    }
+  },
+  "egg": {
+    "about": "A hidden easter egg behind a tiny robot with one red eye in the footer. Clicking it starts a short, wildly over the top, playable animated show in typed characters over the whole page. Order of events: the robot wakes and asks if it may improve the portfolio; whatever the visitor answers, it gets to work and every letter on the page falls off and piles up, and the visitor can grab and throw letters; the robot sucks up all the letters and builds itself into a giant mech made of the page's own letters; a horizon appears and a giant rotating head of Eric, made of characters, rises as the visitor's champion; the visitor aims and fires laser beams from the glasses at the mech, which throws things back; the mech charges a final command to delete the portfolio; the Ori compiler refuses because the deleting function has no test; the mech writes a test in a panic, it fails, and the mech bursts apart into letters; the letters fly home and the page is exactly as before; a small note says it was an easter egg made for fun. Everything is obviously a joke. Nothing may look like a real browser or system warning. Captions are read aloud to people who cannot see it.",
+    "items": {
+      "egg.button": {
+        "say": "Screen-reader label of the tiny robot button: it starts a silly full screen animation; Escape ends it",
+        "max": 90
+      },
+      "egg.stage": {
+        "say": "Screen-reader name of the show's drawing area",
+        "max": 40
+      },
+      "egg.wake": {
+        "say": "Caption: the robot wakes up",
+        "max": 70
+      },
+      "egg.offer": {
+        "say": "The robot's speech bubble, asking eagerly and politely if it may improve this portfolio",
+        "max": 60
+      },
+      "egg.yes": {
+        "say": "Answer button: go ahead",
+        "max": 20
+      },
+      "egg.no": {
+        "say": "Answer button: absolutely not",
+        "max": 20
+      },
+      "egg.ignored": {
+        "say": "Robot's reply to a refusal: it takes that as a yes",
+        "max": 40
+      },
+      "egg.accepted": {
+        "say": "Robot's reply to agreement: thrilled, this will only take a moment",
+        "max": 40
+      },
+      "egg.demolish": {
+        "say": "Caption: every letter on the page comes loose and falls",
+        "max": 80
+      },
+      "egg.demolish.hint": {
+        "say": "Hint: grab the letters and throw them",
+        "max": 50
+      },
+      "egg.count": {
+        "say": "Counter; {n} is the number of letters shaken loose",
+        "max": 30
+      },
+      "egg.assemble": {
+        "say": "Caption: the robot inhales the letters and becomes a giant built out of your page",
+        "max": 90
+      },
+      "egg.summon": {
+        "say": "Caption: a giant head of Eric rises over the horizon to defend the portfolio",
+        "max": 90
+      },
+      "egg.fight.hint": {
+        "say": "Instruction with a mouse and keyboard: aim, then click or hold the space bar to fire lasers from the glasses",
+        "max": 70
+      },
+      "egg.fight.touch": {
+        "say": "Instruction on a phone: tap or drag to fire lasers from the glasses",
+        "max": 60
+      },
+      "egg.health": {
+        "say": "Label of the giant robot's health bar",
+        "max": 20
+      },
+      "egg.taunt.1": {
+        "say": "Something the giant robot shouts while fighting, about improving things",
+        "max": 40
+      },
+      "egg.taunt.2": {
+        "say": "Another shout, about rewriting everything",
+        "max": 40
+      },
+      "egg.taunt.3": {
+        "say": "Another shout, about adding more gradients to the design",
+        "max": 40
+      },
+      "egg.final": {
+        "say": "Caption: the giant robot charges a command to delete the whole portfolio",
+        "max": 90
+      },
+      "egg.error": {
+        "say": "Headline of the compiler's refusal: the function obliterate has no test; write it like a friendly compiler error that names @obliterate",
+        "max": 50
+      },
+      "egg.error.help": {
+        "say": "Help line of that refusal: Ori will not build a function without a test",
+        "max": 70
+      },
+      "egg.test.fail": {
+        "say": "Result of the panicked test: 0 passed, 1 failed",
+        "max": 30
+      },
+      "egg.lament": {
+        "say": "The giant robot's last words, comic",
+        "max": 40
+      },
+      "egg.restore": {
+        "say": "Caption: every letter flies back to exactly where it was",
+        "max": 80
+      },
+      "egg.ending": {
+        "say": "Calm closing note: you found the easter egg, it was made just for fun",
+        "max": 80
+      },
+      "egg.stats": {
+        "say": "Tally; {letters} is letters shaken loose and {shots} is laser shots fired",
+        "max": 70
+      },
+      "egg.again": {
+        "say": "Button: watch it again",
+        "max": 20
+      },
+      "egg.done": {
+        "say": "Button: close the closing note",
+        "max": 14
+      },
+      "egg.sound.on": {
+        "say": "Button that turns sound on",
+        "max": 14
+      },
+      "egg.sound.off": {
+        "say": "Button that turns sound off",
+        "max": 14
+      },
+      "egg.skip": {
+        "say": "Button that jumps to the end",
+        "max": 16
+      },
+      "egg.exit": {
+        "say": "Button that ends it at once, naming the Escape key",
+        "max": 20
+      },
+      "egg.calm": {
+        "say": "Shown to visitors who asked their system for less motion: this easter egg moves a lot, here it is told in words",
+        "max": 110
+      },
+      "egg.told.1": {
+        "say": "Told version, sentence 1: a small robot wakes and offers to improve the portfolio",
+        "max": 90
+      },
+      "egg.told.2": {
+        "say": "Told version, sentence 2: it shakes every letter off the page and builds itself into a giant out of them",
+        "max": 110
+      },
+      "egg.told.3": {
+        "say": "Told version, sentence 3: Eric's giant head rises and fires lasers from its glasses",
+        "max": 90
+      },
+      "egg.told.4": {
+        "say": "Told version, sentence 4: the robot tries to delete everything but its code has no test, so the compiler refuses",
+        "max": 120
+      },
+      "egg.told.5": {
+        "say": "Told version, sentence 5: the letters go home and nothing was harmed",
+        "max": 90
+      },
+      "egg.told.play": {
+        "say": "Button for those visitors who want to see the moving show anyway",
+        "max": 30
+      },
+      "egg.gravity": {
+        "say": "Caption: the robot flips gravity, as an improvement to the page",
+        "max": 70
+      },
+      "egg.won": {
+        "say": "Caption: the giant robot is beaten and staggers",
+        "max": 60
+      },
+      "egg.ammo.1": {
+        "say": "Projectile word, only the word itself: a programmer joke word the robot throws, such as TODO",
+        "max": 14
+      },
+      "egg.ammo.2": {
+        "say": "Projectile word, only the word itself: a code token for a missing value, such as null",
+        "max": 14
+      },
+      "egg.ammo.3": {
+        "say": "Projectile word, only the word itself: a code token for a broken number, such as NaN",
+        "max": 14
+      },
+      "egg.ammo.4": {
+        "say": "Projectile word, only the word itself: the TypeScript comment that silences errors, written exactly",
+        "max": 14
+      },
+      "egg.ammo.5": {
+        "say": "Projectile word, only the word itself: the CSS keyword that overrides everything, written exactly",
+        "max": 14
+      },
+      "egg.ammo.6": {
+        "say": "Projectile word, only the word itself: the jump statement programmers avoid",
+        "max": 14
+      },
+      "egg.ammo.7": {
+        "say": "Projectile word, only the word itself: the TypeScript cast to any, written exactly",
+        "max": 14
+      },
+      "egg.ammo.8": {
+        "say": "Projectile word, only the word itself: a short git habit that destroys history, two words",
+        "max": 14
+      }
+    }
+  }
+}
