@@ -1,5 +1,5 @@
 {
-  "note": "Landmarks in the scan after it is turned to face +z, in its own units",
+  "note": "Landmarks in the scan after it is turned to face +z, in its own units; square is the last correction, to set the face straight on",
   "turn": [
     [
       0,
@@ -70,5 +70,10 @@
       -0.74,
       0.943
     ]
+  },
+  "square": {
+    "turn_degrees": -7.5,
+    "about_depth": 1.0,
+    "shift_right": 0.04
   }
 }
