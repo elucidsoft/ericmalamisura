@@ -1,4 +1,5 @@
 ---
+import { PROJECTS } from '../content/work';
 import Base from '../layouts/Base.astro';
 import { FORM, NAMES, PERSON, SITE_URL } from '../content/facts';
 import { t } from '../content/text';
@@ -42,6 +43,9 @@ const contactLd = {
         <h2>{t('form.other')}</h2>
         <p><a href={PERSON.github} rel="me noopener" target="_blank">{NAMES.github}: {PERSON.githubHandle}</a></p>
         <p class="quiet">{t('form.support')}</p>
+        <ul class="contact__products">
+          {PROJECTS.filter((p) => p.layer === 'products' && p.url).map((p) => <li><a href={p.url} rel="noopener" target="_blank">{p.name}</a></li>)}
+        </ul>
       </aside>
     </div>
   </main>
@@ -50,6 +54,9 @@ const contactLd = {
 </Base>
 
 <style>
+  .contact__products {
+    list-style: none;
+  }
   .contact {
     padding-block: clamp(3rem, 8vh, 6rem);
   }

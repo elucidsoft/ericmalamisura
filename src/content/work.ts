@@ -3,6 +3,7 @@
  * sentences are in the copy under p.<slug>.
  */
 import { unreleased } from './unreleased';
+import { ORI_BENCH, type Bench } from './facts';
 import type { ModelName } from '../ascii/models';
 
 export const LAYERS = ['products', 'worlds', 'engine', 'frameworks', 'tools', 'compiler'] as const;
@@ -19,6 +20,10 @@ export interface Project {
   url?: string;
   /** Where the source can be read, for the projects that publish it. */
   source?: string;
+  /** Real code to show on its page. */
+  sample?: boolean;
+  /** Measured build times to set out on its page. */
+  bench?: Bench;
 }
 
 const PUBLIC: Project[] = [
@@ -53,6 +58,8 @@ const PUBLIC: Project[] = [
     slug: 'ori-lang', name: 'Ori', layer: 'compiler', model: 'graph', from: 2026,
     stack: ['Rust', 'x86-64', 'Lean 4'], url: 'https://ori-lang.com',
     source: 'https://github.com/upstat-io/ori-lang',
+    sample: true,
+    bench: ORI_BENCH,
   },
 ];
 

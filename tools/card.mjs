@@ -6,6 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
+import { misframed } from './frame.mjs';
 import { buildPublic, serve, traces, unreleasedPhrases } from './public.mjs';
 import { openBrowser, pose, settled } from './qa/browser.mjs';
 
@@ -30,11 +31,27 @@ try {
       .hero__name { font-size: 3.27rem !important; }
       .hero__role { font-size: 1.04rem !important; line-height: 1.45; max-width: 320px !important; }
       .hero__head { height: 393px !important; }
+      /* The card is narrow enough for the phone's order, which puts the head first. */
+      .hero__figure { order: 0 !important; }
     `,
   });
   await settled(page);
   await page.waitForFunction(() => document.querySelector('canvas[data-head]').dataset.pose, { polling: 'raf' });
   await pose(page, 'canvas[data-head]', -0.2, 0.06);
+  const boxes = await page.evaluate(() => {
+    const box = (node) => {
+      const { left, right, top, bottom } = node.getBoundingClientRect();
+      return { left, right, top, bottom, size: parseFloat(getComputedStyle(node).fontSize) };
+    };
+    const head = document.querySelector('canvas[data-head]');
+    return {
+      width: innerWidth,
+      height: innerHeight,
+      head: head && box(head),
+      lines: [...document.querySelectorAll('.hero__name span')].map(box),
+    };
+  });
+  assert.deepEqual(misframed(boxes), [], 'the card is not fit to publish');
   await page.screenshot({ path: out });
   console.log(out);
 } finally {

@@ -1,6 +1,6 @@
 /** A cloud of points typed large on the show's canvas. */
 import type { Cloud } from '../ascii/cloud';
-import { clearGrid, createGrid, draw, fillGaps, project, toRows, type Camera, type Grid } from '../ascii/raster';
+import { clearGrid, createGrid, draw, fillGaps, project, relieve, toRows, type Camera, type Grid } from '../ascii/raster';
 import { MONO, type Palette, type Stage } from './stage';
 
 export class Figure {
@@ -19,6 +19,8 @@ export class Figure {
     private cloud: Cloud,
     /** How many model units make up the height. */
     private units: number,
+    /** Deepen the contrast of features, for a face. */
+    private relief = false,
   ) {}
 
   private layout() {
@@ -69,6 +71,7 @@ export class Figure {
     clearGrid(this.grid);
     draw(this.grid, this.cloud, camera);
     fillGaps(this.grid);
+    if (this.relief) relieve(this.grid);
     const text = toRows(this.grid, dark);
     const picture = (this.picture ??= document.createElement('canvas'));
     picture.width = Math.ceil(cols * wide * ratio);

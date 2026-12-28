@@ -1,0 +1,93 @@
+---
+import type { Bench } from '../content/facts';
+import { t } from '../content/text';
+
+interface Props {
+  bench: Bench;
+}
+const { bench } = Astro.props;
+const time = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)} s`);
+---
+
+<figure class="bench">
+  <table>
+    <caption>{t('bench.caption')}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{t('bench.program')}</th>
+        <th scope="col">{bench.ours}</th>
+        <th scope="col">{bench.theirs}</th>
+        <th scope="col">{t('bench.unchecked')}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        bench.rows.map((row) => (
+          <tr>
+            <th scope="row">{t(`bench.${row.key}`)}</th>
+            <td>{time(row.ori)}</td>
+            <td>{time(row.rustc)}</td>
+            <td>{time(row.unchecked)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+  <p class="quiet">{t('bench.measured')} <a href={bench.url} target="_blank" rel="noopener">{t('bench.link')}</a></p>
+</figure>
+
+<style>
+  .bench {
+    margin-block: 1.8rem;
+    border: 2px solid var(--ink);
+    background: var(--card);
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font: 400 0.86rem / 1.4 var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+  caption {
+    padding: 0.8rem 0.9rem;
+    text-align: left;
+    font: 700 0.95rem / 1.3 var(--display);
+    letter-spacing: -0.04em;
+  }
+  th,
+  td {
+    padding: 0.5rem 0.9rem;
+    text-align: right;
+    border-top: 1px dashed var(--rule);
+    vertical-align: bottom;
+  }
+  td {
+    white-space: nowrap;
+  }
+  th:first-child {
+    text-align: left;
+  }
+  thead th {
+    color: var(--pencil);
+    font-weight: 500;
+  }
+  tbody th {
+    font-weight: 500;
+  }
+  td:nth-child(2) {
+    color: var(--ribbon);
+    font-weight: 600;
+  }
+  .bench p {
+    padding: 0.7rem 0.9rem;
+    border-top: 1px dashed var(--rule);
+    font-size: 0.88rem;
+  }
+  @media (max-width: 520px) {
+    th,
+    td {
+      padding-inline: 0.45rem;
+    }
+  }
+</style>

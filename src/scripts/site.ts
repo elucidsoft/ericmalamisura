@@ -12,7 +12,7 @@ function mountHead() {
   if (!canvas) return;
   const narrow = matchMedia('(max-width: 860px)').matches;
   loadCloud('/head.bin').then(
-    (cloud) => mountView(canvas, cloud, { cell: narrow ? 5.6 : 7, height: 4.25, spin: 0.55, yaw: -0.45, print: true, linger: true }),
+    (cloud) => mountView(canvas, cloud, { cell: narrow ? 5.6 : 7, height: 4.25, spin: 0.55, yaw: -0.45, print: true, linger: true, relief: true }),
     (error) => console.error('head not drawn', error),
   );
 }

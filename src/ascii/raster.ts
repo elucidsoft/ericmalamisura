@@ -16,6 +16,9 @@ export interface Grid {
   ny: Float32Array;
   nz: Float32Array;
   ink: Float32Array;
+  /** Running totals of shade and filled cells, one row and column larger than the grid. */
+  sums: Float64Array;
+  counts: Uint32Array;
 }
 
 export interface Camera {
@@ -45,6 +48,8 @@ export function createGrid(cols: number, rows: number): Grid {
     ny: new Float32Array(size),
     nz: new Float32Array(size),
     ink: new Float32Array(size),
+    sums: new Float64Array((cols + 1) * (rows + 1)),
+    counts: new Uint32Array((cols + 1) * (rows + 1)),
   };
 }
 
@@ -214,6 +219,54 @@ export function fillGaps(grid: Grid): void {
     hits[cell] = 1;
     depth[cell] = z;
     accent[cell] = marked > 0.5 ? 1 : 0;
+  }
+}
+
+/**
+ * How far around a cell its surroundings reach, how hard a cell is pushed darker
+ * or lighter than them, and how the whole range is widened. Lightening is the
+ * weaker push: a light halo along a dark edge reads as a white line.
+ */
+const RELIEF = { reach: 5, darker: 1.2, lighter: 0.3, stretch: 1.2, middle: 0.4 };
+
+/**
+ * Bring out features: move each cell away from the mean of its surroundings,
+ * then widen the range about the middle tone. Without this a face of even tone
+ * reads as one mass of characters.
+ */
+export function relieve(grid: Grid): void {
+  const { cols, rows, light, hits, sums, counts } = grid;
+  const wide = cols + 1;
+  for (let row = 0; row < rows; row++) {
+    let sum = 0;
+    let count = 0;
+    for (let col = 0; col < cols; col++) {
+      const cell = row * cols + col;
+      if (hits[cell]) {
+        sum += light[cell] / hits[cell];
+        count += 1;
+      }
+      const at = (row + 1) * wide + col + 1;
+      sums[at] = sums[at - wide] + sum;
+      counts[at] = counts[at - wide] + count;
+    }
+  }
+  const { reach, darker, lighter, stretch, middle } = RELIEF;
+  for (let row = 0; row < rows; row++) {
+    const top = Math.max(0, row - reach) * wide;
+    const bottom = (Math.min(rows - 1, row + reach) + 1) * wide;
+    for (let col = 0; col < cols; col++) {
+      const cell = row * cols + col;
+      if (!hits[cell]) continue;
+      const left = Math.max(0, col - reach);
+      const right = Math.min(cols - 1, col + reach) + 1;
+      const total = sums[bottom + right] - sums[top + right] - sums[bottom + left] + sums[top + left];
+      const seen = counts[bottom + right] - counts[top + right] - counts[bottom + left] + counts[top + left];
+      const value = light[cell] / hits[cell];
+      const apart = value - total / seen;
+      const raised = middle + (value + apart * (apart < 0 ? darker : lighter) - middle) * stretch;
+      light[cell] = Math.max(0, Math.min(1, raised)) * hits[cell];
+    }
   }
 }
 

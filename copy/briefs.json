@@ -1,6 +1,6 @@
 {
   "site": {
-    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. Head tags, navigation and screen-reader labels. The person is Eric Malamisura: applied AI engineer, programming language designer, founder of Elucidsoft, based in the United States. He builds a programming language (OriLang), a terminal emulator, software products, web frameworks and tooling for AI coding agents.",
+    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. Head tags, navigation and screen-reader labels. The person is Eric Malamisura: software developer, compiler and programming language designer, founder of Elucidsoft, based in the United States. He builds Ori (an experimental compiler for Rust), a terminal emulator, software products, web frameworks and tooling for AI coding agents.",
     "items": {
       "meta.home.title": {
         "say": "Browser title of the home page: his name and what he is",
@@ -27,7 +27,7 @@
         "max": 155
       },
       "meta.og.alt": {
-        "say": "Alt text for the social sharing card, which shows his name and role",
+        "say": "Alt text for the social sharing card: his name, the line that he has been a software developer for 30 years, and his head drawn in typed characters",
         "max": 100
       },
       "nav.work": {
@@ -96,7 +96,7 @@
         "max": 140
       },
       "hero.head.hint": {
-        "say": "Tiny hint under the head that it can be dragged to turn it, with a light wink that this is really him",
+        "say": "Hint under the rotating head: drag to turn it. Nothing else",
         "max": 60
       }
     }
@@ -107,10 +107,6 @@
       "stack.title": {
         "say": "Heading of the work section: his current work, from the products people use down to the compiler; natural English with 'from' and 'to'; make no claim that the projects build on each other; no colon",
         "max": 36
-      },
-      "stack.intro": {
-        "say": "One short plain sentence: the work is listed from the products people use to the lowest level work, the compiler. Never say that one rests or builds on another. Never use the word stack",
-        "max": 120
       },
       "stack.rail": {
         "say": "Screen-reader name of the small side navigation that jumps between layers",
@@ -183,7 +179,7 @@
         "stop": false
       },
       "p.ori-lang.summary": {
-        "say": "Two sentences for the home page: what it is (experimental), then how it gets from source to machine code",
+        "say": "Two sentences for the home page: that it is an experimental compiler which handles part of Rust so far, then how it gets from source to machine code. Never write that it is not for real work",
         "max": 230
       },
       "p.ori-lang.body.1": {
@@ -191,11 +187,11 @@
         "max": 420
       },
       "p.ori-lang.body.2": {
-        "say": "Second paragraph, first person: how fast a clean debug build is against rustc, on the tiny programs and on the large one; then that rustc also checks borrows and Ori does not yet, and that without that step rustc would still take 31 ms on the tiny programs",
+        "say": "Second paragraph, first person, short, above a table of build times: on clean debug builds Ori is about four times as fast as rustc on tiny programs and five times on a large one; rustc also checks borrows, which Ori does not yet, and the table shows rustc without that step too. Give no other numbers",
         "max": 420
       },
       "p.ori-lang.body.3": {
-        "say": "Third paragraph, first person: what it compiles today and what it does not compile yet. Then, in a sentence that makes sense on its own: Ori was first a programming language he designed, whose last release was in April 2026 and whose source stays on the old_ori branch",
+        "say": "Third paragraph, first person: what it compiles today and what it does not compile yet, without a word about borrow checking. Then, in a sentence that makes sense on its own: Ori was first a programming language he designed, whose last release was in April 2026 and whose source stays on the old_ori branch",
         "max": 420
       },
       "p.ori-lang.point.1": {
@@ -245,7 +241,7 @@
         "max": 70
       },
       "code.provenance": {
-        "say": "Note under the code, one sentence: the code is from the specification tests of his old compiler, and that compiler passed this test",
+        "say": "Note under the code, one short sentence: it is from the specification tests of his old compiler. Do not say that it passed",
         "max": 150
       },
       "code.verdict": {
@@ -258,8 +254,42 @@
         "stop": false
       },
       "code.link": {
-        "say": "Link to the pages about the old programming language this code is written in",
+        "say": "Link text: Read about the old Ori language",
         "max": 40
+      },
+      "bench.caption": {
+        "say": "Title of the table: clean debug build times",
+        "max": 40,
+        "stop": false
+      },
+      "bench.program": {
+        "say": "Column heading for the kind of program built",
+        "max": 14,
+        "stop": false
+      },
+      "bench.unchecked": {
+        "say": "Column heading: rustc without its borrow check",
+        "max": 26,
+        "stop": false
+      },
+      "bench.tiny": {
+        "say": "Row heading: the median of 166 tiny programs",
+        "max": 28,
+        "stop": false
+      },
+      "bench.large": {
+        "say": "Row heading: one program of 104,468 lines",
+        "max": 28,
+        "stop": false
+      },
+      "bench.measured": {
+        "say": "Note under the table: measured on December 25, 2026 on a laptop with 4 cores and 8 GB of memory",
+        "max": 110
+      },
+      "bench.link": {
+        "say": "Link text: how it was measured",
+        "max": 30,
+        "stop": false
       }
     }
   },
@@ -276,7 +306,7 @@
         "stop": false
       },
       "p.ori-term.summary": {
-        "say": "Two sentences for the home page about the project alone: what it is, then the most telling thing it does",
+        "say": "Two sentences for the home page: that it is a terminal emulator, in alpha on Linux, Windows and macOS, and that a background daemon keeps programs running when the window crashes or closes",
         "max": 230
       },
       "p.ori-term.body.1": {
@@ -349,11 +379,11 @@
         "max": 230
       },
       "p.cloudlayer-io.body.1": {
-        "say": "First paragraph of the project page, first person: what it does and who uses it for what",
+        "say": "First paragraph of the project page, first person: who uses it and for what. Do not say again what goes in and what comes out",
         "max": 420
       },
       "p.cloudlayer-io.body.2": {
-        "say": "Second paragraph of the project page, first person: how a job travels through the public API, the coordinator and the workers; nothing about standards or judgment",
+        "say": "Second paragraph of the project page, first person, in one or two flowing sentences: how a job travels through the public API, the coordinator and the workers; nothing about standards or judgment",
         "max": 420
       },
       "p.cloudlayer-io.body.3": {
@@ -369,11 +399,11 @@
         "max": 70
       },
       "p.cloudlayer-io.point.3": {
-        "say": "Highlight about SDKs in seven languages; a short fragment that does not begin with 'I' or 'My'",
+        "say": "Highlight: seven official SDKs, without naming the languages; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.cloudlayer-io.point.4": {
-        "say": "Highlight about it being in production; a short fragment that does not begin with 'I' or 'My'",
+        "say": "Highlight: running since 2020; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.cloudlayer-io.role": {
@@ -616,7 +646,7 @@
         "max": 40
       },
       "earlier.intro": {
-        "say": "One sentence: before the current work, open source for .NET and the Stellar network that other people still starred and forked",
+        "say": "One sentence: before his current work he wrote open source, mostly for .NET and the Stellar network. Nothing about who uses, stars or forks it",
         "max": 130
       },
       "earlier.stellar": {
@@ -646,18 +676,18 @@
     }
   },
   "about": {
-    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. The about section. Facts: Eric is an applied AI engineer, programming language designer and founder. He founded Elucidsoft, an independent software company, in 2010. He designed a programming language called Ori and its compiler; since December 2026 Ori is instead his experimental compiler for Rust. He designs the architecture and makes the engineering decisions himself; AI speeds up the building. He uses fleets of AI coding agents to move faster, sets the design and the standard himself, and turns the rules for the agents into code that refuses the wrong thing, checked by tests. Recurring interests: compilers, GPU rendering, deterministic software with performance budgets, machine-checked proofs in Lean 4, developer tools, Linux graphics. Lives in the United States.",
+    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. The about section. Facts: Eric is an software developer, programming language designer and founder. He founded Elucidsoft, an independent software company, in 2010. He designed a programming language called Ori and its compiler; since December 2026 Ori is instead his experimental compiler for Rust. He designs the architecture and makes the engineering decisions himself; AI speeds up the building. He uses fleets of AI coding agents to move faster, sets the design and the standard himself, and turns the rules for the agents into code that refuses the wrong thing, checked by tests. Recurring interests: compilers, GPU rendering, deterministic software with performance budgets, machine-checked proofs in Lean 4, developer tools, Linux graphics. Lives in the United States.",
     "items": {
       "about.title": {
-        "say": "Heading of the about section",
+        "say": "Heading of the section about him: About me",
         "max": 50
       },
       "about.p1": {
-        "say": "First paragraph, first person: 30 years as a developer, his company since 2010, and compilers as his deepest interest: first a language of his own, now an experimental compiler for Rust, both called Ori",
+        "say": "First paragraph, first person, three flowing sentences. One: he has been a developer for 30 years and in 2010 founded Elucidsoft, his company. Two: compilers are his deepest interest. Three: Ori began as a programming language he designed and is, since December 2026, his experimental compiler for Rust",
         "max": 380
       },
       "about.p2": {
-        "say": "Second paragraph, first person, sentences that flow: he designs the architecture and makes the engineering decisions himself; AI agents speed up the building; the rules they work under are enforced by code that refuses a wrong change, and that code is tested. Say only once that the decisions are his, with no list of what else is his. Do not say again how long he has been a developer. Do not write of fleets",
+        "say": "Second paragraph, first person, sentences that flow and differ in length: how he works with AI coding agents: the rules they work under are enforced by code that refuses a wrong change, and that code is tested. The header already says that he designs the architecture and makes the decisions, so do not repeat it. Do not write of fleets",
         "max": 380
       },
       "about.interests": {
@@ -694,7 +724,7 @@
         "max": 22
       },
       "contact.note": {
-        "say": "One plain sentence: a visitor working on something close to what he does is welcome to send him a note",
+        "say": "One plain sentence: a visitor working on something close to what he does is welcome to send him a note. Point to the contact page, not to a form on this one",
         "max": 150
       },
       "contact.cta": {
@@ -726,7 +756,7 @@
         "max": 30
       },
       "form.lead": {
-        "say": "Invitation to write about his work, a technical problem or working together",
+        "say": "One sentence under the heading Write to me: they may write about his work, a technical problem or working together. Do not begin with the words Write to me",
         "max": 160
       },
       "form.name": {
@@ -815,7 +845,7 @@
         "max": 40
       },
       "ai.lead": {
-        "say": "What the page is: short true facts about Eric Malamisura and his work so people, search engines and AI systems describe them correctly; plain text versions are linked",
+        "say": "Lead of that page, first person: these are short facts about him and his work for people, search engines and AI systems to describe him by, with plain text versions linked below. Do not use the word true",
         "max": 240
       },
       "ai.index": {
@@ -839,7 +869,7 @@
         "max": 14
       },
       "ai.known": {
-        "say": "Label: known as",
+        "say": "Label of a fact: Known for",
         "max": 14
       },
       "ai.website": {
@@ -877,18 +907,27 @@
       "404.back": {
         "say": "Button back to the home page",
         "max": 24
+      },
+      "ai.experience": {
+        "say": "Label of a fact: Experience",
+        "max": 20
+      },
+      "ai.years": {
+        "say": "The value of that fact: 30 years as a software developer. A short phrase, no full stop",
+        "max": 50,
+        "stop": false
       }
     }
   },
   "machine": {
-    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. Text read by search engines and AI systems (structured data and the llms.txt files). Third person, strictly factual. Eric Malamisura: applied AI engineer, compiler and programming language designer, creator of Ori, founder of Elucidsoft in 2010, United States. Projects include Ori (an experimental compiler for Rust), the Oriterm terminal, cloudlayer.io, Upstat, ActLume, the WarpKit and OriJS frameworks.",
+    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. Text read by search engines and AI systems (structured data and the llms.txt files). Third person, strictly factual. Eric Malamisura: software developer, compiler and programming language designer, creator of Ori, founder of Elucidsoft in 2010, United States. Projects include Ori (an experimental compiler for Rust), the Oriterm terminal, cloudlayer.io, Upstat, ActLume, the WarpKit and OriJS frameworks.",
     "items": {
       "person.role": {
-        "say": "His job title: applied AI engineer and compiler developer",
+        "say": "His job title: software developer and founder of Elucidsoft",
         "max": 70
       },
       "person.short": {
-        "say": "Short known-as line naming Ori, his compiler for Rust",
+        "say": "What he is known for, as a short phrase that follows the label Known for: Ori, an experimental compiler for Rust. No name, no sentence, no full stop",
         "max": 40
       },
       "person.location": {

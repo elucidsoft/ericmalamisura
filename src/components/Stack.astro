@@ -1,6 +1,5 @@
 ---
 import Project from './Project.astro';
-import CodeSample from './CodeSample.astro';
 import { t } from '../content/text';
 import { PROJECTS, USED_LAYERS } from '../content/work';
 
@@ -10,14 +9,14 @@ const layers = USED_LAYERS.map((layer) => ({ layer, projects: PROJECTS.filter((p
 <section class="stack sheet" id="work">
   <div class="wrap">
     <h2 class="stack__title">{t('stack.title')}</h2>
-    <p class="stack__intro">{t('stack.intro')} <span class="needs-script">{t('stack.drag')}</span></p>
+    <p class="stack__intro needs-script">{t('stack.drag')}</p>
 
     <div class="stack__body">
       <nav class="rail" aria-label={t('stack.rail')}>
         <ol>
           {
             USED_LAYERS.map((layer, i) => (
-              <li style={`--w:${58 + (42 * i) / Math.max(1, USED_LAYERS.length - 1)}%`}>
+              <li style={`--w:${70 + (30 * i) / Math.max(1, USED_LAYERS.length - 1)}%`}>
                 <a href={`#layer-${layer}`} data-rail={layer}>{t(`layer.${layer}.name`)}</a>
               </li>
             ))
@@ -36,7 +35,6 @@ const layers = USED_LAYERS.map((layer) => ({ layer, projects: PROJECTS.filter((p
               <div class="layer__projects">
                 {projects.map((project, i) => <Project project={project} wide={projects.length % 2 === 1 && i === projects.length - 1} />)}
               </div>
-              {layer === 'compiler' && <CodeSample />}
             </div>
           ))
         }
@@ -76,6 +74,7 @@ const layers = USED_LAYERS.map((layer) => ({ layer, projects: PROJECTS.filter((p
   }
   .rail a {
     display: block;
+    white-space: nowrap;
     text-align: center;
     padding: 0.5rem 0.2rem;
     border: 2px solid var(--ink);

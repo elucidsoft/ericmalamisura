@@ -5,7 +5,7 @@
 import type { Cloud } from './cloud';
 import { onFrame } from './clock';
 import { motionOff } from './motion';
-import { clearGrid, createGrid, draw, fillGaps, reach, toDrawing, toRows, type Grid } from './raster';
+import { clearGrid, createGrid, draw, fillGaps, reach, relieve, toDrawing, toRows, type Grid } from './raster';
 
 export interface ViewOptions {
   /** Font size of one character in CSS pixels. */
@@ -20,6 +20,8 @@ export interface ViewOptions {
   print?: boolean;
   /** Spend less time near the front, where a face is. */
   linger?: boolean;
+  /** Deepen the contrast of features, for a face. */
+  relief?: boolean;
   /** Draw edges as strokes instead of shading every surface. */
   lines?: boolean;
   /** Sway this far either side of the first pose instead of turning right round. */
@@ -108,6 +110,7 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
       distance: EYE,
     });
     fillGaps(grid);
+    if (options.relief) relieve(grid);
     const rows = options.lines ? toDrawing(grid, Math.floor(printed)) : toRows(grid, dark, Math.floor(printed));
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);

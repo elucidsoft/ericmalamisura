@@ -66,8 +66,10 @@ import { t } from '../content/text';
     align-items: center;
     gap: 0.4rem;
   }
+  /* The shoulders fade out, so that the canvas edge does not slice them. */
   .hero__head {
     height: min(78svh, 46rem);
+    mask-image: linear-gradient(#000 86%, transparent);
   }
   figcaption {
     font-size: 0.92rem;
@@ -90,8 +92,12 @@ import { t } from '../content/text';
       grid-template-columns: minmax(0, 1fr);
       min-height: 0;
     }
+    /* The face comes first, so that the first screen of a phone shows it. */
+    .hero__figure {
+      order: -1;
+    }
     .hero__head {
-      height: min(118vw, 34rem);
+      height: min(92vw, 30rem, 46svh);
     }
   }
 </style>

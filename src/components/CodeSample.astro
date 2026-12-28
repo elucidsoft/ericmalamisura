@@ -33,9 +33,13 @@ const lines = `// ${t('code.comment')}\n${ORI_SAMPLE}`.split('\n').map((line) =>
     letter-spacing: -0.04em;
     margin-bottom: 0.4rem;
   }
+  .code {
+    container-type: inline-size;
+  }
+  /* Sized so that the longest line of the code, 47 letters, fits without breaking. */
   pre {
     padding: 1.2rem 1.3rem;
-    font: 400 0.86rem / 1.6 var(--mono);
+    font: 400 min(0.86rem, (100cqi - 2.6rem) / 29) / 1.6 var(--mono);
   }
   code span {
     display: block;
@@ -43,12 +47,6 @@ const lines = `// ${t('code.comment')}\n${ORI_SAMPLE}`.split('\n').map((line) =>
     text-indent: -2ch;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-  }
-  @media (max-width: 640px) {
-    pre {
-      padding-inline: 0.8rem;
-      font-size: 0.8rem;
-    }
   }
   .code__verdict {
     padding: 0.5rem 1.3rem;

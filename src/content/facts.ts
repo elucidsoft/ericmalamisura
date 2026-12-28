@@ -43,9 +43,38 @@ type Shape = Circle(radius: float) | Square(side: float);
 }
 
 @test_area tests @area () -> void = {
-    assert_eq(actual: area(s: Circle(radius: 2.0)), expected: 12.56);
-    assert_eq(actual: area(s: Square(side: 3.0)), expected: 9.0)
+    assert_eq(
+        actual: area(s: Circle(radius: 2.0)),
+        expected: 12.56
+    );
+    assert_eq(
+        actual: area(s: Square(side: 3.0)),
+        expected: 9.0
+    )
 }`;
+
+/**
+ * Clean debug builds, in milliseconds, as measured on December 25, 2026 and set
+ * out at ori-lang.com/speed. The last column is rustc with its borrow check
+ * taken off, which Ori does not have yet.
+ */
+export interface Bench {
+  url: string;
+  /** The names of the two compilers. */
+  ours: string;
+  theirs: string;
+  rows: { key: string; ori: number; rustc: number; unchecked: number }[];
+}
+
+export const ORI_BENCH: Bench = {
+  url: 'https://ori-lang.com/speed/',
+  ours: 'Ori',
+  theirs: 'rustc',
+  rows: [
+    { key: 'tiny', ori: 8.1, rustc: 34, unchecked: 31 },
+    { key: 'large', ori: 921, rustc: 4730, unchecked: 3440 },
+  ],
+};
 
 export const EARLIER = [
   { key: 'stellar', name: 'dotnet-stellar-sdk', stars: 114, url: 'https://github.com/elucidsoft/dotnet-stellar-sdk' },

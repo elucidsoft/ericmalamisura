@@ -12,7 +12,7 @@ import { t } from '../content/text';
       <a href="/contact/">{t('nav.contact')}</a>
     </nav>
     <div class="nav__tools">
-      <button type="button" class="nav__tool" data-terminal-open aria-label={t('nav.terminal')} title={t('nav.terminal')}>
+      <button type="button" class="nav__tool nav__terminal" data-terminal-open aria-label={t('nav.terminal')} title={t('nav.terminal')}>
         <span aria-hidden="true">&gt;_</span>
         <span class="nav__word">{t('contact.terminal')}</span>
       </button>
@@ -20,7 +20,8 @@ import { t } from '../content/text';
         <span class="nav__pause" aria-hidden="true">&#10074;&#10074;</span>
         <span class="nav__play" aria-hidden="true">&#9654;</span>
       </button>
-      <button type="button" class="nav__tool" data-theme-toggle>
+      <button type="button" class="nav__tool nav__theme" data-theme-toggle>
+        <span class="nav__half" aria-hidden="true">&#9680;</span>
         <span class="nav__night">{t('nav.night')}</span>
         <span class="nav__day">{t('nav.day')}</span>
       </button>
@@ -75,10 +76,8 @@ import { t } from '../content/text';
     font-size: 0.82rem;
     white-space: nowrap;
   }
-  @media (max-width: 420px) {
-    .nav__word {
-      display: none;
-    }
+  .nav__half {
+    display: none;
   }
   .nav__motion {
     min-width: 2.4rem;
@@ -122,6 +121,27 @@ import { t } from '../content/text';
     }
     .nav {
       position: static;
+    }
+  }
+  /* On a phone the tools share the name's line: the theme is a mark, its words kept
+     for screen readers, and the terminal is reached from the foot of the page. */
+  @media (max-width: 520px) {
+    .nav__terminal {
+      display: none;
+    }
+    .nav__theme {
+      min-width: 2.4rem;
+    }
+    .nav__half {
+      display: inline;
+    }
+    .nav__theme .nav__night,
+    .nav__theme .nav__day {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
   }
 </style>

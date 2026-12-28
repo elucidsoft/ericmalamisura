@@ -14,7 +14,7 @@
 
   /* The carbon copy: the night edition, and the sky of the robot's show. */
   --carbon-paper: #121a2d;
-  --carbon-bar: #151e34;
+  --carbon-bar: #141c30;
   --carbon-card: #16203a;
   --carbon-ink: #e4eafb;
   --carbon-pencil: #a3b0d0;
@@ -54,6 +54,21 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 4.5rem;
   -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+h3,
+h4,
+figcaption {
+  text-wrap: balance;
+}
+
+p,
+li,
+dd,
+td {
+  text-wrap: pretty;
 }
 
 body {

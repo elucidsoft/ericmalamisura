@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
 import { parseCloud } from '../../src/ascii/cloud.ts';
-import { clearGrid, createGrid, draw, fillGaps, toRows } from '../../src/ascii/raster.ts';
+import { clearGrid, createGrid, draw, fillGaps, relieve, toRows } from '../../src/ascii/raster.ts';
 
 const FILE = process.env.HEAD_FILE ?? resolve(import.meta.dirname, '../../public/head.bin');
 /** The size of the canvas and of a character on a wide window and on a phone. */
@@ -35,6 +35,7 @@ function turn(see) {
       clearGrid(grid);
       draw(grid, cloud, { yaw, pitch: 0, roll: 0, x: grid.cols / 2, y: grid.rows / 2, scaleX: unit / cellWidth, scaleY: unit / cellHeight, distance: 9 });
       fillGaps(grid);
+      relieve(grid);
       see(grid, toRows(grid, false).plain);
     }
   }
