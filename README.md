@@ -68,7 +68,9 @@ into templates.
 npm run copy
 npm test
 node tools/qa/robot.mjs http://127.0.0.1:4321/ .local/qa/robot   # the easter egg, end to end
-node tools/card.mjs http://127.0.0.1:4321/                        # the social sharing card
+node tools/qa/behaviour.mjs http://127.0.0.1:4321/                 # terminal, form, no-script view, pause
+node tools/qa/objects.mjs http://127.0.0.1:4321/ .local/qa/objects  # every drawing, none clipped
+node tools/card.mjs                                                # the social sharing card
 ```
 
 ## Build

@@ -30,7 +30,7 @@ export function setEdition(edition: Edition) {
   }
 }
 
-export function toggleEdition(): Edition {
+function toggleEdition(): Edition {
   const next: Edition = currentEdition() === 'night' ? 'day' : 'night';
   setEdition(next);
   return next;

@@ -124,6 +124,41 @@ export class Shape {
     return this;
   }
 
+  /** A flat shape cut from a sheet: wherever `inside` holds within the given bounds. */
+  plate(inside: (x: number, y: number) => boolean, [x0, x1, y0, y1]: number[], z: number, thick: number, tone: number, accent = false, step = 0.04): this {
+    for (let x = x0; x <= x1; x += step) {
+      for (let y = y0; y <= y1; y += step) {
+        if (!inside(x, y)) continue;
+        this.point([x, y, z + thick / 2], [0, 0, 1], tone, accent);
+        this.point([x, y, z - thick / 2], [0, 0, -1], tone, accent);
+        const out: Vec = [Number(!inside(x + step, y)) - Number(!inside(x - step, y)), Number(!inside(x, y + step)) - Number(!inside(x, y - step)), 0];
+        if (!out[0] && !out[1]) continue;
+        const normal = unit(out);
+        for (let d = -thick / 2; d < thick / 2; d += step) this.point([x, y, z + d], normal, tone * 0.6, accent);
+      }
+    }
+    return this;
+  }
+
+  /** A plate with straight sides. */
+  slab(x: number, y: number, wide: number, tall: number, z: number, thick: number, tone: number, accent = false): this {
+    const inside = (px: number, py: number) => Math.abs(px - x) <= wide / 2 && Math.abs(py - y) <= tall / 2;
+    return this.plate(inside, [x - wide / 2, x + wide / 2, y - tall / 2, y + tall / 2], z, thick, tone, accent);
+  }
+
+  /** A stroke through flat points, with a head on its last one if asked. */
+  stroke(points: [number, number][], z: number, radius: number, tone: number, accent = false, arrow = false): this {
+    const path = points.map(([x, y]): Vec => [x, y, z]);
+    this.pipe(path, radius, tone, accent);
+    if (arrow) {
+      const tip = path[path.length - 1];
+      const back = unit(sub(path[path.length - 2], tip));
+      const flank = unit(cross(back, [0, 0, 1]));
+      this.pipe([add(tip, add(mul(back, 0.24), mul(flank, 0.16))), tip, add(tip, add(mul(back, 0.24), mul(flank, -0.16)))], radius, tone, accent);
+    }
+    return this;
+  }
+
   build(): Cloud {
     const count = this.tones.length;
     // Stand the object on its own middle, so that it sits centred in its frame.
@@ -186,46 +221,54 @@ function colony(): Cloud {
   return shape.build();
 }
 
-/** A signalling mirror on a tripod, flashing. */
+/** A signalling mirror on a tripod: light comes in from the sun and leaves as a signal. */
 function mirror(): Cloud {
   const shape = new Shape(7);
-  const hub: Vec = [0, -0.15, 0];
-  for (const a of [0.4, 2.5, 4.6]) shape.pipe([hub, [Math.cos(a) * 0.9, -1.55, Math.sin(a) * 0.9]], 0.055, 0.25);
-  shape.pipe([hub, [0, 0.35, 0]], 0.07, 0.25);
-  const centre: Vec = [0, 0.72, 0.05];
-  const facing = unit([0.25, 0.22, 1]);
-  const side = unit(cross([0, 1, 0], facing));
-  const up = cross(facing, side);
-  shape.disc(centre, 0.7, facing, (r) => 0.95 - r * 0.45);
-  shape.disc(add(centre, mul(facing, -0.08)), 0.7, mul(facing, -1), () => 0.3);
-  shape.ring(centre, 0.74, side, up, 0.075, 0.18);
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2;
-    const out = add(mul(side, Math.cos(a)), mul(up, Math.sin(a)));
-    shape.pipe([add(centre, mul(out, 0.95)), add(centre, mul(out, i % 2 ? 1.25 : 1.5))], 0.028, 0.3, true);
+  const hub: Vec = [0, -0.62, 0];
+  for (const foot of [[-0.85, -1.6, 0.25], [0.85, -1.6, 0.25], [0, -1.6, -0.6]] as Vec[]) shape.pipe([hub, foot], 0.04, 0.2);
+  shape.pipe([hub, [0, -0.3, 0]], 0.06, 0.15);
+  const centre: Vec = [0, 0.28, 0];
+  shape.slab(0, centre[1], 1.3, 0.92, 0, 0.1, 0.96);
+  shape.stroke([[-0.68, -0.2], [0.68, -0.2], [0.68, 0.76], [-0.68, 0.76], [-0.68, -0.2]], 0.06, 0.04, 0.18);
+  shape.stroke([[-0.3, 0.08], [0.14, 0.52]], 0.12, 0.025, 0.4);
+  // The sun, the beam that arrives and the flash that leaves.
+  shape.plate((x, y) => Math.hypot(x + 1.45, y - 1.42) <= 0.24, [-1.72, -1.18, 1.15, 1.7], 0, 0.1, 0.3, true);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    shape.stroke([[-1.45 + Math.cos(a) * 0.36, 1.42 + Math.sin(a) * 0.36], [-1.45 + Math.cos(a) * 0.5, 1.42 + Math.sin(a) * 0.5]], 0, 0.025, 0.3, true);
   }
+  // Light in dashes, so that neither beam reads as an arm.
+  const beam = ([x0, y0]: number[], [x1, y1]: number[]) => {
+    for (let i = 0; i < 4; i++) {
+      const at = (k: number): [number, number] => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k];
+      shape.stroke([at(i / 4), at((i + 0.55) / 4)], 0.12, 0.03, 0.3, true, i === 3);
+    }
+  };
+  beam([-1.06, 1.14], [-0.24, 0.52]);
+  beam([0.3, 0.56], [1.75, 1.32]);
   return shape.build();
 }
 
-/** A cloud over a fan of printed pages. */
+/** A cloud sending down a page marked PDF. */
 function cloud(): Cloud {
   const shape = new Shape(9);
-  for (let i = 0; i < 3; i++) {
-    const y = -1.25 + i * 0.36;
-    const turn = -0.3 + i * 0.3;
-    shape.box([0, y, 0], [1.8, 0.07, 1.35], 0.85, false, turn);
-    for (let line = 0; line < 4; line++) {
-      const z = -0.42 + line * 0.28;
-      shape.box([Math.sin(turn) * z - 0.1, y + 0.06, Math.cos(turn) * z], [1.25 - (line % 2) * 0.4, 0.04, 0.07], 0.12, false, turn);
-    }
-  }
-  const puffs: [number, number, number, number][] = [
-    [-0.62, 0.62, 0, 0.36], [-0.12, 0.92, 0.05, 0.52], [0.46, 0.78, -0.05, 0.42], [0.82, 0.55, 0, 0.28],
-    [0.1, 0.56, 0.2, 0.36], [-0.3, 0.55, -0.22, 0.34],
-  ];
-  for (const [x, y, z, r] of puffs) shape.ball([x, y, z], r, 0.72);
-  shape.pipe([[0, 0.3, 0], [0, -0.35, 0]], 0.06, 0.3, true);
-  shape.pipe([[-0.2, -0.15, 0], [0, -0.38, 0], [0.2, -0.15, 0]], 0.06, 0.3, true);
+  const puffs = [[-0.5, 1.12, 0.3], [0, 1.28, 0.42], [0.52, 1.16, 0.32]];
+  const inCloud = (x: number, y: number) =>
+    puffs.some(([cx, cy, r]) => Math.hypot(x - cx, y - cy) <= r) || (Math.abs(x) <= 0.72 && y >= 0.84 && y <= 1.12);
+  shape.plate(inCloud, [-0.82, 0.86, 0.8, 1.72], 0, 0.14, 0.94);
+  shape.stroke([[0, 0.74], [0, 0.44]], 0, 0.045, 0.2, true, true);
+  // The page, with its corner folded over.
+  const inPage = (x: number, y: number) => Math.abs(x) <= 1.22 && y >= -1.5 && y <= 0.3 && !(x - 0.82 + (y + 0.1) > 0.4);
+  shape.plate(inPage, [-1.22, 1.22, -1.5, 0.3], -0.05, 0.06, 0.96);
+  shape.stroke([[0.82, 0.3], [0.82, -0.1], [1.22, -0.1]], 0.04, 0.025, 0.2);
+  const low = -1.24;
+  const high = -0.24;
+  const middle = -0.72;
+  const letter = (points: [number, number][]) => shape.stroke(points, 0.1, 0.04, 0.3, true);
+  letter([[-0.98, low], [-0.98, high], [-0.56, high], [-0.46, -0.34], [-0.46, -0.62], [-0.56, middle], [-0.98, middle]]);
+  letter([[-0.22, low], [-0.22, high], [0.08, high], [0.28, -0.46], [0.28, -1.02], [0.08, low], [-0.22, low]]);
+  letter([[0.52, low], [0.52, high], [1.02, high]]);
+  letter([[0.52, middle], [0.9, middle]]);
   return shape.build();
 }
 
@@ -234,144 +277,120 @@ function deadline(): Cloud {
   const shape = new Shape(13);
   const face: Vec = [1, 0, 0];
   const up: Vec = [0, 1, 0];
-  shape.disc([0, 0, 0.12], 1.12, [0, 0, 1], () => 0.9);
-  shape.disc([0, 0, -0.28], 1.12, [0, 0, -1], () => 0.5);
-  for (const z of [-0.28, -0.08, 0.12]) shape.ring([0, 0, z], 1.18, face, up, 0.11, 0.22);
+  shape.disc([0, 0, 0], 1.18, [0, 0, 1], () => 0.96);
+  shape.ring([0, 0, 0], 1.2, face, up, 0.06, 0.25);
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
-    const long = i % 3 === 0 ? 0.2 : 0.1;
-    shape.pipe([[Math.sin(a) * (0.95 - long), Math.cos(a) * (0.95 - long), 0.28], [Math.sin(a) * 0.95, Math.cos(a) * 0.95, 0.28]], 0.035, 0.1);
+    const from = i % 3 === 0 ? 0.76 : 0.92;
+    shape.stroke([[Math.sin(a) * from, Math.cos(a) * from], [Math.sin(a) * 1.04, Math.cos(a) * 1.04]], 0.1, 0.025, 0.2);
   }
   // The time already used up, and the hands.
-  shape.ring([0, 0, 0.3], 0.5, face, up, 0.09, 0.45, true, 0, Math.PI / 2);
-  shape.pipe([[0, 0, 0.34], [0, 0.82, 0.34]], 0.055, 0.1);
-  shape.pipe([[0, 0, 0.36], [0.62, 0.04, 0.36]], 0.055, 0.45, true);
-  shape.ball([0, 0, 0.38], 0.11, 0.2);
+  shape.ring([0, 0, 0.1], 0.44, face, up, 0.05, 0.3, true, 0, Math.PI / 2);
+  shape.stroke([[0, 0], [0, 0.72]], 0.16, 0.055, 0.1);
+  shape.stroke([[0, 0], [0.58, 0.02]], 0.18, 0.055, 0.3, true);
   // The crown and the two buttons.
-  shape.pipe([[0, 1.26, -0.08], [0, 1.52, -0.08]], 0.09, 0.3);
-  shape.box([0, 1.6, -0.08], [0.42, 0.16, 0.3], 0.4, true);
-  for (const side of [-1, 1]) shape.pipe([[side * 0.88, 0.88, -0.08], [side * 1.04, 1.04, -0.08]], 0.09, 0.25);
+  shape.stroke([[0, 1.24], [0, 1.46]], 0, 0.07, 0.3);
+  shape.slab(0, 1.57, 0.46, 0.16, 0, 0.2, 0.3, true);
+  for (const side of [-1, 1]) shape.stroke([[side * 0.88, 0.88], [side * 1.08, 1.08]], 0, 0.08, 0.25);
   return shape.build();
 }
 
-/** A globe with a heartbeat running round it. */
+/** A monitor with a heartbeat running across it. */
 function pulse(): Cloud {
   const shape = new Shape(11);
-  shape.ball([0, 0, 0], 0.98, 0.9);
-  for (const tilt of [-0.62, -0.31, 0, 0.31, 0.62]) {
-    const y = Math.sin(tilt * 1.4) * 1.0;
-    shape.ring([0, y, 0], Math.sqrt(Math.max(0.05, 1.01 - y * y)), [1, 0, 0], [0, 0, 1], 0.018, 0.22);
-  }
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI;
-    shape.ring([0, 0, 0], 1.0, [Math.cos(a), 0, Math.sin(a)], [0, 1, 0], 0.018, 0.22);
-  }
-  const beat: Vec[] = [];
-  const spikes = [0, 0, 0, 0.1, -0.08, 0.62, -0.42, 0.12, 0, 0];
-  for (let i = 0; i <= 90; i++) {
-    const a = (i / 90) * Math.PI * 2;
-    beat.push([Math.cos(a) * 1.38, spikes[i % 10] * (Math.floor(i / 10) % 3 === 0 ? 1 : 0.15), Math.sin(a) * 1.38]);
-  }
-  shape.pipe(beat, 0.045, 0.2, true);
+  shape.slab(0, 0.15, 2.9, 1.85, -0.1, 0.18, 0.96);
+  shape.stroke([[-1.45, -0.78], [1.45, -0.78], [1.45, 1.08], [-1.45, 1.08], [-1.45, -0.78]], 0, 0.032, 0.25);
+  const beat: [number, number][] = [
+    [-1.3, 0.1], [-0.68, 0.1], [-0.48, 0.36], [-0.24, -0.5], [0.04, 0.82], [0.3, 0.1], [0.62, 0.1], [0.78, 0.34], [0.94, 0.1], [1.3, 0.1],
+  ];
+  shape.stroke(beat, 0.14, 0.07, 0.3, true);
+  shape.stroke([[0, -0.86], [0, -1.18]], -0.1, 0.11, 0.3);
+  shape.stroke([[-0.6, -1.24], [0.6, -1.24]], -0.1, 0.09, 0.2);
   return shape.build();
 }
 
-/** Three application states and the way between them. */
+/** Three states and the moves between them; the one the visitor is in is lit. */
 function states(): Cloud {
   const shape = new Shape(13);
-  const nodes: Vec[] = [[0, 1.05, 0], [-1.2, -0.8, 0.25], [1.2, -0.8, -0.25]];
-  nodes.forEach((node, i) => shape.ball(node, 0.42, i === 0 ? 0.55 : 0.85, i === 0));
-  nodes.forEach((from, i) => {
-    const to = nodes[(i + 1) % 3];
-    const middle = mul(add(from, to), 0.5 * 1.5);
-    const path: Vec[] = [];
-    for (let s = 0.22; s <= 0.78; s += 0.04) {
-      path.push(add(add(mul(from, (1 - s) * (1 - s)), mul(middle, 2 * s * (1 - s))), mul(to, s * s)));
-    }
-    shape.pipe(path, 0.05, 0.2);
-    const tip = path[path.length - 1];
-    const back = unit(sub(path[path.length - 4], tip));
-    const flank = unit(cross(back, [0, 0, 1]));
-    shape.pipe([add(tip, add(mul(back, 0.3), mul(flank, 0.19))), tip, add(tip, add(mul(back, 0.3), mul(flank, -0.19)))], 0.055, 0.1);
+  const nodes: [number, number][] = [[-1.05, 0.72], [1.05, 0.72], [0, -0.92]];
+  nodes.forEach(([x, y], i) => {
+    const current = i === 2;
+    shape.slab(x, y, 0.98, 0.72, 0, 0.24, current ? 0.5 : 0.93, current);
+    for (let dot = 0; dot <= i; dot++) shape.ball([x + (dot - i / 2) * 0.24, y, 0.2], 0.075, current ? 0.96 : 0.08, false, 0.03);
   });
+  shape.stroke([[-0.42, 0.72], [0.4, 0.72]], 0, 0.03, 0.2, false, true);
+  shape.stroke([[1.05, 0.2], [1.02, -0.5], [0.66, -0.82]], 0, 0.03, 0.2, false, true);
+  shape.stroke([[-0.66, -0.82], [-1.02, -0.5], [-1.05, 0.2]], 0, 0.03, 0.2, false, true);
   return shape.build();
 }
 
-/** Blocks wired into one another. */
+/** Four blocks plugged into one another. */
 function modules(): Cloud {
   const shape = new Shape(17);
-  const at = (i: number) => (i - 1) * 0.86;
-  for (let x = 0; x < 3; x++) {
-    for (let y = 0; y < 3; y++) {
-      for (let z = 0; z < 3; z++) {
-        if (x < 2) shape.pipe([[at(x), at(y), at(z)], [at(x + 1), at(y), at(z)]], 0.025, 0.3);
-        if (y < 2) shape.pipe([[at(x), at(y), at(z)], [at(x), at(y + 1), at(z)]], 0.025, 0.3);
-        if (z < 2) shape.pipe([[at(x), at(y), at(z)], [at(x), at(y), at(z + 1)]], 0.025, 0.3);
-        const chosen = (x === 2 && y === 2 && z === 2) || (x === 1 && y === 1 && z === 1);
-        shape.box([at(x), at(y), at(z)], [0.34, 0.34, 0.34], chosen ? 0.3 : 0.7, chosen);
-      }
-    }
+  const at = 0.82;
+  for (const [x, y] of [[-at, at], [at, at], [-at, -at], [at, -at]]) {
+    const chosen = x > 0 && y > 0;
+    shape.box([x, y, 0], [0.82, 0.82, 0.62], chosen ? 0.45 : 0.9, chosen);
+    shape.ball([x, y, 0.42], 0.11, 0.12, false, 0.03);
+  }
+  for (const side of [-at, at]) {
+    shape.stroke([[-at + 0.45, side], [at - 0.45, side]], 0, 0.09, 0.2);
+    shape.stroke([[side, -at + 0.45], [side, at - 0.45]], 0, 0.09, 0.2);
   }
   return shape.build();
 }
 
-/** A terminal window with a prompt and a block cursor. */
+/** A terminal window with a large prompt and a block cursor. */
 function terminal(): Cloud {
   const shape = new Shape(19);
-  shape.box([0, 0, -0.2], [3.0, 2.1, 0.1], 0.97);
-  shape.box([0, 0.9, 0.04], [3.02, 0.32, 0.08], 0.3);
-  for (let i = 0; i < 3; i++) shape.ball([-1.28 + i * 0.24, 0.9, 0.14], 0.075, 0.95, i === 0, 0.03);
-  for (const side of [-1.5, 1.5]) shape.pipe([[side, -1.05, 0], [side, 1.05, 0]], 0.045, 0.12);
-  shape.pipe([[-1.5, -1.05, 0], [1.5, -1.05, 0]], 0.045, 0.12);
-  shape.pipe([[-1.25, 0.55, 0.08], [-1.03, 0.39, 0.08], [-1.25, 0.23, 0.08]], 0.05, 0.05, false, 0.025);
-  const lines: [number, number, number][] = [[-0.85, 0.39, 1.1], [-1.25, 0.04, 2.2], [-1.25, -0.28, 1.5], [-1.25, -0.6, 0.6]];
-  for (const [x, y, w] of lines) shape.box([x + w / 2, y, 0.08], [w, 0.1, 0.03], 0.08, false, 0, 0.028);
-  shape.box([-0.45, -0.6, 0.09], [0.17, 0.26, 0.05], 0.4, true, 0, 0.025);
+  shape.slab(0, 0, 3.0, 2.1, -0.1, 0.08, 0.97);
+  shape.stroke([[-1.5, -1.05], [1.5, -1.05], [1.5, 1.05], [-1.5, 1.05], [-1.5, -1.05]], 0, 0.028, 0.25);
+  shape.stroke([[-1.5, 0.66], [1.5, 0.66]], 0, 0.028, 0.25);
+  for (let i = 0; i < 3; i++) shape.ball([-1.22 + i * 0.34, 0.86, 0.06], 0.085, 0.1, i === 0, 0.028);
+  shape.stroke([[-1.08, 0.3], [-0.46, -0.14], [-1.08, -0.58]], 0.08, 0.075, 0.1);
+  shape.slab(0.12, -0.56, 0.72, 0.18, 0.08, 0.08, 0.2, true);
   return shape.build();
 }
 
-/** Many small workers circling one core. */
+/** One controller and the small robots wired to it. */
 function swarm(): Cloud {
   const shape = new Shape(23);
-  shape.ball([0, 0, 0], 0.42, 0.45);
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    shape.box([Math.cos(a) * 0.53, Math.sin(a) * 0.53, 0], [0.13, 0.13, 0.2], 0.25);
+  shape.slab(0, 0, 0.9, 0.7, 0, 0.3, 0.5, true);
+  shape.stroke([[-0.25, 0.14], [-0.05, 0], [-0.25, -0.14]], 0.24, 0.045, 0.95);
+  shape.stroke([[0.06, -0.16], [0.28, -0.16]], 0.24, 0.045, 0.95);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const x = Math.cos(a) * 1.5;
+    const y = Math.sin(a) * 1.3;
+    shape.stroke([[x * 0.4, y * 0.4], [x * 0.7, y * 0.7]], 0, 0.035, 0.2);
+    shape.slab(x, y, 0.56, 0.42, 0, 0.26, 0.9);
+    for (const eye of [-0.12, 0.12]) shape.ball([x + eye, y, 0.2], 0.065, 0.08, false, 0.028);
+    shape.stroke([[x, y + 0.24], [x, y + 0.38]], 0, 0.035, 0.2);
   }
-  const orbits: [Vec, Vec, number][] = [
-    [[1, 0, 0], [0, 0.34, 0.94], 1.05],
-    [[0.6, 0.8, 0], [-0.55, 0.42, 0.72], 1.32],
-    [[0.7, -0.7, 0.14], [0.2, 0.0, 0.98], 1.58],
-  ];
-  orbits.forEach(([u, v, r], o) => {
-    shape.ring([0, 0, 0], r, unit(u), unit(v), 0.012, 0.6);
-    for (let i = 0; i < 5 + o; i++) {
-      const a = (i / (5 + o)) * Math.PI * 2 + o;
-      const p = add(mul(unit(u), Math.cos(a) * r), mul(unit(v), Math.sin(a) * r));
-      shape.box(p, [0.19, 0.19, 0.19], 0.35, o === 1 && i === 0, a);
-    }
-  });
   return shape.build();
 }
 
-/** A syntax tree, the way a compiler sees a line of code. */
-function tree(): Cloud {
+/** One function as a compiler's graph: a * b + c * d, the values flowing down. */
+function graph(): Cloud {
   const shape = new Shape(29);
-  const root: Vec = [0, 1.45, 0];
-  shape.ball(root, 0.32, 0.45, true);
-  // Three ways round, so that it reads as a tree from any side.
-  const around = (angle: number, radius: number, y: number): Vec => [Math.cos(angle) * radius, y, Math.sin(angle) * radius];
-  for (let i = 0; i < 3; i++) {
-    const angle = (i / 3) * Math.PI * 2 + 0.4;
-    const node = around(angle, 0.95, 0.25);
-    shape.pipe([root, node], 0.04, 0.2);
-    shape.ball(node, 0.22, 0.8);
-    for (const side of [-0.42, 0.42]) {
-      const leaf = around(angle + side, 1.4, -1.05);
-      shape.pipe([node, leaf], 0.035, 0.2);
-      shape.box(leaf, [0.3, 0.3, 0.3], 0.45, false, -angle);
+  const node = (x: number, y: number, tone: number, accent = false) =>
+    shape.plate((px, py) => Math.hypot(px - x, py - y) <= 0.36, [x - 0.36, x + 0.36, y - 0.36, y + 0.36], 0, 0.24, tone, accent);
+  const sign = (from: [number, number], to: [number, number]) => shape.stroke([from, to], 0.17, 0.045, 0.1);
+  for (const side of [-1, 1]) {
+    const x = side * 0.9;
+    for (const half of [-0.45, 0.45]) {
+      shape.slab(x + half, 1.25, 0.52, 0.4, 0, 0.24, 0.9);
+      shape.stroke([[x + half, 1.02], [x + half * 0.45, 0.46]], 0, 0.04, 0.12);
     }
+    node(x, 0.15, 0.93);
+    sign([x - 0.15, 0.3], [x + 0.15, 0]);
+    sign([x - 0.15, 0], [x + 0.15, 0.3]);
+    shape.stroke([[x * 0.82, -0.18], [side * 0.28, -0.6]], 0, 0.04, 0.12);
   }
+  node(0, -0.85, 0.55, true);
+  sign([-0.18, -0.85], [0.18, -0.85]);
+  sign([0, -0.67], [0, -1.03]);
+  shape.stroke([[0, -1.24], [0, -1.72]], 0, 0.04, 0.12, false, true);
   return shape.build();
 }
 
@@ -399,7 +418,7 @@ export function robot(): Cloud {
   return shape.build();
 }
 
-const MODELS = { planet, colony, mirror, cloud, pulse, deadline, states, modules, terminal, swarm, tree, robot };
+const MODELS = { planet, colony, mirror, cloud, pulse, deadline, states, modules, terminal, swarm, graph, robot };
 export type ModelName = keyof typeof MODELS;
 
 export const buildModel = (name: ModelName): Cloud => MODELS[name]();

@@ -2,9 +2,10 @@
  * The work, as a stack: each layer stands on the ones after it. A project's
  * sentences are in the copy under p.<slug>.
  */
+import { unreleased } from './unreleased';
 import type { ModelName } from '../ascii/models';
 
-export const LAYERS = ['products', 'worlds', 'engine', 'frameworks', 'tools', 'language'] as const;
+export const LAYERS = ['products', 'worlds', 'engine', 'frameworks', 'tools', 'compiler'] as const;
 export type Layer = (typeof LAYERS)[number];
 
 export interface Project {
@@ -16,6 +17,8 @@ export interface Project {
   from: number;
   stack: string[];
   url?: string;
+  /** Where the source can be read, for the projects that publish it. */
+  source?: string;
 }
 
 const PUBLIC: Project[] = [
@@ -34,24 +37,28 @@ const PUBLIC: Project[] = [
   {
     slug: 'warpkit', name: 'WarpKit', layer: 'frameworks', model: 'states', from: 2026,
     stack: ['Svelte 5', 'TypeScript', 'WebSockets', 'StandardSchema'], url: 'https://warpkit.org',
+    source: 'https://github.com/upstat-io/warpkit',
   },
   {
     slug: 'orijs', name: 'OriJS', layer: 'frameworks', model: 'modules', from: 2026,
     stack: ['Bun', 'TypeScript'], url: 'https://orijs.org',
+    source: 'https://github.com/upstat-io/orijs',
   },
   {
     slug: 'ori-term', name: 'Oriterm', layer: 'tools', model: 'terminal', from: 2026,
     stack: ['Rust', 'wgpu', 'Lua'], url: 'https://oriterm.com',
+    source: 'https://github.com/upstat-io/ori-term',
   },
   {
-    slug: 'ori-lang', name: 'OriLang', layer: 'language', model: 'tree', from: 2026,
-    stack: ['Rust', 'LLVM', 'Type theory'], url: 'https://ori-lang.com',
+    slug: 'ori-lang', name: 'Ori', layer: 'compiler', model: 'graph', from: 2026,
+    stack: ['Rust', 'x86-64', 'Lean 4'], url: 'https://ori-lang.com',
+    source: 'https://github.com/upstat-io/ori-lang',
   },
 ];
 
 const extra = import.meta.glob<{ default: Project[] }>('./private.json', { eager: true });
 
-export const PROJECTS: Project[] = [...PUBLIC, ...Object.values(extra).flatMap((m) => m.default)].sort(
+export const PROJECTS: Project[] = [...PUBLIC, ...unreleased(extra).flat()].sort(
   (a, b) => LAYERS.indexOf(a.layer) - LAYERS.indexOf(b.layer),
 );
 

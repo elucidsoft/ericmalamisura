@@ -6,22 +6,23 @@ import { t } from '../content/text';
 const contactLd = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
-  url: `${SITE_URL}/contact`,
+  url: `${SITE_URL}/contact/`,
   name: t('meta.contact.title'),
   about: { '@id': `${SITE_URL}/#person` },
 };
 ---
 
-<Base title={t('meta.contact.title')} description={t('meta.contact.desc')} path="/contact">
+<Base title={t('meta.contact.title')} description={t('meta.contact.desc')} path="/contact/">
   <main class="contact wrap" id="main-content">
     <h1>{t('form.title')}</h1>
     <p class="contact__lead">{t('form.lead')}</p>
+    <p class="contact__sent" id="sent" role="status">{t('form.sent')}</p>
 
     <div class="contact__grid">
       <form data-contact-form action={FORM.endpoint} method="POST">
         <input type="hidden" name="access_key" value={FORM.key} />
         <input type="hidden" name="subject" value={SITE_URL} />
-        <input type="hidden" name="redirect" value={`${SITE_URL}/contact/?sent=1`} />
+        <input type="hidden" name="redirect" value={`${SITE_URL}/contact/#sent`} />
         <input type="checkbox" name="botcheck" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
         <label for="letter-name">{t('form.name')}</label>
@@ -33,19 +34,13 @@ const contactLd = {
 
         <p class="contact__send">
           <button type="submit" class="button">{t('form.send')}</button>
-          <span
-            aria-live="polite"
-            data-form-status
-            data-sending={t('form.sending')}
-            data-sent={t('form.sent')}
-            data-error={t('form.error')}></span>
+          <span aria-live="polite" data-form-status data-sending={t('form.sending')} data-error={t('form.error')}></span>
         </p>
       </form>
 
       <aside>
         <h2>{t('form.other')}</h2>
         <p><a href={PERSON.github} rel="me noopener" target="_blank">{NAMES.github}: {PERSON.githubHandle}</a></p>
-        <p><button type="button" class="contact__terminal" data-terminal-open>{t('form.terminal')}</button></p>
         <p class="quiet">{t('form.support')}</p>
       </aside>
     </div>
@@ -65,6 +60,18 @@ const contactLd = {
     margin-top: 1rem;
     font-size: 1.25rem;
     max-width: 46ch;
+  }
+  .contact__sent {
+    display: none;
+    margin-top: 1.5rem;
+    padding: 0.8rem 1.2rem;
+    border: 2px solid var(--ribbon);
+    background: var(--card);
+    font-weight: 600;
+  }
+  .contact__sent:target,
+  .contact__sent.is-shown {
+    display: block;
   }
   .contact__grid {
     display: grid;
@@ -105,15 +112,6 @@ const contactLd = {
   }
   h2 {
     font-size: 1.1rem;
-  }
-  .contact__terminal {
-    background: none;
-    border: 0;
-    text-align: left;
-    text-decoration: underline;
-    text-decoration-color: var(--ribbon);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.22em;
   }
   @media (max-width: 800px) {
     .contact__grid {

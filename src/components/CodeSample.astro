@@ -2,7 +2,8 @@
 import { ORI_SAMPLE } from '../content/facts';
 import { t } from '../content/text';
 
-const code = `// ${t('code.comment')}\n${ORI_SAMPLE}`;
+/** Each line with its own indent, so that a wrapped one hangs under where it began. */
+const lines = `// ${t('code.comment')}\n${ORI_SAMPLE}`.split('\n').map((line) => ({ line, indent: line.length - line.trimStart().length }));
 ---
 
 <figure class="code">
@@ -10,9 +11,9 @@ const code = `// ${t('code.comment')}\n${ORI_SAMPLE}`;
     <h4>{t('code.title')}</h4>
     <p>{t('code.intro')}</p>
   </figcaption>
-  <pre tabindex="0"><code>{code}</code></pre>
+  <pre tabindex="0"><code>{lines.map(({ line, indent }) => <span style={`--indent:${indent}ch`}>{line.trimStart() || ' '}</span>)}</code></pre>
   <p class="code__verdict">{t('code.verdict')}</p>
-  <p class="code__note quiet">{t('code.provenance')}</p>
+  <p class="code__note quiet">{t('code.provenance')} <a href="https://ori-lang.com/old-ori/" target="_blank" rel="noopener">{t('code.link')}</a></p>
 </figure>
 
 <style>
@@ -33,9 +34,21 @@ const code = `// ${t('code.comment')}\n${ORI_SAMPLE}`;
     margin-bottom: 0.4rem;
   }
   pre {
-    overflow-x: auto;
     padding: 1.2rem 1.3rem;
     font: 400 0.86rem / 1.6 var(--mono);
+  }
+  code span {
+    display: block;
+    padding-left: calc(var(--indent) + 2ch);
+    text-indent: -2ch;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 640px) {
+    pre {
+      padding-inline: 0.8rem;
+      font-size: 0.8rem;
+    }
   }
   .code__verdict {
     padding: 0.5rem 1.3rem;

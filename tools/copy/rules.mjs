@@ -28,6 +28,9 @@ export function fault(item, text) {
   if (text.length > item.max) return `is ${text.length} characters, the limit is ${item.max}`;
   if (/[—–·→←]/.test(text)) return 'uses a dash, middle dot or arrow as punctuation';
   if (BANNED.test(text)) return `uses the worn-out word "${text.match(BANNED)[0]}"`;
+  if (item.stop === false && /\.$/.test(text)) return 'ends with a full stop, and this is a label';
+  // His years are a fact to state where asked, never something to fill a line with.
+  if (/\b(30|thirty)[- ]years?\b/i.test(text) && !/\b30\b/.test(item.say)) return 'states his years of experience, which this item does not ask for';
   for (const slot of item.say.match(/\{[a-z]+\}/g) ?? []) {
     if (!text.includes(slot)) return `must contain ${slot} exactly`;
   }

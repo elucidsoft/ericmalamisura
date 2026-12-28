@@ -4,7 +4,8 @@
  */
 import type { Cloud } from './cloud';
 import { onFrame } from './clock';
-import { clearGrid, createGrid, draw, fillGaps, toRows, type Grid } from './raster';
+import { motionOff } from './motion';
+import { clearGrid, createGrid, draw, fillGaps, reach, toDrawing, toRows, type Grid } from './raster';
 
 export interface ViewOptions {
   /** Font size of one character in CSS pixels. */
@@ -19,21 +20,16 @@ export interface ViewOptions {
   print?: boolean;
   /** Spend less time near the front, where a face is. */
   linger?: boolean;
+  /** Draw edges as strokes instead of shading every surface. */
+  lines?: boolean;
+  /** Sway this far either side of the first pose instead of turning right round. */
+  rock?: number;
 }
 
 const FRAME = 1000 / 30;
-
-/** How far the cloud reaches from its turning axis, and how far up or down. */
-function reach({ count, position }: Cloud) {
-  let across = 0;
-  let up = 0;
-  for (let k = 0; k < count * 3; k += 3) {
-    across = Math.max(across, Math.hypot(position[k], position[k + 2]));
-    up = Math.max(up, Math.abs(position[k + 1]));
-  }
-  return { across, up };
-}
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EYE = 9;
+/** Room left round a fitted object, as a share of the canvas. */
+const ROOM = 0.9;
 
 export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: ViewOptions) {
   const context = canvas.getContext('2d');
@@ -51,12 +47,25 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
   let held = false;
   let dirty = true;
   let drawnAt = 0;
-  let printed = options.print && !still() ? 0 : Infinity;
+  let swayed = 0;
+  let printed = options.print && !motionOff() ? 0 : Infinity;
   let colour = '';
   let accent = '';
   let dark = false;
   let font = '';
-  const bounds = options.height ? null : reach(cloud);
+  // A fitted object stays whole at every angle; tilting it further by hand makes it smaller.
+  let fittedAt = -1;
+  let bounds = { across: 1, up: 1 };
+  const fit = () => {
+    const tilt = Math.ceil(Math.max(Math.abs(options.pitch ?? 0), Math.abs(pitch)) * 20) / 20;
+    if (tilt !== fittedAt) {
+      fittedAt = tilt;
+      const above = reach(cloud, tilt, EYE);
+      const below = reach(cloud, -tilt, EYE);
+      bounds = { across: Math.max(above.across, below.across), up: Math.max(above.up, below.up) };
+    }
+    return bounds;
+  };
 
   const readTheme = () => {
     const style = getComputedStyle(canvas);
@@ -72,7 +81,7 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
     ratio = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
-    font = `500 ${options.cell}px "IBM Plex Mono", ui-monospace, monospace`;
+    font = `${options.lines ? 600 : 500} ${options.cell}px "IBM Plex Mono", ui-monospace, monospace`;
     context.font = font;
     context.textRendering = 'geometricPrecision';
     cellWidth = context.measureText('MMMMMMMMMM').width / 10;
@@ -84,14 +93,9 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
   const paint = () => {
     if (!grid) return;
     const tall = canvas.height / ratio;
-    // Fitted objects keep a little room for perspective, and for the tilt they are seen at.
-    const tilt = Math.abs(options.pitch ?? 0);
-    const unit = bounds
-      ? Math.min(
-          tall / (2.12 * (bounds.up * Math.cos(tilt) + bounds.across * Math.sin(tilt))),
-          canvas.width / ratio / (2.25 * bounds.across),
-        )
-      : tall / options.height!;
+    const unit = options.height
+      ? tall / options.height
+      : Math.min((tall * ROOM) / (2 * fit().up), ((canvas.width / ratio) * ROOM) / (2 * fit().across));
     clearGrid(grid);
     draw(grid, cloud, {
       yaw,
@@ -101,10 +105,10 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
       y: grid.rows / 2,
       scaleX: unit / cellWidth,
       scaleY: unit / cellHeight,
-      distance: 9,
+      distance: EYE,
     });
     fillGaps(grid);
-    const rows = toRows(grid, dark, Math.floor(printed));
+    const rows = options.lines ? toDrawing(grid, Math.floor(printed)) : toRows(grid, dark, Math.floor(printed));
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.font = font;
@@ -129,10 +133,19 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
       printed += elapsed * 70;
       dirty = true;
       if (grid && printed >= grid.rows) printed = Infinity;
-    } else if (!dragging && !held && !still()) {
+    } else if (!dragging && !held && !motionOff()) {
       const pace = options.linger ? 0.45 + 1.25 * (1 - Math.cos(yaw)) : 1;
       yaw += ((options.spin ?? 0) * pace + spin) * elapsed;
       spin *= Math.pow(0.12, elapsed);
+      if (options.rock && Math.abs(spin) < 0.4) {
+        // Ease back to the pose it reads best in, and sway about it.
+        swayed += elapsed;
+        const rest = (options.yaw ?? 0) + Math.sin(swayed * 0.8) * options.rock;
+        const gap = Math.atan2(Math.sin(rest - yaw), Math.cos(rest - yaw));
+        yaw += gap * Math.min(1, elapsed * 2.5);
+        pitch += ((options.pitch ?? 0) - pitch) * Math.min(1, elapsed * 2.5);
+        dirty = true;
+      }
       if (options.spin || Math.abs(spin) > 0.01) dirty = true;
     }
     if (!dirty || now - drawnAt < FRAME - 2) return;
@@ -210,6 +223,6 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
 
   readTheme();
   resize();
-  document.fonts.load(`500 ${options.cell}px "IBM Plex Mono"`).then(resize, resize);
+  document.fonts.load(`${options.lines ? 600 : 500} ${options.cell}px "IBM Plex Mono"`).then(resize, resize);
   onFrame(tick);
 }

@@ -10,7 +10,7 @@ const layers = USED_LAYERS.map((layer) => ({ layer, projects: PROJECTS.filter((p
 <section class="stack sheet" id="work">
   <div class="wrap">
     <h2 class="stack__title">{t('stack.title')}</h2>
-    <p class="stack__intro">{t('stack.intro')}</p>
+    <p class="stack__intro">{t('stack.intro')} <span class="needs-script">{t('stack.drag')}</span></p>
 
     <div class="stack__body">
       <nav class="rail" aria-label={t('stack.rail')}>
@@ -34,9 +34,9 @@ const layers = USED_LAYERS.map((layer) => ({ layer, projects: PROJECTS.filter((p
                 <p>{t(`layer.${layer}.line`)}</p>
               </header>
               <div class="layer__projects">
-                {projects.map((project) => <Project project={project} wide={projects.length === 1} />)}
+                {projects.map((project, i) => <Project project={project} wide={projects.length % 2 === 1 && i === projects.length - 1} />)}
               </div>
-              {layer === 'language' && <CodeSample />}
+              {layer === 'compiler' && <CodeSample />}
             </div>
           ))
         }
@@ -95,9 +95,8 @@ const layers = USED_LAYERS.map((layer) => ({ layer, projects: PROJECTS.filter((p
   }
   .layer__head {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.4rem 1.5rem;
+    flex-direction: column;
+    gap: 0.4rem;
     border-bottom: 6px double var(--ink);
     padding-bottom: 0.7rem;
     margin-bottom: 1.5rem;

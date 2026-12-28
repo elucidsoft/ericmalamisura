@@ -1,9 +1,10 @@
 /** Every sentence on the site, by key, as the writer wrote it. */
 import shared from './copy.json';
+import { unreleased } from './unreleased';
 
 const extra = import.meta.glob<{ default: Record<string, string> }>('./copy.private.json', { eager: true });
 
-export const TEXT: Record<string, string> = Object.assign({}, shared, ...Object.values(extra).map((m) => m.default));
+export const TEXT: Record<string, string> = Object.assign({}, shared, ...unreleased(extra));
 
 /** The text for a key, with {slots} filled in. A missing key fails the build. */
 export function t(key: string, slots: Record<string, string | number> = {}): string {

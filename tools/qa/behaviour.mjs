@@ -1,0 +1,164 @@
+/**
+ * What a visitor can do with the page, checked in a headless browser: the
+ * terminal, the contact form, the view without scripts and the pause button.
+ * Nothing is ever sent: the form's requests are stopped in the browser.
+ *   node tools/qa/behaviour.mjs URL      (the built site)
+ */
+import assert from 'node:assert/strict';
+import { openBrowser, settled } from './browser.mjs';
+
+const [url] = process.argv.slice(2);
+const at = (path) => new URL(path, url).href;
+const browser = await openBrowser('behaviour');
+let failed = 0;
+
+async function check(name, run, { script = true } = {}) {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  try {
+    await page.setViewport({ width: 1280, height: 800 });
+    await page.setJavaScriptEnabled(script);
+    await page.evaluateOnNewDocument(() => localStorage.clear());
+    await run(page);
+    assert.deepEqual(errors, []);
+    console.log(`ok   ${name}`);
+  } catch (error) {
+    failed++;
+    console.log(`FAIL ${name}: ${error.message}`);
+  } finally {
+    await page.close();
+  }
+}
+
+const open = async (page, path = '/') => {
+  await page.goto(at(path), { waitUntil: 'networkidle0' });
+  await settled(page);
+};
+const terminalOpen = (page) => page.$eval('#site-terminal', (dialog) => dialog.open);
+const focused = (page) => page.evaluate(() => document.activeElement?.closest('#site-terminal') !== null);
+/** Type a command and give back the lines it printed. */
+async function command(page, line) {
+  await page.$eval('[data-terminal-screen]', (screen) => screen.replaceChildren());
+  await page.type('[data-terminal-input]', `${line}\n`);
+  return page.$$eval('[data-terminal-screen] > *', (lines) => lines.slice(1).map((l) => l.textContent));
+}
+
+await check('the terminal keeps the keyboard and closes with backtick or Escape', async (page) => {
+  await open(page);
+  await page.keyboard.press('Backquote');
+  assert.equal(await terminalOpen(page), true);
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Tab');
+    // Past the last control the browser's own bars may take focus, never the page behind.
+    const outside = await page.evaluate(() => {
+      const now = document.activeElement;
+      return now !== document.body && !now.closest('#site-terminal');
+    });
+    assert.equal(outside, false, 'focus reached the page behind');
+  }
+  await page.focus('[data-terminal-input]');
+  await page.keyboard.press('Backquote');
+  assert.equal(await terminalOpen(page), false, 'backtick did not close it');
+  await page.click('[data-terminal-open]');
+  assert.equal(await focused(page), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await terminalOpen(page), false, 'Escape did not close it');
+  assert.equal(await page.evaluate(() => document.activeElement?.matches('[data-terminal-open]')), true, 'focus was not handed back');
+});
+
+await check('terminal commands take names as shown and say what is wrong', async (page) => {
+  await open(page);
+  await page.keyboard.press('Backquote');
+  const night = () => page.evaluate(() => document.documentElement.dataset.theme === 'night');
+  await command(page, 'theme light');
+  assert.equal(await night(), false);
+  await command(page, 'theme dark');
+  assert.equal(await night(), true);
+  await command(page, 'theme dark');
+  assert.equal(await night(), true, 'asking for the theme it has must keep it');
+  assert.match((await command(page, 'theme pink')).join(' '), /light/);
+  for (const word of ['__proto__', 'constructor', 'toString']) assert.ok((await command(page, word)).join('').length, `${word} printed nothing`);
+  assert.match((await command(page, 'visit nothing')).join(' '), /nothing/);
+  const names = await page.$eval('#terminal-data', (island) => JSON.parse(island.textContent).projects.map((p) => ({ name: p.name, slug: p.slug, url: p.url })));
+  const without = names.find((p) => !p.url);
+  if (without) assert.match((await command(page, `visit ${without.name}`)).join(' '), new RegExp(without.slug));
+  const spaced = names.find((p) => p.slug === 'cloudlayer-io');
+  await Promise.all([page.waitForNavigation(), page.type('[data-terminal-input]', `open ${spaced.name.toUpperCase()}\n`)]);
+  assert.match(page.url(), /\/work\/cloudlayer-io\/$/);
+});
+
+await check('the form takes no message of spaces and keeps focus while it sends', async (page) => {
+  const posted = [];
+  await page.setRequestInterception(true);
+  page.on('request', (request) => {
+    if (request.method() !== 'POST') return request.continue();
+    posted.push(request.url());
+    request.abort();
+  });
+  await open(page, '/contact/');
+  await page.type('#letter-name', '   ');
+  await page.type('#letter-email', 'someone@example.com');
+  await page.type('#letter-message', '   ');
+  await page.click('button[type="submit"]');
+  await settled(page);
+  assert.equal(posted.length, 0, 'spaces were sent');
+  await page.type('#letter-name', 'Someone');
+  await page.type('#letter-message', 'Hello');
+  await page.focus('button[type="submit"]');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.querySelector('[data-form-status]').textContent === document.querySelector('[data-form-status]').dataset.error, { polling: 'raf' });
+  assert.equal(posted.length, 1);
+  assert.equal(await page.evaluate(() => document.activeElement?.matches('button[type="submit"]')), true, 'focus was lost');
+});
+
+await check(
+  'without scripts nothing dead is shown and a sent message is acknowledged',
+  async (page) => {
+    // No frames are drawn for a page with scripts off, so only the load is awaited.
+    const load = (path) => page.goto(at(path), { waitUntil: 'networkidle0' });
+    await load('/');
+    for (const selector of ['canvas.ascii', '[data-terminal-open]', '[data-theme-toggle]', '[data-motion-toggle]', '[data-robot]', '.needs-script']) {
+      const shown = await page.$$eval(selector, (all) => all.filter((node) => node.checkVisibility()).length);
+      assert.equal(shown, 0, `${selector} is shown`);
+    }
+    await load('/contact/?sent=1#sent');
+    assert.equal(await page.$eval('#sent', (node) => node.checkVisibility()), true);
+    await load('/contact/');
+    assert.equal(await page.$eval('#sent', (node) => node.checkVisibility()), false);
+  },
+  { script: false },
+);
+
+await check('the pause button holds the drawings still', async (page) => {
+  await open(page);
+  await page.waitForFunction(() => document.querySelector('canvas[data-head]').dataset.pose, { polling: 'raf' });
+  await page.click('[data-motion-toggle]');
+  assert.equal(await page.$eval('[data-motion-toggle]', (b) => b.getAttribute('aria-pressed')), 'true');
+  const pose = () => page.$eval('canvas[data-head]', (canvas) => canvas.dataset.pose);
+  const frames = (n) => page.evaluate((count) => new Promise((done) => {
+    const next = (left) => (left ? requestAnimationFrame(() => next(left - 1)) : done());
+    next(count);
+  }), n);
+  await frames(5);
+  const before = await pose();
+  await frames(60);
+  assert.equal(await pose(), before, 'the head kept turning');
+});
+
+await check('the robot show cannot be opened under, and skipping at once still tells the story', async (page) => {
+  await open(page);
+  await page.click('[data-robot]');
+  await page.waitForSelector('.show__button');
+  await page.keyboard.press('Backquote');
+  assert.equal(await terminalOpen(page), false, 'the terminal opened under the show');
+  const buttons = await page.$$('.show__bar .show__button');
+  await buttons[1].click();
+  await page.waitForSelector('.show__panel li');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.show'), { polling: 'raf' });
+  assert.equal(await page.evaluate(() => document.activeElement?.matches('[data-robot]')), true, 'focus was not handed back');
+});
+
+await browser.close();
+process.exitCode = failed ? 1 : 0;

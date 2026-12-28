@@ -9,11 +9,16 @@ import { t } from '../content/text';
     <nav class="nav__links" aria-label={t('nav.primary')}>
       <a href="/#work">{t('nav.work')}</a>
       <a href="/#about">{t('nav.about')}</a>
-      <a href="/contact">{t('nav.contact')}</a>
+      <a href="/contact/">{t('nav.contact')}</a>
     </nav>
     <div class="nav__tools">
       <button type="button" class="nav__tool" data-terminal-open aria-label={t('nav.terminal')} title={t('nav.terminal')}>
         <span aria-hidden="true">&gt;_</span>
+        <span class="nav__word">{t('contact.terminal')}</span>
+      </button>
+      <button type="button" class="nav__tool nav__motion" data-motion-toggle aria-pressed="false" aria-label={t('nav.motion')} title={t('nav.motion')}>
+        <span class="nav__pause" aria-hidden="true">&#10074;&#10074;</span>
+        <span class="nav__play" aria-hidden="true">&#9654;</span>
       </button>
       <button type="button" class="nav__tool" data-theme-toggle>
         <span class="nav__night">{t('nav.night')}</span>
@@ -69,6 +74,26 @@ import { t } from '../content/text';
     font-family: var(--mono);
     font-size: 0.82rem;
     white-space: nowrap;
+  }
+  @media (max-width: 420px) {
+    .nav__word {
+      display: none;
+    }
+  }
+  .nav__motion {
+    min-width: 2.4rem;
+  }
+  .nav__play,
+  .nav__motion[aria-pressed='true'] .nav__pause {
+    display: none;
+  }
+  .nav__motion[aria-pressed='true'] .nav__play {
+    display: inline;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav__motion {
+      display: none;
+    }
   }
   .nav__tool:hover {
     background: var(--ink);

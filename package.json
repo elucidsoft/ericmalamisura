@@ -10,7 +10,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "copy": "node tools/copy/write.mjs",
-    "test": "node --test tools/copy/*.test.mjs",
+    "test": "node --test tools/*.test.mjs tools/copy/*.test.mjs tools/head/*.test.mjs",
     "check": "node tools/copy/check.mjs && tsc --noEmit"
   },
   "dependencies": {

@@ -11,6 +11,11 @@ export interface Grid {
   light: Float32Array;
   hits: Uint16Array;
   accent: Uint16Array;
+  /** The summed surface direction and dark material of each cell, for drawings. */
+  nx: Float32Array;
+  ny: Float32Array;
+  nz: Float32Array;
+  ink: Float32Array;
 }
 
 export interface Camera {
@@ -36,6 +41,10 @@ export function createGrid(cols: number, rows: number): Grid {
     light: new Float32Array(size),
     hits: new Uint16Array(size),
     accent: new Uint16Array(size),
+    nx: new Float32Array(size),
+    ny: new Float32Array(size),
+    nz: new Float32Array(size),
+    ink: new Float32Array(size),
   };
 }
 
@@ -44,6 +53,10 @@ export function clearGrid(grid: Grid): void {
   grid.light.fill(0);
   grid.hits.fill(0);
   grid.accent.fill(0);
+  grid.nx.fill(0);
+  grid.ny.fill(0);
+  grid.nz.fill(0);
+  grid.ink.fill(0);
 }
 
 const LIGHT = normalise(-0.5, 0.45, 0.72);
@@ -68,6 +81,27 @@ export function rotation(yaw: number, pitch: number, roll: number): number[] {
     sr * cy + cr * sp * sy, cr * cp, sr * sy - cr * sp * cy,
     -cp * sy, sp, cp * cy,
   ];
+}
+
+/**
+ * The furthest a cloud is drawn from the middle of the picture, across and up
+ * or down, in model units, at this tilt and seen from every side.
+ */
+export function reach({ count, position }: Cloud, pitch: number, distance: number) {
+  let across = 0;
+  let up = 0;
+  for (let turn = 0; turn < 16; turn++) {
+    const [a, b, c, d, e, f, g, h, i] = rotation((turn * Math.PI) / 8, pitch, 0);
+    for (let k = 0; k < count * 3; k += 3) {
+      const px = position[k];
+      const py = position[k + 1];
+      const pz = position[k + 2];
+      const near = distance / (distance - (g * px + h * py + i * pz));
+      across = Math.max(across, Math.abs(a * px + b * py + c * pz) * near);
+      up = Math.max(up, Math.abs(d * px + e * py + f * pz) * near);
+    }
+  }
+  return { across, up };
 }
 
 /** Where one point of a model lands, in the cells of a grid seen by this camera. */
@@ -135,11 +169,19 @@ export function draw(grid: Grid, cloud: Cloud, camera: Camera, limit = cloud.cou
     const rim = Math.max(0, 0.45 - Math.abs(lz));
     light[cell] += Math.min(1, tone[n] * (0.42 + 0.72 * lit) + 0.12 * lit ** 7 - rim * 0.3);
     hits[cell] += 1;
+    grid.nx[cell] += lx;
+    grid.ny[cell] += ly;
+    grid.nz[cell] += lz;
+    grid.ink[cell] += 1 - tone[n] + (1 - lit) * 0.16;
     if (accent[n]) grid.accent[cell] += 1;
   }
 }
 
-/** Give a cell that the points missed the average of the cells around it. */
+/**
+ * Give a cell that the points missed the average of the cells around it: one
+ * with three filled neighbours, or filled ones on two opposite sides, which is
+ * how a line of missed cells looks.
+ */
 export function fillGaps(grid: Grid): void {
   const { cols, rows, depth, light, hits, accent } = grid;
   const filled: [number, number, number, number][] = [];
@@ -147,18 +189,24 @@ export function fillGaps(grid: Grid): void {
     for (let col = 1; col < cols - 1; col++) {
       const cell = row * cols + col;
       if (hits[cell]) continue;
+      const between = (hits[cell - 1] && hits[cell + 1]) || (hits[cell - cols] && hits[cell + cols]);
       let sum = 0;
       let count = 0;
       let z = 0;
       let marked = 0;
+      const around = [0, 0, 0, 0];
       for (const other of [cell - 1, cell + 1, cell - cols, cell + cols]) {
         if (!hits[other]) continue;
+        [grid.nx, grid.ny, grid.nz, grid.ink].forEach((sums, i) => (around[i] += sums[other] / hits[other]));
         sum += light[other] / hits[other];
         z += depth[other];
         marked += accent[other] / hits[other];
         count += 1;
       }
-      if (count >= 3) filled.push([cell, sum / count, z / count, marked / count]);
+      if (count < 3 && !between) continue;
+      filled.push([cell, sum / count, z / count, marked / count]);
+      // Safe to set at once: a cell is only read by others once it has hits.
+      [grid.nx, grid.ny, grid.nz, grid.ink].forEach((sums, i) => (sums[cell] = around[i] / count));
     }
   }
   for (const [cell, value, z, marked] of filled) {
@@ -219,6 +267,68 @@ export function toRows(grid: Grid, dark: boolean, upTo = grid.rows): Rows {
         else if (up) glyph = '-';
         else if (down) glyph = '_';
       }
+
+      if (accent[cell] * 2 > hits[cell]) {
+        line += ' ';
+        mark += glyph;
+      } else {
+        line += glyph;
+        mark += ' ';
+      }
+    }
+    plain.push(line);
+    marked.push(mark);
+  }
+  return { plain, accent: marked };
+}
+
+const FACE = ' .:-+*#@';
+
+/**
+ * Read the grid as a line drawing: edges are drawn with strokes that follow
+ * them, faces stay light, and only dark material is filled. It reads the same
+ * on paper and on carbon.
+ */
+export function toDrawing(grid: Grid, upTo = grid.rows): Rows {
+  const { cols, rows, depth, hits, accent, nx, ny, nz, ink } = grid;
+  const plain: string[] = [];
+  const marked: string[] = [];
+  const solid = (col: number, row: number, z: number) =>
+    col >= 0 && row >= 0 && col < cols && row < rows && hits[row * cols + col] > 0 && z - depth[row * cols + col] < 0.3;
+  /** Whether the surface in the neighbouring cell turns sharply away. */
+  const creased = (cell: number, other: number) => {
+    const a = Math.hypot(nx[cell], ny[cell], nz[cell]) || 1;
+    const b = Math.hypot(nx[other], ny[other], nz[other]) || 1;
+    return (nx[cell] * nx[other] + ny[cell] * ny[other] + nz[cell] * nz[other]) / (a * b) < 0.55;
+  };
+
+  for (let row = 0; row < Math.min(rows, upTo); row++) {
+    let line = '';
+    let mark = '';
+    for (let col = 0; col < cols; col++) {
+      const cell = row * cols + col;
+      if (!hits[cell]) {
+        line += ' ';
+        mark += ' ';
+        continue;
+      }
+      const z = depth[cell];
+      const dark = Math.max(0, Math.min(1, ink[cell] / hits[cell]));
+      const left = !solid(col - 1, row, z);
+      const right = !solid(col + 1, row, z);
+      const up = !solid(col, row - 1, z);
+      const down = !solid(col, row + 1, z);
+      let glyph: string;
+      if (dark > 0.62) glyph = dark > 0.84 ? '@' : '#';
+      else if ((up && left) || (down && right)) glyph = '/';
+      else if ((up && right) || (down && left)) glyph = '\\';
+      else if (left || right) glyph = '|';
+      else if (up) glyph = '-';
+      else if (down) glyph = '_';
+      else if (col + 1 < cols && hits[cell + 1] && creased(cell, cell + 1)) glyph = '|';
+      else if (row + 1 < rows && hits[cell + cols] && creased(cell, cell + cols)) glyph = '_';
+      // A light face stays blank, so that the strokes carry the picture.
+      else glyph = FACE[Math.round((Math.max(0, dark - 0.14) / 0.48) * 4)];
 
       if (accent[cell] * 2 > hits[cell]) {
         line += ' ';

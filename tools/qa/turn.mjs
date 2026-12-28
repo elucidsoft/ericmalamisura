@@ -7,7 +7,11 @@ import { openBrowser, pose, settled } from './browser.mjs';
 
 const [url, out, ...flags] = process.argv.slice(2);
 const night = flags.includes('--night');
-const ANGLES = [0, -0.6, -1.57, 3.14, 1.57, 0.6];
+// Every thirty degrees level, then the sides and back again seen from above and below.
+const POSES = [
+  ...Array.from({ length: 12 }, (_, i) => [(i * Math.PI) / 6, 0]),
+  ...[0.35, -0.35].flatMap((pitch) => [1.57, 2.36, 3.14, 3.93, 4.71, 0].map((yaw) => [yaw, pitch])),
+];
 
 mkdirSync(out, { recursive: true });
 const browser = await openBrowser(`turn${night ? '-night' : ''}`);
@@ -20,8 +24,8 @@ try {
   await settled(page);
   await page.waitForFunction(() => document.querySelector('canvas[data-head]').dataset.pose, { polling: 'raf' });
   const head = await page.$('canvas[data-head]');
-  for (const [i, yaw] of ANGLES.entries()) {
-    await pose(page, 'canvas[data-head]', yaw);
+  for (const [i, [yaw, pitch]] of POSES.entries()) {
+    await pose(page, 'canvas[data-head]', yaw, pitch);
     await head.screenshot({ path: `${out}/${i}.png` });
   }
 } finally {

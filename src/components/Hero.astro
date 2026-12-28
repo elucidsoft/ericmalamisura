@@ -10,13 +10,13 @@ import { t } from '../content/text';
     <p class="hero__lead">{t('hero.lead')}</p>
     <p class="hero__actions">
       <a class="button" href="#work">{t('hero.cta.work')}</a>
-      <a href="/contact">{t('hero.cta.contact')}</a>
+      <a href="/contact/">{t('hero.cta.contact')}</a>
     </p>
   </div>
 
   <figure class="hero__figure">
     <canvas class="ascii hero__head" data-head tabindex="0" role="img" aria-label={t('hero.head.label')}></canvas>
-    <figcaption class="quiet">{t('hero.head.hint')}</figcaption>
+    <figcaption class="quiet needs-script">{t('hero.head.hint')}</figcaption>
     <noscript><img src="/eric.jpg" alt={PERSON.name} width="400" height="400" /></noscript>
   </figure>
 </section>
@@ -31,8 +31,8 @@ import { t } from '../content/text';
     padding-block: 2rem;
   }
   .hero__name {
-    font-size: clamp(2.5rem, 5.9vw, 5.1rem);
-    line-height: 0.98;
+    font-size: clamp(2.8rem, 6.4vw, 5.8rem);
+    line-height: 1;
     letter-spacing: -0.065em;
   }
   .hero__name span {
@@ -41,14 +41,16 @@ import { t } from '../content/text';
   .hero__role {
     margin-top: 1.6rem;
     font-weight: 600;
-    font-size: 1.15rem;
+    font-size: clamp(1.3rem, 2vw, 1.6rem);
+    line-height: 1.45;
     color: var(--ribbon);
-    max-width: 34ch;
+    max-width: 28ch;
+    text-wrap: balance;
   }
   .hero__lead {
     margin-top: 0.8rem;
-    font-size: clamp(1.15rem, 1.7vw, 1.4rem);
-    line-height: 1.55;
+    font-size: 1.15rem;
+    line-height: 1.6;
     max-width: 34ch;
   }
   .hero__actions {
@@ -75,6 +77,13 @@ import { t } from '../content/text';
     margin-inline: auto;
     max-width: 100%;
     filter: grayscale(1);
+  }
+  /* Without scripts the photo stands in for the head, at a size that leaves the words in view. */
+  @media (scripting: none) {
+    noscript img {
+      max-width: min(100%, 24rem);
+      height: auto;
+    }
   }
   @media (max-width: 860px) {
     .hero {

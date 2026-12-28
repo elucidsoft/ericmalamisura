@@ -1,21 +1,21 @@
 /**
- * The robot's last move is to delete the portfolio. Its function has no test,
- * so the compiler will not build it. The test it then writes fails.
+ * The robot's last move is to delete the portfolio. Ori cannot compile that
+ * yet, and rustc will not: the visitor still has it borrowed.
  */
 import { backdrop, place } from '../scene';
 import type { Act, Show } from '../show-types';
 import { clamp, spread } from './math';
 
 const COMMAND = '$ rm -rf /portfolio';
-const FUNCTION = '@obliterate (target: str) -> void = remove_all(path: target);';
-const TEST = `@test_obliterate tests @obliterate () -> void = {
-    assert_eq(actual: obliterate(target: "/portfolio"), expected: ())
+const FUNCTION = `fn obliterate(portfolio: Portfolio) {
+    drop(portfolio);
 }`;
+const RETRY = '$ rustc portfolio.rs';
 
 export function refuse(): Act {
   const code = document.createElement('pre');
   const words = document.createElement('p');
-  const step = { refused: false, testing: false, failed: false, burst: false, lament: false };
+  const step = { refused: false, retrying: false, borrowed: false, burst: false, lament: false };
 
   const type = (text: string, k: number) => text.slice(0, Math.ceil(text.length * clamp(k)));
 
@@ -72,17 +72,18 @@ export function refuse(): Act {
         code.textContent = FUNCTION;
         show.panel(code, words);
       }
-      if (t > 5.8 && t < 8) {
-        step.testing = true;
-        code.textContent = `${FUNCTION}\n\n${type(TEST, (t - 5.8) / 1.8)}`;
+      if (t > 5.8 && t < 7.6) {
+        step.retrying = true;
+        code.textContent = `${FUNCTION}\n\n${type(RETRY, (t - 5.8) / 1.4)}`;
       }
-      if (!step.failed && t > 8.3) {
-        step.failed = true;
+      if (!step.borrowed && t > 7.9) {
+        step.borrowed = true;
         show.sound.play('error');
-        show.say('egg.test.fail');
-        words.textContent = show.text('egg.test.fail');
+        show.say('egg.borrow');
+        code.textContent = `${FUNCTION}\n\n${RETRY}`;
+        words.textContent = show.text('egg.borrow.note');
       }
-      if (step.failed && !step.burst && t < 9.8) mech.shake = 0.35;
+      if (step.borrowed && !step.burst && t < 9.8) mech.shake = 0.35;
       if (!step.burst && t > 9.8) {
         step.burst = true;
         show.panel();

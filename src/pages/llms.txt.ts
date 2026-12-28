@@ -6,14 +6,14 @@ import { PROJECTS } from '../content/work';
 /** /llms.txt: a short index for language models, in the llms.txt layout. */
 export const GET: APIRoute = () => {
   const projects = PROJECTS.map(
-    (p) => `- [${p.name}](${SITE_URL}/work/${p.slug}): ${t(`p.${p.slug}.category`)}. ${t(`p.${p.slug}.summary`)}`,
+    (p) => `- [${p.name}](${SITE_URL}/work/${p.slug}/): ${t(`p.${p.slug}.category`)}. ${t(`p.${p.slug}.summary`)}`,
   );
   const links: [string, string, string][] = [
     [COMPANY.name, COMPANY.url, 'llms.company'],
     [NAMES.llmsFull, `${SITE_URL}/${NAMES.llmsFull}`, 'llms.full'],
-    [t('contact.ai'), `${SITE_URL}/ai`, 'llms.facts'],
+    [t('contact.ai'), `${SITE_URL}/ai/`, 'llms.facts'],
     [t('nav.home'), SITE_URL, 'llms.portfolio'],
-    [t('nav.contact'), `${SITE_URL}/contact`, 'llms.contact'],
+    [t('nav.contact'), `${SITE_URL}/contact/`, 'llms.contact'],
     [NAMES.github, PERSON.github, 'llms.github'],
   ];
   const body = [

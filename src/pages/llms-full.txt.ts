@@ -10,7 +10,7 @@ export const GET: APIRoute = () => {
     return [
       `### ${p.name}: ${t(`${key}.category`)}`,
       [
-        `- ${t('label.page')}: ${SITE_URL}/work/${p.slug}`,
+        `- ${t('label.page')}: ${SITE_URL}/work/${p.slug}/`,
         ...(p.url ? [`- ${t('label.site')}: ${p.url}`] : []),
         `- ${t('label.status')}: ${t(`${key}.status`)}`,
         `- ${t('label.years')}: ${p.from} ${t('page.to')} ${t('page.present')}`,
@@ -27,9 +27,10 @@ export const GET: APIRoute = () => {
     `> ${t('person.summary')}`,
     `${t('llms.note')} (${REVIEWED})`,
     `## ${t('llms.who')}`,
-    [t('about.p1'), t('about.p2'), t('about.p3')].join('\n\n'),
+    [t('about.p1'), t('about.p2')].join('\n\n'),
     `## ${t('llms.links')}`,
-    [SITE_URL, `${SITE_URL}/contact`, COMPANY.url, PERSON.github].map((url) => `- ${url}`).join('\n'),
+    [SITE_URL, `${SITE_URL}/contact/`, COMPANY.url, PERSON.github].map((url) => `- ${url}`).join('\n'),
+    `## ${t('llms.topics')}`,
     list('person.knows').map((topic) => `- ${topic}`).join('\n'),
     `## ${t('llms.depth')}`,
     projects.join('\n\n'),

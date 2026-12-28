@@ -1,6 +1,7 @@
 /** Start everything on the page that moves or answers. */
 import { loadCloud } from '../ascii/cloud';
 import { buildModel, type ModelName } from '../ascii/models';
+import { initMotion } from '../ascii/motion';
 import { mountView } from '../ascii/view';
 import { initContactForm } from './contactform';
 import { initTerminal } from './terminal';
@@ -24,7 +25,7 @@ function mountObjects() {
         if (!entry.isIntersecting) continue;
         near.unobserve(entry.target);
         const canvas = entry.target as HTMLCanvasElement;
-        mountView(canvas, buildModel(canvas.dataset.model as ModelName), { cell: 6.5, spin: 0.45, yaw: 0.5, pitch: 0.28 });
+        mountView(canvas, buildModel(canvas.dataset.model as ModelName), { cell: 8.5, lines: true, rock: 0.5, yaw: 0.25, pitch: 0.18 });
       }
     },
     { rootMargin: '300px' },
@@ -60,7 +61,8 @@ async function wakeRobot() {
   }
 }
 
-for (const start of [initTheme, mountHead, mountObjects, markLayer, initContactForm, () => initTerminal(wakeRobot)]) {
+// Motion first, so that nothing starts moving for someone who paused it.
+for (const start of [initTheme, initMotion, mountHead, mountObjects, markLayer, initContactForm, () => initTerminal(wakeRobot)]) {
   try {
     start();
   } catch (error) {

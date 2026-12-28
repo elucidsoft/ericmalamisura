@@ -12,7 +12,9 @@ const { project, index } = Astro.props;
 const key = `p.${project.slug}`;
 const previous = PROJECTS[(index - 1 + PROJECTS.length) % PROJECTS.length];
 const next = PROJECTS[(index + 1) % PROJECTS.length];
-const url = `${SITE_URL}/work/${project.slug}`;
+const url = `${SITE_URL}/work/${project.slug}/`;
+/** The longest word of the name, in letters: the heading is sized so that it never breaks. */
+const letters = Math.max(...project.name.split(' ').map((word) => word.length));
 
 const workLd = {
   '@context': 'https://schema.org',
@@ -44,17 +46,21 @@ const trailLd = {
       <header class="head">
         <div>
           <p class="quiet">{t(`${key}.category`)}</p>
-          <h1>{project.name}</h1>
+          <h1 style={`--letters:${letters}`}>{project.name}</h1>
           <p class="tagline">{t(`${key}.tagline`)}</p>
           {
             project.url && (
               <p class="visit">
                 <a class="button" href={project.url} target="_blank" rel="noopener">{t('stack.visit', { name: project.name })}</a>
+                {project.source && <a href={project.source} target="_blank" rel="noopener">{t('stack.source')}</a>}
               </p>
             )
           }
         </div>
-        <canvas class="ascii" data-model={project.model} tabindex="0" role="img" aria-label={t(`${key}.object`)}></canvas>
+        <figure class="needs-script">
+          <canvas class="ascii" data-model={project.model} tabindex="0" role="img" aria-label={t(`${key}.object`)}></canvas>
+          <figcaption class="quiet">{t('stack.figure', { n: index + 1, what: t(`${key}.figure`) })}</figcaption>
+        </figure>
       </header>
 
       <div class="grid sheet">
@@ -74,9 +80,9 @@ const trailLd = {
       </div>
 
       <nav class="pager sheet" aria-label={t('page.all')}>
-        <a href={`/work/${previous.slug}`}><span class="quiet">{t('page.prev')}</span><strong>{previous.name}</strong></a>
+        <a href={`/work/${previous.slug}/`}><span class="quiet">{t('page.prev')}</span><strong>{previous.name}</strong></a>
         <a href="/#work">{t('page.all')}</a>
-        <a href={`/work/${next.slug}`} class="pager__next"><span class="quiet">{t('page.next')}</span><strong>{next.name}</strong></a>
+        <a href={`/work/${next.slug}/`} class="pager__next"><span class="quiet">{t('page.next')}</span><strong>{next.name}</strong></a>
       </nav>
     </article>
   </main>
@@ -97,10 +103,21 @@ const trailLd = {
     padding-bottom: 2rem;
   }
   .head canvas {
+    display: block;
+    width: 100%;
     height: 24rem;
   }
+  figcaption {
+    font: 400 0.8rem / 1.4 var(--mono);
+    text-align: center;
+  }
+  .head > div {
+    container-type: inline-size;
+  }
   h1 {
-    font-size: clamp(2.2rem, 5.6vw, 4.6rem);
+    /* Martian Mono sets a letter about three quarters of its size wide. */
+    font-size: min(clamp(2.2rem, 5.6vw, 4.6rem), 100cqi / (var(--letters) * 0.8));
+    overflow-wrap: normal;
     letter-spacing: -0.065em;
     margin-block: 0.6rem 1.2rem;
     overflow-wrap: anywhere;
@@ -111,6 +128,10 @@ const trailLd = {
     max-width: 28ch;
   }
   .visit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.2rem;
     margin-top: 1.8rem;
   }
   .grid {
@@ -152,10 +173,10 @@ const trailLd = {
   dd {
     font-weight: 500;
   }
+  /* Three columns, so that the middle link stays put from page to page. */
   .pager {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
     gap: 1rem;
     padding-bottom: 0;
@@ -170,6 +191,7 @@ const trailLd = {
     font-size: 1.15rem;
   }
   .pager__next {
+    justify-self: end;
     text-align: right;
   }
   @media (max-width: 800px) {

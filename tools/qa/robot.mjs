@@ -142,7 +142,7 @@ async function open(motion) {
     { name: 'prefers-reduced-motion', value: motion },
   ]);
   await page.goto(url, { waitUntil: 'networkidle0' });
-  await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; } .bot__look { animation: none !important; }' });
+  await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
   await settled(page);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await settled(page);

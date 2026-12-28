@@ -29,7 +29,10 @@ export const FORM = {
 /** The day the facts on the site were last checked. */
 export const REVIEWED = '2026-12-28';
 
-/** Real OriLang from the compiler's specification tests; only its comment is site text. */
+/**
+ * Real code in the language Ori was before it became a compiler for Rust, from
+ * that compiler's specification tests; only its comment is site text.
+ */
 export const ORI_SAMPLE = `use std.testing { assert_eq }
 
 type Shape = Circle(radius: float) | Square(side: float);

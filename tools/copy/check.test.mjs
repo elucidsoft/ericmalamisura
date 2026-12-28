@@ -37,6 +37,18 @@ test('a changed brief, a lost slot and a long line are refused', () => {
   assert.match(auditSet(stale, ok, stampFor(ok)).join(), /brief changed/);
 });
 
+test('his years are refused where a brief does not ask for them', () => {
+  const source = written('{name}: 30 years of this');
+  assert.match(auditSet(briefs, source, stampFor(source)).join(), /years of experience/);
+});
+
+test('a label with a full stop is refused', () => {
+  const labels = { g: { about: 'a', items: { 'p.x.status': { say: 'status', max: 30, stop: false } } } };
+  const source = `${JSON.stringify({ 'p.x.status': 'In production.' })}\n`;
+  const stamp = stampFor(source, { briefs: { 'p.x.status': briefHash(labels.g, labels.g.items['p.x.status']) } });
+  assert.match(auditSet(labels, source, stamp).join(), /full stop/);
+});
+
 test('talk of vibe coding is refused', () => {
   const source = written('{name} vibe coded it');
   assert.match(auditSet(briefs, source, stampFor(source)).join(), /worn-out word "vibe"/);

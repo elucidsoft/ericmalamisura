@@ -7,7 +7,7 @@
         "max": 60
       },
       "meta.home.desc": {
-        "say": "Search result description of the home page, third person: a developer for 30 years who makes SaaS products, a language and tools; founder of Elucidsoft",
+        "say": "Search result description of the home page, third person: a developer for 30 years who makes SaaS products, compilers and developer tools; founder of Elucidsoft",
         "max": 155
       },
       "meta.contact.title": {
@@ -23,7 +23,7 @@
         "max": 60
       },
       "meta.ai.desc": {
-        "say": "Search result description of that facts page, third person",
+        "say": "Search result description of that facts page, third person, stating he has been a developer for 30 years",
         "max": 155
       },
       "meta.og.alt": {
@@ -55,28 +55,32 @@
         "max": 60
       },
       "nav.night": {
-        "say": "Button that switches to the dark colour scheme, called the carbon copy, one or two words",
+        "say": "Button that switches the page to dark colours: Dark mode",
         "max": 14
       },
       "nav.day": {
-        "say": "Button that switches to the light colour scheme, called the printout, one or two words",
+        "say": "Button that switches the page to light colours: Light mode",
         "max": 14
       },
       "nav.primary": {
         "say": "Screen-reader name of the main navigation",
         "max": 20
+      },
+      "nav.motion": {
+        "say": "Accessible name of a toggle button that pauses the moving drawings: Pause motion",
+        "max": 20
       }
     }
   },
   "hero": {
-    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. The first screen. Large name on the left, on the right a rotating 3D rendering of Eric's own head made entirely of typed characters, like an old line printer portrait. The design looks like a computer printout. His work goes from a programming language and terminal emulator through web frameworks to software products.",
+    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. The first screen. Large name on the left, on the right a rotating 3D rendering of Eric's own head made entirely of typed characters, like an old line printer portrait. The design looks like a computer printout. His work goes from a compiler and a terminal emulator through web frameworks to software products.",
     "items": {
       "hero.role": {
-        "say": "Line under his name, two plain sentences: the first says he has been a software developer for 30 years (never '30-year developer'); the second lists what he makes: SaaS products, programming languages and developer tools",
+        "say": "Line under his name, two plain sentences: the first says he has been a software developer for 30 years (never '30-year developer'); the second lists what he makes: SaaS products, compilers and developer tools",
         "max": 100
       },
       "hero.lead": {
-        "say": "Two short first-person sentences: he builds the layers most people only use, from the language to the product; AI speeds up his work, and the engineering stays his",
+        "say": "Two short first-person sentences: he designs the architecture and makes the engineering decisions, from the compiler to the product; AI helps him build faster. Nothing more: nothing about judgment or standards",
         "max": 190
       },
       "hero.cta.work": {
@@ -98,15 +102,15 @@
     }
   },
   "stack": {
-    "about": "The work section is a stack: each layer rests on the ones below it, listed from the top: products (live software services), frameworks (web frameworks), tools (developer tools), language (programming language). Each project is shown beside a slowly turning 3D object drawn in characters.",
+    "about": "The work section is a stack: each layer rests on the ones below it, listed from the top: products (live software services), frameworks (web frameworks), tools (developer tools), compiler (the compiler everything else is furthest from). Each project is shown beside a slowly turning 3D object drawn in characters.",
     "items": {
       "stack.title": {
-        "say": "Heading of the work section: these projects build on one another, plain words, no colon",
+        "say": "Heading of the work section: his current work, from the products people use down to the compiler; natural English with 'from' and 'to'; make no claim that the projects build on each other; no colon",
         "max": 36
       },
       "stack.intro": {
-        "say": "Two short plain sentences to the visitor: near the top is what people use, further down is what it is built on; you can drag any object to turn it",
-        "max": 150
+        "say": "One short plain sentence: the work is listed from the products people use to the lowest level work, the compiler. Never say that one rests or builds on another. Never use the word stack",
+        "max": 120
       },
       "stack.rail": {
         "say": "Screen-reader name of the small side navigation that jumps between layers",
@@ -136,12 +140,12 @@
         "say": "One sentence: tools for the people and agents who write the software",
         "max": 110
       },
-      "layer.language.name": {
-        "say": "Name of the bottom layer: a programming language, one word",
+      "layer.compiler.name": {
+        "say": "Name of the bottom layer: a compiler, one word",
         "max": 14
       },
-      "layer.language.line": {
-        "say": "One sentence: at the bottom, the language itself",
+      "layer.compiler.line": {
+        "say": "One sentence about his compiler: an experiment that turns Rust into machine code. Call nothing a layer or the bottom",
         "max": 110
       },
       "stack.visit": {
@@ -151,103 +155,128 @@
       "stack.more": {
         "say": "Link to the page with the full story of a project; {name} is the project name",
         "max": 30
+      },
+      "stack.figure": {
+        "say": "Figure caption pattern as in a printed report: Fig. {n}: {what}, keeping both placeholders exactly",
+        "max": 24
+      },
+      "stack.source": {
+        "say": "Link to the public source code of a project: Source code",
+        "max": 16
+      },
+      "stack.drag": {
+        "say": "One short sentence to the visitor: they can drag any drawing to turn it",
+        "max": 60
       }
     }
   },
   "ori-lang": {
-    "about": "OriLang, a programming language Eric designed and wrote the compiler for, started 2026, in active development, website ori-lang.com, public source. Statically typed, expression based, compiles to standalone native executables on Windows, Linux and macOS through LLVM. No garbage collector, no borrow checker, no VM. Automatic reference counting with value semantics, so assignments behave as copies and reference cycles cannot be made. Testing is part of the language: every function ships with its test and the compiler enforces it. Hindley-Milner type inference, capability-based effects, const generics, traits with associated types. Ships a reference written for AI models so they can write the language.",
+    "about": "Ori, Eric's experimental compiler for Rust: public, open source under MIT or Apache-2.0, website ori-lang.com. It reads a program with rustc's own front end, turns every function into one graph, and writes x86-64 machine code straight from that graph, without MIR and without LLVM. Version 0.1.0 came out in December 2026. It is experimental and not for real work: it compiles only a small part of Rust. It does compile functions on integers, loops, traits and methods without generics, macro_rules! macros, and modules. It does not compile the standard library, structs, enums, references or generics yet, and it does not check borrows yet. On clean debug builds of 166 tiny programs its median time was 8.1 ms against 34 ms for rustc. On a program of 104,468 lines it was 921 ms against 4.73 s. rustc checks borrows during those builds and Ori does not yet. It links simple programs itself. Parts of it are proven in Lean 4, and tests hold those definitions against the Rust code. Before this, Ori was a programming language Eric designed with its own compiler: statically typed, expression based, value semantics, mandatory tests built in, native executables through LLVM. Its last release was in April 2026 and its source stays on the old_ori branch. The code sample on this site is written in that language. Say each thing once across these items: no tagline, summary, paragraph or highlight repeats what another already says.",
     "items": {
       "p.ori-lang.category": {
-        "say": "What it is, a few words",
+        "say": "What it is, a few words: an experimental compiler for Rust",
         "max": 40
       },
       "p.ori-lang.tagline": {
-        "say": "Short punchy first line about the language",
-        "max": 70
+        "say": "Short first line saying that it writes machine code without LLVM; no full stop",
+        "max": 70,
+        "stop": false
       },
       "p.ori-lang.summary": {
-        "say": "Two sentences for the home page",
+        "say": "Two sentences for the home page: what it is (experimental), then how it gets from source to machine code",
         "max": 230
       },
       "p.ori-lang.body.1": {
-        "say": "First paragraph of the project page, first person: what it is and how it compiles",
+        "say": "First paragraph of the project page, first person: what it is, what it borrows from rustc and what it does its own way",
         "max": 420
       },
       "p.ori-lang.body.2": {
-        "say": "Second paragraph: the memory model",
+        "say": "Second paragraph, first person: how fast a clean debug build is against rustc, on the tiny programs and on the large one; then that rustc also checks borrows and Ori does not yet, and that without that step rustc would still take 31 ms on the tiny programs",
         "max": 420
       },
       "p.ori-lang.body.3": {
-        "say": "Third paragraph: testing in the compiler, the type system, AI models writing it",
+        "say": "Third paragraph, first person: what it compiles today and what it does not compile yet. Then, in a sentence that makes sense on its own: Ori was first a programming language he designed, whose last release was in April 2026 and whose source stays on the old_ori branch",
         "max": 420
       },
       "p.ori-lang.point.1": {
-        "say": "Highlight about native code through LLVM",
+        "say": "Highlight: one graph per function, and no MIR or LLVM; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.ori-lang.point.2": {
-        "say": "Highlight about reference counting and value semantics",
+        "say": "Highlight: it links simple programs itself; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.ori-lang.point.3": {
-        "say": "Highlight about mandatory tests",
+        "say": "Highlight: parts of it are proven in Lean 4, and tests hold the definitions of those proofs against the Rust code; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.ori-lang.point.4": {
-        "say": "Highlight about the reference written for AI models",
+        "say": "Highlight: open source under two licences; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.ori-lang.role": {
-        "say": "His role",
-        "max": 60
+        "say": "His role: he is the designer and developer of the compiler. A short label like a job title: no sentence, no I, no my, no full stop",
+        "max": 60,
+        "stop": false
       },
       "p.ori-lang.status": {
-        "say": "Status: actively developed",
-        "max": 30
+        "say": "Status: experimental, a short phrase, no full stop",
+        "max": 30,
+        "stop": false
       },
       "p.ori-lang.meta": {
         "say": "Search result description of its project page, third person, naming Eric Malamisura",
         "max": 155
       },
       "p.ori-lang.object": {
-        "say": "Screen-reader description of its turning object: a syntax tree drawn in characters",
+        "say": "Screen-reader description of its drawing, third person: a compiler's graph of one function, four values flowing through two multiplications into one addition, drawn in characters",
         "max": 90
       },
       "code.title": {
-        "say": "Heading over a short piece of real OriLang code",
+        "say": "Heading over a short piece of real code in the language Ori used to be",
         "max": 50
       },
       "code.intro": {
-        "say": "One or two sentences: in Ori the test is part of the program, the compiler refuses a function without one",
+        "say": "One or two sentences: before it was a compiler for Rust, Ori was a language he designed; in it the test block names the function it tests",
         "max": 170
       },
       "code.comment": {
-        "say": "A one-line code comment, without the slashes, saying every function ships with its test and the compiler enforces it",
+        "say": "A one-line code comment, without the slashes: the function below gives the area of a circle or a square",
         "max": 70
       },
       "code.provenance": {
-        "say": "Note under the code: real Ori taken from the compiler's own specification tests, compiled with the test passing before it was published here",
+        "say": "Note under the code, one sentence: the code is from the specification tests of his old compiler, and that compiler passed this test",
         "max": 150
       },
       "code.verdict": {
         "say": "Result line under the code as a test runner would print it: 1 test passed, 0 failed",
         "max": 40
+      },
+      "p.ori-lang.figure": {
+        "say": "Caption under the drawing: name only what is drawn (one function as a graph), never how it is drawn, two to six words, no full stop",
+        "max": 36,
+        "stop": false
+      },
+      "code.link": {
+        "say": "Link to the pages about the old programming language this code is written in",
+        "max": 40
       }
     }
   },
   "ori-term": {
-    "about": "Oriterm, a GPU drawn terminal emulator Eric wrote in Rust, started 2026, public source, website oriterm.com, alpha with public releases. Runs on Linux, Windows and macOS with a processor fallback when there is no GPU. Tabs, splits and floating panes. A background daemon keeps programs running when the window crashes or closes. Remote panes over ssh. tmux windows appear as native tabs. Lua plugins with permissions per plugin. Every action can be driven over the Model Context Protocol, so AI agents can use it. More than 700 colour schemes. Custom renderer draws both the terminal grid and the window chrome, aiming at 60 frames a second or more.",
+    "about": "Oriterm, a GPU drawn terminal emulator Eric wrote in Rust, started 2026, public source, website oriterm.com, alpha with public releases. Runs on Linux, Windows and macOS with a processor fallback when there is no GPU. Tabs, splits and floating panes. A background daemon keeps programs running when the window crashes or closes. Remote panes over ssh. tmux windows appear as native tabs. Lua plugins with permissions per plugin. Every action can be driven over the Model Context Protocol, so AI agents can use it. More than 700 colour schemes. Custom renderer draws both the terminal grid and the window chrome, aiming at 60 frames a second or more. Say each thing once across these items: no tagline, summary, paragraph or highlight repeats what another already says.",
     "items": {
       "p.ori-term.category": {
         "say": "What it is, a few words",
         "max": 40
       },
       "p.ori-term.tagline": {
-        "say": "Short punchy first line",
-        "max": 70
+        "say": "Short first line naming what kind of program it is and what it is built with; no full stop",
+        "max": 70,
+        "stop": false
       },
       "p.ori-term.summary": {
-        "say": "Two sentences for the home page",
+        "say": "Two sentences for the home page about the project alone: what it is, then the most telling thing it does",
         "max": 230
       },
       "p.ori-term.body.1": {
@@ -263,52 +292,60 @@
         "max": 420
       },
       "p.ori-term.point.1": {
-        "say": "Highlight about the GPU renderer",
+        "say": "Highlight about the GPU renderer; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.ori-term.point.2": {
-        "say": "Highlight about sessions surviving",
+        "say": "Highlight about sessions surviving; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.ori-term.point.3": {
-        "say": "Highlight about plugins and agent control",
+        "say": "Highlight about plugins and agent control; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.ori-term.point.4": {
-        "say": "Highlight about the three operating systems",
+        "say": "Highlight about the three operating systems; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.ori-term.role": {
-        "say": "His role",
-        "max": 60
+        "say": "His role: he is its author and designer. A short label like a job title: no sentence, no I, no my, no full stop",
+        "max": 60,
+        "stop": false
       },
       "p.ori-term.status": {
-        "say": "Status: alpha, releases are public",
-        "max": 30
+        "say": "Status: alpha, releases are public, a short phrase, no full stop",
+        "max": 30,
+        "stop": false
       },
       "p.ori-term.meta": {
         "say": "Search result description of its project page, third person, naming Eric Malamisura",
         "max": 155
       },
       "p.ori-term.object": {
-        "say": "Screen-reader description of its turning object: a terminal window drawn in characters",
+        "say": "Screen-reader description of its drawing, third person: a terminal window with a large prompt, drawn in characters",
         "max": 90
+      },
+      "p.ori-term.figure": {
+        "say": "Caption under the drawing: name only what is drawn (a terminal window with a large prompt), never how it is drawn, two to six words, no full stop",
+        "max": 36,
+        "stop": false
       }
     }
   },
   "cloudlayer-io": {
-    "about": "cloudlayer.io, Eric's document generation API, founded 2020, in production, website cloudlayer.io. Turns HTML, URLs and templates into PDF, PNG and WEBP files through one API. Customers use it for invoices, reports, certificates and automated documents. Queue driven: a public API, a job coordinator and a fleet of headless browser workers. Official SDKs in JavaScript, Python, PHP, Go, Java, Ruby and .NET.",
+    "about": "cloudlayer.io, Eric's document generation API, founded 2020, in production, website cloudlayer.io. Turns HTML, URLs and templates into PDF, PNG and WEBP files through one API. Customers use it for invoices, reports, certificates and automated documents. Queue driven: a public API, a job coordinator and a fleet of headless browser workers. Official SDKs in JavaScript, Python, PHP, Go, Java, Ruby and .NET. Say each thing once across these items: no tagline, summary, paragraph or highlight repeats what another already says.",
     "items": {
       "p.cloudlayer-io.category": {
         "say": "What it is, a few words",
         "max": 40
       },
       "p.cloudlayer-io.tagline": {
-        "say": "Short punchy first line",
-        "max": 70
+        "say": "Short first line saying what goes in and what comes out; no full stop",
+        "max": 70,
+        "stop": false
       },
       "p.cloudlayer-io.summary": {
-        "say": "Two sentences for the home page",
+        "say": "Two sentences for the home page about the project alone: what it is, then the most telling thing it does",
         "max": 230
       },
       "p.cloudlayer-io.body.1": {
@@ -316,7 +353,7 @@
         "max": 420
       },
       "p.cloudlayer-io.body.2": {
-        "say": "Second paragraph: the architecture",
+        "say": "Second paragraph of the project page, first person: how a job travels through the public API, the coordinator and the workers; nothing about standards or judgment",
         "max": 420
       },
       "p.cloudlayer-io.body.3": {
@@ -324,52 +361,60 @@
         "max": 420
       },
       "p.cloudlayer-io.point.1": {
-        "say": "Highlight about the output formats",
+        "say": "Highlight about the output formats; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.cloudlayer-io.point.2": {
-        "say": "Highlight about the queue and workers",
+        "say": "Highlight about the queue and workers; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.cloudlayer-io.point.3": {
-        "say": "Highlight about SDKs in seven languages",
+        "say": "Highlight about SDKs in seven languages; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.cloudlayer-io.point.4": {
-        "say": "Highlight about it being in production",
+        "say": "Highlight about it being in production; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.cloudlayer-io.role": {
-        "say": "His role",
-        "max": 60
+        "say": "His role: he is its founder and also designs and develops it. A short label like a job title: no sentence, no I, no my, no full stop",
+        "max": 60,
+        "stop": false
       },
       "p.cloudlayer-io.status": {
-        "say": "Status: in production",
-        "max": 30
+        "say": "Status: in production, a short phrase, no full stop",
+        "max": 30,
+        "stop": false
       },
       "p.cloudlayer-io.meta": {
         "say": "Search result description of its project page, third person, naming Eric Malamisura",
         "max": 155
       },
       "p.cloudlayer-io.object": {
-        "say": "Screen-reader description of its turning object: a cloud over stacked pages drawn in characters",
+        "say": "Screen-reader description of its drawing, third person: a cloud with an arrow down to a page marked PDF, drawn in characters",
         "max": 90
+      },
+      "p.cloudlayer-io.figure": {
+        "say": "Caption under the drawing: name only what is drawn (a cloud with an arrow down to a page marked PDF), never how it is drawn, two to six words, no full stop",
+        "max": 36,
+        "stop": false
       }
     }
   },
   "upstat-io": {
-    "about": "Upstat, Eric's incident response and monitoring platform, founded 2022, in production, website upstat.io. For DevOps engineers, site reliability engineers and engineering managers. Full incident lifecycle, checks from several regions, heartbeat checks, on-call schedules, service catalogue with dependency and impact mapping, status pages hosted apart from the customer's own infrastructure, and an AI assistant that answers by role.",
+    "about": "Upstat, Eric's incident response and monitoring platform, founded 2022, in production, website upstat.io. For DevOps engineers, site reliability engineers and engineering managers. Full incident lifecycle, checks from several regions, heartbeat checks, on-call schedules, service catalogue with dependency and impact mapping, status pages hosted apart from the customer's own infrastructure, and an AI assistant. Say each thing once across these items: no tagline, summary, paragraph or highlight repeats what another already says.",
     "items": {
       "p.upstat-io.category": {
         "say": "What it is, a few words",
         "max": 40
       },
       "p.upstat-io.tagline": {
-        "say": "Short punchy first line",
-        "max": 70
+        "say": "Short first line saying what it does for an operations team; no full stop",
+        "max": 70,
+        "stop": false
       },
       "p.upstat-io.summary": {
-        "say": "Two sentences for the home page",
+        "say": "Two sentences for the home page about the project alone: what it is, then the most telling thing it does",
         "max": 230
       },
       "p.upstat-io.body.1": {
@@ -381,56 +426,64 @@
         "max": 420
       },
       "p.upstat-io.body.3": {
-        "say": "Third paragraph: the AI assistant",
+        "say": "Third paragraph, first person: the service catalogue, which maps what each service depends on and what an outage reaches, and that an AI assistant is built in. No dates, no website address",
         "max": 420
       },
       "p.upstat-io.point.1": {
-        "say": "Highlight about the incident lifecycle",
+        "say": "Highlight about the incident lifecycle; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.upstat-io.point.2": {
-        "say": "Highlight about monitoring from several regions",
+        "say": "Highlight about monitoring from several regions; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.upstat-io.point.3": {
-        "say": "Highlight about on-call and status pages",
+        "say": "Highlight about on-call and status pages; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.upstat-io.point.4": {
-        "say": "Highlight about the AI assistant",
+        "say": "Highlight: an AI assistant is part of the product; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.upstat-io.role": {
-        "say": "His role",
-        "max": 60
+        "say": "His role: he is its founder and also develops it. A short label like a job title: no sentence, no I, no my, no full stop",
+        "max": 60,
+        "stop": false
       },
       "p.upstat-io.status": {
-        "say": "Status: in production",
-        "max": 30
+        "say": "Status: in production, a short phrase, no full stop",
+        "max": 30,
+        "stop": false
       },
       "p.upstat-io.meta": {
         "say": "Search result description of its project page, third person, naming Eric Malamisura",
         "max": 155
       },
       "p.upstat-io.object": {
-        "say": "Screen-reader description of its turning object: a globe with a heartbeat line drawn in characters",
+        "say": "Screen-reader description of its drawing, third person: a monitor showing a heartbeat line, drawn in characters",
         "max": 90
+      },
+      "p.upstat-io.figure": {
+        "say": "Caption under the drawing: name only what is drawn (a monitor showing a heartbeat line), never how it is drawn, two to six words, no full stop",
+        "max": 36,
+        "stop": false
       }
     }
   },
   "warpkit": {
-    "about": "WarpKit, Eric's framework for Svelte 5 single page applications, started 2026, open source, website warpkit.org, alpha but used in production by Upstat and cloudlayer.io. Routes by application state (signed out, onboarding, signed in) not only by URL. Every navigation passes a ten phase pipeline with guards. Data fetching with E-Tag caching and stale-while-revalidate, forms driven by schemas, typed WebSockets that reconnect by themselves.",
+    "about": "WarpKit, Eric's framework for Svelte 5 single page applications, started 2026, open source, website warpkit.org, alpha but used in production by Upstat and cloudlayer.io. Routes by application state (signed out, onboarding, signed in) not only by URL. Every navigation passes a ten phase pipeline with guards. Data fetching with E-Tag caching and stale-while-revalidate, forms driven by schemas, typed WebSockets that reconnect by themselves. Say each thing once across these items: no tagline, summary, paragraph or highlight repeats what another already says.",
     "items": {
       "p.warpkit.category": {
         "say": "What it is, a few words",
         "max": 40
       },
       "p.warpkit.tagline": {
-        "say": "Short punchy first line",
-        "max": 70
+        "say": "Short first line naming what makes its routing different; no full stop",
+        "max": 70,
+        "stop": false
       },
       "p.warpkit.summary": {
-        "say": "Two sentences for the home page",
+        "say": "Two sentences for the home page about the project alone: what it is, then the most telling thing it does",
         "max": 230
       },
       "p.warpkit.body.1": {
@@ -446,52 +499,60 @@
         "max": 420
       },
       "p.warpkit.point.1": {
-        "say": "Highlight about state based routing",
+        "say": "Highlight about state based routing; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.warpkit.point.2": {
-        "say": "Highlight about caching",
+        "say": "Highlight about caching; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.warpkit.point.3": {
-        "say": "Highlight about typed WebSockets",
+        "say": "Highlight about typed WebSockets; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.warpkit.point.4": {
-        "say": "Highlight about production use",
+        "say": "Highlight about production use; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.warpkit.role": {
-        "say": "His role",
-        "max": 60
+        "say": "His role: he is the creator and designer of the framework. A short label like a job title: no sentence, no I, no my, no full stop",
+        "max": 60,
+        "stop": false
       },
       "p.warpkit.status": {
-        "say": "Status: alpha, used in production",
-        "max": 30
+        "say": "Status: alpha, used in production, a short phrase, no full stop",
+        "max": 30,
+        "stop": false
       },
       "p.warpkit.meta": {
         "say": "Search result description of its project page, third person, naming Eric Malamisura",
         "max": 155
       },
       "p.warpkit.object": {
-        "say": "Screen-reader description of its turning object: three connected states drawn in characters",
+        "say": "Screen-reader description of its drawing, third person: three boxes joined by arrows, one of them lit, drawn in characters",
         "max": 90
+      },
+      "p.warpkit.figure": {
+        "say": "Caption under the drawing: name only what is drawn (three boxes joined by arrows, one of them lit), never how it is drawn, two to six words, no full stop",
+        "max": 36,
+        "stop": false
       }
     }
   },
   "orijs": {
-    "about": "OriJS, Eric's backend web framework for the Bun runtime, written in TypeScript, started 2026, open source, website orijs.org, alpha and used in production. Inspired by NestJS but without decorators or runtime reflection: dependency injection, guards, interceptors and controllers through plain TypeScript interfaces and a fluent builder. Swappable provider packages: caching with singleflight, saga workflows, WebSockets scaled over Redis. Schema validation and structured logging.",
+    "about": "OriJS, Eric's backend web framework for the Bun runtime, written in TypeScript, started 2026, open source, website orijs.org, alpha and used in production. Inspired by NestJS but without decorators or runtime reflection: dependency injection, guards, interceptors and controllers through plain TypeScript interfaces and a fluent builder. Swappable provider packages: caching with singleflight, saga workflows, WebSockets scaled over Redis. Schema validation and structured logging. Say each thing once across these items: no tagline, summary, paragraph or highlight repeats what another already says.",
     "items": {
       "p.orijs.category": {
         "say": "What it is, a few words",
         "max": 40
       },
       "p.orijs.tagline": {
-        "say": "Short punchy first line",
-        "max": 70
+        "say": "Short first line naming what kind of framework it is and for which runtime; no full stop",
+        "max": 70,
+        "stop": false
       },
       "p.orijs.summary": {
-        "say": "Two sentences for the home page",
+        "say": "Two sentences for the home page about the project alone: what it is, then the most telling thing it does",
         "max": 230
       },
       "p.orijs.body.1": {
@@ -507,36 +568,43 @@
         "max": 420
       },
       "p.orijs.point.1": {
-        "say": "Highlight about dependency injection without decorators",
+        "say": "Highlight about dependency injection without decorators; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.orijs.point.2": {
-        "say": "Highlight about type safety",
+        "say": "Highlight about type safety; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.orijs.point.3": {
-        "say": "Highlight about swappable providers",
+        "say": "Highlight about swappable providers; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.orijs.point.4": {
-        "say": "Highlight about testability",
+        "say": "Highlight about testability; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.orijs.role": {
-        "say": "His role",
-        "max": 60
+        "say": "His role: he is the creator and designer of the framework. A short label like a job title: no sentence, no I, no my, no full stop",
+        "max": 60,
+        "stop": false
       },
       "p.orijs.status": {
-        "say": "Status: alpha, used in production",
-        "max": 30
+        "say": "Status: alpha, used in production, a short phrase, no full stop",
+        "max": 30,
+        "stop": false
       },
       "p.orijs.meta": {
         "say": "Search result description of its project page, third person, naming Eric Malamisura",
         "max": 155
       },
       "p.orijs.object": {
-        "say": "Screen-reader description of its turning object: linked blocks drawn in characters",
+        "say": "Screen-reader description of its drawing, third person: four blocks plugged into one another, drawn in characters",
         "max": 90
+      },
+      "p.orijs.figure": {
+        "say": "Caption under the drawing: name only what is drawn (four blocks plugged into one another), never how it is drawn, two to six words, no full stop",
+        "max": 36,
+        "stop": false
       }
     }
   },
@@ -578,22 +646,18 @@
     }
   },
   "about": {
-    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. The about section. Facts: Eric is an applied AI engineer, programming language designer and founder. He founded Elucidsoft, an independent software company, in 2010. He created OriLang and works on its compiler and on tooling that helps AI models write and reason about code. He uses fleets of AI coding agents to move faster, sets the design and the standard himself, and turns the rules for the agents into code that refuses the wrong thing, checked by tests. Recurring interests: compilers, GPU rendering, deterministic software with performance budgets, machine-checked proofs in Lean 4, developer tools, Linux graphics. Lives in the United States.",
+    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. The about section. Facts: Eric is an applied AI engineer, programming language designer and founder. He founded Elucidsoft, an independent software company, in 2010. He designed a programming language called Ori and its compiler; since December 2026 Ori is instead his experimental compiler for Rust. He designs the architecture and makes the engineering decisions himself; AI speeds up the building. He uses fleets of AI coding agents to move faster, sets the design and the standard himself, and turns the rules for the agents into code that refuses the wrong thing, checked by tests. Recurring interests: compilers, GPU rendering, deterministic software with performance budgets, machine-checked proofs in Lean 4, developer tools, Linux graphics. Lives in the United States.",
     "items": {
       "about.title": {
         "say": "Heading of the about section",
         "max": 50
       },
       "about.p1": {
-        "say": "First paragraph, first person: 30 years as a developer, the company since 2010 and the language",
+        "say": "First paragraph, first person: 30 years as a developer, his company since 2010, and compilers as his deepest interest: first a language of his own, now an experimental compiler for Rust, both called Ori",
         "max": 380
       },
       "about.p2": {
-        "say": "Second paragraph, first person, plain complete sentences: AI accelerates his development; his experience sets the design; the rules for the agents are enforced by code that refuses a wrong change, and that code is itself tested",
-        "max": 380
-      },
-      "about.p3": {
-        "say": "Third paragraph, first person: what keeps pulling him back, the recurring interests",
+        "say": "Second paragraph, first person, sentences that flow: he designs the architecture and makes the engineering decisions himself; AI agents speed up the building; the rules they work under are enforced by code that refuses a wrong change, and that code is tested. Say only once that the decisions are his, with no list of what else is his. Do not say again how long he has been a developer. Do not write of fleets",
         "max": 380
       },
       "about.interests": {
@@ -630,7 +694,7 @@
         "max": 22
       },
       "contact.note": {
-        "say": "Invitation: if his areas overlap with a problem you have, send a note",
+        "say": "One plain sentence: a visitor working on something close to what he does is welcome to send him a note",
         "max": 150
       },
       "contact.cta": {
@@ -690,16 +754,12 @@
         "max": 60
       },
       "form.error": {
-        "say": "Status when sending failed: try again, or reach him through GitHub",
+        "say": "Status when sending failed: ask them to try again in a moment",
         "max": 90
       },
       "form.other": {
-        "say": "Heading over other ways to reach him",
+        "say": "Heading over a link to his code on GitHub: Elsewhere",
         "max": 30
-      },
-      "form.terminal": {
-        "say": "Button: open the built-in terminal and type the command contact",
-        "max": 40
       },
       "form.support": {
         "say": "Note: problems with one of the products go to that product's own support desk",
@@ -801,18 +861,34 @@
       "ai.location": {
         "say": "Field label in a list of facts, for the country someone lives in",
         "max": 20
+      },
+      "meta.404.title": {
+        "say": "Browser title of the page shown for an address that does not exist",
+        "max": 40
+      },
+      "404.title": {
+        "say": "Heading of that page, a few words: there is no such page",
+        "max": 30
+      },
+      "404.text": {
+        "say": "One sentence under it: the address may be mistyped or the page may have moved",
+        "max": 110
+      },
+      "404.back": {
+        "say": "Button back to the home page",
+        "max": 24
       }
     }
   },
   "machine": {
-    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. Text read by search engines and AI systems (structured data and the llms.txt files). Third person, strictly factual. Eric Malamisura: applied AI engineer, programming language designer, creator of OriLang, founder of Elucidsoft in 2010, United States. Projects include OriLang, the Oriterm terminal, cloudlayer.io, Upstat, ActLume, the WarpKit and OriJS frameworks.",
+    "about": "He has been a software developer for 30 years and uses AI to accelerate his development. He is an experienced engineer, and nothing here may make him sound like someone who lets AI write code he does not understand. Text read by search engines and AI systems (structured data and the llms.txt files). Third person, strictly factual. Eric Malamisura: applied AI engineer, compiler and programming language designer, creator of Ori, founder of Elucidsoft in 2010, United States. Projects include Ori (an experimental compiler for Rust), the Oriterm terminal, cloudlayer.io, Upstat, ActLume, the WarpKit and OriJS frameworks.",
     "items": {
       "person.role": {
-        "say": "His job title",
+        "say": "His job title: applied AI engineer and compiler developer",
         "max": 70
       },
       "person.short": {
-        "say": "Short known-as line naming OriLang",
+        "say": "Short known-as line naming Ori, his compiler for Rust",
         "max": 40
       },
       "person.location": {
@@ -820,7 +896,7 @@
         "max": 20
       },
       "person.summary": {
-        "say": "Two sentence factual biography, including that he has been a developer for 30 years and makes SaaS products",
+        "say": "Two sentence factual biography: a developer for 30 years who makes SaaS products and builds Ori, an experimental compiler for Rust",
         "max": 300
       },
       "person.knows.1": {
@@ -930,6 +1006,10 @@
       "label.site": {
         "say": "Field label: website",
         "max": 12
+      },
+      "llms.topics": {
+        "say": "Section heading: topics he knows",
+        "max": 30
       }
     }
   },
@@ -941,7 +1021,7 @@
         "max": 30
       },
       "term.hint": {
-        "say": "Hint: the Escape key closes it, the backtick key toggles it",
+        "say": "Hint: the Escape key or the backtick key closes it",
         "max": 40
       },
       "term.close": {
@@ -1043,14 +1123,22 @@
       "term.whoami": {
         "say": "Reply to whoami: a guest reading the work of Eric Malamisura",
         "max": 60
+      },
+      "term.usage.theme": {
+        "say": "Usage line for the theme command, exactly: Usage: theme [light|dark]",
+        "max": 40
+      },
+      "term.nosite": {
+        "say": "Error: {name} has no website of its own; suggest typing: open {slug}",
+        "max": 90
       }
     }
   },
   "egg": {
-    "about": "A hidden easter egg behind a tiny robot with one red eye in the footer. Clicking it starts a short, wildly over the top, playable animated show in typed characters over the whole page. Order of events: the robot wakes and asks if it may improve the portfolio; whatever the visitor answers, it gets to work and every letter on the page falls off and piles up, and the visitor can grab and throw letters; the robot sucks up all the letters and builds itself into a giant mech made of the page's own letters; a horizon appears and a giant rotating head of Eric, made of characters, rises as the visitor's champion; the visitor aims and fires laser beams from the glasses at the mech, which throws things back; the mech charges a final command to delete the portfolio; the Ori compiler refuses because the deleting function has no test; the mech writes a test in a panic, it fails, and the mech bursts apart into letters; the letters fly home and the page is exactly as before; a small note says it was an easter egg made for fun. Everything is obviously a joke. Nothing may look like a real browser or system warning. Captions are read aloud to people who cannot see it.",
+    "about": "A hidden easter egg behind a tiny robot with one red eye in the footer. Clicking it starts a short, wildly over the top, playable animated show in typed characters over the whole page. Order of events: the robot wakes and asks if it may improve the portfolio; whatever the visitor answers, it gets to work and every letter on the page falls off and piles up, and the visitor can grab and throw letters; the robot sucks up all the letters and builds itself into a giant mech made of the page's own letters; a horizon appears and a giant rotating head of Eric, made of characters, rises as the visitor's champion; the visitor aims and fires laser beams from the glasses at the mech, which throws things back; the mech charges a final command to delete the portfolio; the Ori compiler refuses because the deleting function has no test; the mech writes a test in a panic, it fails, and the mech bursts apart into letters; the letters fly home and the page is exactly as before; a small note says it was an easter egg made for fun. Everything is obviously a joke. Nothing may look like a real browser or system warning. Captions are read aloud to people who cannot see it. In the last act the robot types a command that would delete the portfolio. His compiler Ori is an experiment and cannot compile it yet; the robot turns to rustc, whose borrow checker refuses because the visitor, who is reading the page, still has it borrowed.",
     "items": {
       "egg.button": {
-        "say": "Screen-reader label of the tiny robot button: it starts a silly full screen animation; Escape ends it",
+        "say": "Screen-reader label of the tiny robot button: it starts a silly full screen animation",
         "max": 90
       },
       "egg.stage": {
@@ -1130,16 +1218,12 @@
         "max": 90
       },
       "egg.error": {
-        "say": "Headline of the compiler's refusal: the function obliterate has no test; write it like a friendly compiler error that names @obliterate",
+        "say": "The first refusal, in exactly the form of the compiler message \"error: ori does not support structs yet\", with obliterate in place of structs, all lower case",
         "max": 50
       },
       "egg.error.help": {
-        "say": "Help line of that refusal: Ori will not build a function without a test",
+        "say": "Under it: the robot gives up on Ori and tries rustc instead",
         "max": 70
-      },
-      "egg.test.fail": {
-        "say": "Result of the panicked test: 0 passed, 1 failed",
-        "max": 30
       },
       "egg.lament": {
         "say": "The giant robot's last words, comic",
@@ -1178,8 +1262,8 @@
         "max": 16
       },
       "egg.exit": {
-        "say": "Button that ends it at once, naming the Escape key",
-        "max": 20
+        "say": "Button that ends it at once: Exit now",
+        "max": 14
       },
       "egg.calm": {
         "say": "Shown to visitors who asked their system for less motion: this easter egg moves a lot, here it is told in words",
@@ -1198,8 +1282,8 @@
         "max": 90
       },
       "egg.told.4": {
-        "say": "Told version, sentence 4: the robot tries to delete everything but its code has no test, so the compiler refuses",
-        "max": 120
+        "say": "Told version, sentence 4: the robot tries to delete everything; Ori cannot compile that yet, and rustc refuses because the visitor still has the page borrowed",
+        "max": 150
       },
       "egg.told.5": {
         "say": "Told version, sentence 5: the letters go home and nothing was harmed",
@@ -1248,26 +1332,35 @@
       "egg.ammo.8": {
         "say": "Projectile word, only the word itself: a short git habit that destroys history, two words",
         "max": 14
+      },
+      "egg.borrow": {
+        "say": "Exactly the error rustc gives for this: error[E0505]: cannot move out of `portfolio` because it is borrowed",
+        "max": 90
+      },
+      "egg.borrow.note": {
+        "say": "The note under it: the borrow is held by the visitor, who is still reading the portfolio",
+        "max": 90
       }
     }
   },
   "actlume": {
-    "about": "ActLume, Eric's SaaS for reporting under Article 14 of the EU Cyber Resilience Act (CRA), started 2026, website actlume.com. For reporting teams at manufacturers. One workspace to prepare vulnerability and incident reports, track the legal deadlines, prepare and review each stage (early warning, notification, final report) and keep evidence of what was submitted and when. Company, product and reporter details are set up ahead of time. The manufacturer's own team makes every legal decision and submits in ENISA's reporting platform itself; ActLume never files anything on its own. Never say it is live, launched or has customers, and never say it guarantees compliance.",
+    "about": "ActLume, Eric's SaaS for reporting under Article 14 of the EU Cyber Resilience Act (CRA), started 2026, website actlume.com. For reporting teams at manufacturers. One workspace to prepare vulnerability and incident reports, track the legal deadlines, prepare and review each stage (early warning, notification, final report) and keep evidence of what was submitted and when. Company, product and reporter details are set up ahead of time. The manufacturer's own team makes every legal decision and submits in ENISA's reporting platform itself; ActLume never files anything on its own. Never say it is live, launched or has customers, and never say it guarantees compliance. Say each thing once across these items: no tagline, summary, paragraph or highlight repeats what another already says.",
     "items": {
       "p.actlume.category": {
         "say": "What it is, a few words",
         "max": 40
       },
       "p.actlume.tagline": {
-        "say": "Short punchy first line",
-        "max": 70
+        "say": "Short first line saying what reports it helps a team prepare; no full stop",
+        "max": 70,
+        "stop": false
       },
       "p.actlume.summary": {
-        "say": "Two sentences for the home page",
+        "say": "Two sentences for the home page about the project alone: what it is, then the most telling thing it does",
         "max": 230
       },
       "p.actlume.body.1": {
-        "say": "First paragraph of the project page, first person: what it is and for whom",
+        "say": "First paragraph of the project page, first person: what it is and for whom; nothing about how he works",
         "max": 420
       },
       "p.actlume.body.2": {
@@ -1279,36 +1372,43 @@
         "max": 420
       },
       "p.actlume.point.1": {
-        "say": "Highlight about the deadlines",
+        "say": "Highlight about the deadlines; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.actlume.point.2": {
-        "say": "Highlight about staged reports",
+        "say": "Highlight about staged reports; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.actlume.point.3": {
-        "say": "Highlight about evidence",
+        "say": "Highlight about evidence; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.actlume.point.4": {
-        "say": "Highlight about humans making the decisions",
+        "say": "Highlight about humans making the decisions; a short fragment that does not begin with 'I' or 'My'",
         "max": 70
       },
       "p.actlume.role": {
-        "say": "His role: he is building it",
-        "max": 60
+        "say": "His role: he is its founder and developer. A short label like a job title: no sentence, no I, no my, no full stop",
+        "max": 60,
+        "stop": false
       },
       "p.actlume.status": {
-        "say": "Status: actively developed, without saying whether it is live",
-        "max": 30
+        "say": "Status: actively developed, without saying whether it is live, a short phrase, no full stop",
+        "max": 30,
+        "stop": false
       },
       "p.actlume.meta": {
         "say": "Search result description of its project page, third person, naming Eric Malamisura",
         "max": 155
       },
       "p.actlume.object": {
-        "say": "Screen-reader description of a picture of a stopwatch drawn in characters; the whole picture turns, the hands stand still",
+        "say": "Screen-reader description of its drawing, third person: a stopwatch, drawn in characters",
         "max": 90
+      },
+      "p.actlume.figure": {
+        "say": "Caption under the drawing: name only what is drawn (a stopwatch), never how it is drawn, two to six words, no full stop",
+        "max": 36,
+        "stop": false
       }
     }
   }

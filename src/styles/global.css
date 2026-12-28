@@ -4,7 +4,7 @@
  */
 :root {
   --paper: #f6f8f1;
-  --bar: #e4efdf;
+  --bar: #eef5ea;
   --card: #fbfcf8;
   --ink: #14211a;
   --pencil: #4c5f54;
@@ -14,7 +14,7 @@
 
   /* The carbon copy: the night edition, and the sky of the robot's show. */
   --carbon-paper: #121a2d;
-  --carbon-bar: #17213a;
+  --carbon-bar: #151e34;
   --carbon-card: #16203a;
   --carbon-ink: #e4eafb;
   --carbon-pencil: #a3b0d0;
@@ -26,7 +26,6 @@
 
   --line: 1.6rem;
   --margin: clamp(1.1rem, 4vw, 3.5rem);
-  --feed: 0px;
   --wide: 1240px;
   color-scheme: light;
 }
@@ -65,31 +64,56 @@ body {
   padding-inline: var(--feed);
 }
 
-/* The tractor-feed strips with their holes, where there is room for them. */
+/* The tractor-feed strips with their holes: wide ones on a wide window, a narrow
+   edge of the paper on a phone. */
+:root {
+  --feed: 0.8rem;
+  --hole-size: 0.2rem;
+}
 @media (min-width: 1180px) {
   :root {
     --feed: 2.6rem;
+    --hole-size: 0.42rem;
   }
-  body::before,
-  body::after {
-    content: '';
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    width: var(--feed);
-    z-index: 30;
-    background:
-      radial-gradient(circle at 50% 50%, var(--hole) 0 0.42rem, transparent 0.46rem) 0 0 / 100% 2.4rem repeat-y,
-      var(--card);
+}
+/* The page holds still behind the terminal. */
+html:has(.term[open]) {
+  overflow: hidden;
+}
+
+/* Without scripts, nothing is shown that would only sit there. */
+@media (scripting: none) {
+  canvas.ascii,
+  [data-terminal-open],
+  [data-theme-toggle],
+  [data-motion-toggle],
+  [data-robot],
+  .needs-script {
+    display: none !important;
   }
-  body::before {
-    left: 0;
-    border-right: 1px dashed var(--rule);
-  }
-  body::after {
-    right: 0;
-    border-left: 1px dashed var(--rule);
-  }
+}
+
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: var(--feed);
+  z-index: 30;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, var(--hole) 0 var(--hole-size), transparent calc(var(--hole-size) + 0.04rem)) 0 0 / 100%
+      2.4rem repeat-y,
+    var(--card);
+}
+body::before {
+  left: 0;
+  border-right: 1px dashed var(--rule);
+}
+body::after {
+  right: 0;
+  border-left: 1px dashed var(--rule);
 }
 
 a {
@@ -128,7 +152,7 @@ h3 {
   font-family: var(--display);
   font-stretch: 112.5%;
   font-weight: 800;
-  line-height: 1.08;
+  line-height: 1.14;
   letter-spacing: -0.035em;
   text-wrap: balance;
 }

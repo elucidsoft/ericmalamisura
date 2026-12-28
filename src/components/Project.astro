@@ -1,6 +1,6 @@
 ---
 import { t } from '../content/text';
-import type { Project } from '../content/work';
+import { PROJECTS, type Project } from '../content/work';
 
 interface Props {
   project: Project;
@@ -10,17 +10,28 @@ interface Props {
 
 const { project, wide } = Astro.props;
 const key = `p.${project.slug}`;
+const figure = t('stack.figure', { n: PROJECTS.indexOf(project) + 1, what: t(`${key}.figure`) });
 ---
 
 <article class:list={['project', { 'project--wide': wide }]}>
-  <canvas class="ascii project__object" data-model={project.model} tabindex="0" role="img" aria-label={t(`${key}.object`)}></canvas>
+  <figure class="project__figure needs-script">
+    <canvas class="ascii project__object" data-model={project.model} tabindex="0" role="img" aria-label={t(`${key}.object`)}></canvas>
+    <figcaption class="quiet">{figure}</figcaption>
+  </figure>
   <div class="project__words">
-    <h4 class="project__name"><a href={`/work/${project.slug}`}>{project.name}</a></h4>
+    <h4 class="project__name"><a href={`/work/${project.slug}/`}>{project.name}</a></h4>
     <p class="project__tagline">{t(`${key}.tagline`)}</p>
     <p class="quiet">{t(`${key}.summary`)}</p>
     <p class="project__links">
-      <a href={`/work/${project.slug}`}>{t('stack.more', { name: project.name })}</a>
-      {project.url && <a href={project.url} rel="noopener" target="_blank">{t('stack.visit', { name: project.name })}</a>}
+      <a href={`/work/${project.slug}/`}>{t('stack.more', { name: project.name })}</a>
+      {
+        project.url && (
+          <a href={project.url} rel="noopener" target="_blank" title={t('stack.visit', { name: project.name })}>
+            {new URL(project.url).host}
+          </a>
+        )
+      }
+      {project.source && <a href={project.source} rel="noopener" target="_blank">{t('stack.source')}</a>}
     </p>
   </div>
 </article>
@@ -32,9 +43,20 @@ const key = `p.${project.slug}`;
     background: var(--card);
     border: 2px solid var(--ink);
   }
-  .project__object {
-    height: 17rem;
+  .project__figure {
+    display: flex;
+    flex-direction: column;
     border-bottom: 1px dashed var(--rule);
+  }
+  .project__object {
+    display: block;
+    width: 100%;
+    height: 17rem;
+  }
+  figcaption {
+    padding: 0 1.3rem 0.6rem;
+    font: 400 0.8rem / 1.4 var(--mono);
+    text-align: center;
   }
   .project__words {
     display: flex;
@@ -70,10 +92,12 @@ const key = `p.${project.slug}`;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       grid-column: 1 / -1;
     }
-    .project--wide .project__object {
-      height: 22rem;
+    .project--wide .project__figure {
       align-self: center;
       border-bottom: 0;
+    }
+    .project--wide .project__object {
+      height: 22rem;
     }
     .project--wide .project__words {
       border-left: 1px dashed var(--rule);

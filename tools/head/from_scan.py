@@ -48,8 +48,11 @@ BUST = np.array([
     [0.10, 1.70, 1.90, 1.80],
 ])
 
-# How far the glasses' bright edge lies from their wire.
+# How far the glasses' edge lies from their wire, and the two tones: a dark page
+# shows the edge, paper the dark wire. The edge stays a middle grey: any brighter
+# and, seen side on, it is a white line across the head.
 EDGE = 0.062
+WIRE_TONE, EDGE_TONE = 0.02, 0.42
 
 # A point stands if no more than this many of the photos that have it in frame show empty air.
 DOUBTS = 3
@@ -402,11 +405,12 @@ def glasses(lenses, radius):
         row = int(min(round((height - BOTTOM) / (MIDDLE_HIGH - BOTTOM) * LOW_ROWS), LOW_ROWS + 2))
         return float(radius[row, column_of(turn)] * abs(np.sin(turn)))
 
-    wires, edges = [], []
+    wires, edges, shades = [], [], []
 
-    def wire(path, radius, edge=None):
+    def wire(path, radius, edge=None, shade=EDGE_TONE):
         wires.append(sculpt.tube(path, radius, around=8, step=0.014))
         edges.append(sculpt.tube(np.asarray(path, dtype=float) + [0, EDGE, 0] if edge is None else edge, 0.02, around=6, step=0.014))
+        shades.append(np.full(len(edges[-1][0]), shade))
 
     def frame(x, y, grow):
         points = sculpt.lens_frame(x, y, 0.36 + grow, 0.235 + grow)
@@ -425,12 +429,12 @@ def glasses(lenses, radius):
             # Sunk a little into the hair, so that no arm stands out past the head.
             path.append((side * float(np.clip(reach(side, height, depth) - 0.015, 0.85, 1.5)), height, depth))
         path.append((path[-1][0] * 0.97, -0.12, -0.3))
-        wire(path, 0.028)
+        # No edge to see on an arm: over hair it would be a stripe right across the head.
+        wire(path, 0.028, shade=WIRE_TONE)
     p = np.concatenate([a for a, _ in wires + edges])
     n = np.concatenate([b for _, b in wires + edges])
     dark = sum(len(a) for a, _ in wires)
-    # A dark page shows the bright edge, paper shows the dark wire.
-    return p, n, np.where(np.arange(len(p)) < dark, 0.02, 0.84)
+    return p, n, np.concatenate([np.full(dark, WIRE_TONE), *shades])
 
 
 def build(scan_path, photo_folder, silhouettes):

@@ -5,7 +5,7 @@ import { t } from '../content/text';
 import { PROJECTS } from '../content/work';
 ---
 
-<Base title={t('meta.ai.title')} description={t('meta.ai.desc')} path="/ai" type="profile">
+<Base title={t('meta.ai.title')} description={t('meta.ai.desc')} path="/ai/" type="profile">
   <main class="facts wrap" id="main-content">
     <h1>{t('ai.title')}</h1>
     <p class="lead">{t('ai.lead')}</p>
@@ -21,8 +21,8 @@ import { PROJECTS } from '../content/work';
         <div><dt>{t('ai.name')}</dt><dd>{PERSON.name}</dd></div>
         <div><dt>{t('label.role')}</dt><dd>{t('person.role')}</dd></div>
         <div><dt>{t('ai.known')}</dt><dd>{t('person.short')}</dd></div>
-        <div><dt>{t('ai.website')}</dt><dd>{SITE_URL}</dd></div>
-        <div><dt>{t('ai.contact')}</dt><dd>{`${SITE_URL}/contact`}</dd></div>
+        <div><dt>{t('ai.website')}</dt><dd><a href="/">{new URL(SITE_URL).host}</a></dd></div>
+        <div><dt>{t('ai.contact')}</dt><dd><a href="/contact/">{new URL(SITE_URL).host}<wbr />{'/contact/'}</a></dd></div>
         <div><dt>{t('ai.location')}</dt><dd>{t('person.location')}</dd></div>
       </dl>
     </section>
@@ -33,7 +33,7 @@ import { PROJECTS } from '../content/work';
         {
           PROJECTS.map((p) => (
             <li>
-              <a href={`/work/${p.slug}`}>{p.name}</a>
+              <a href={`/work/${p.slug}/`}>{p.name}</a>
               <p>{t(`p.${p.slug}.summary`)}</p>
             </li>
           ))
@@ -87,7 +87,7 @@ import { PROJECTS } from '../content/work';
   }
   dl {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
     gap: 1.2rem;
   }
   dt {

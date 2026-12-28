@@ -1,23 +1,32 @@
 /**
  * Send the contact form without leaving the page. Without scripts the form
- * posts natively and comes back to /contact/?sent=1. The status texts are on
- * the status element, so they come from the same place as the rest.
+ * posts natively and comes back to /contact/#sent, which shows the notice by
+ * itself. The status texts are on the elements, so they come from the same
+ * place as the rest.
  */
 export function initContactForm() {
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   const status = document.querySelector<HTMLElement>('[data-form-status]');
-  if (!form || !status) return;
+  const sent = document.getElementById('sent');
+  if (!form || !status || !sent) return;
   const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-  const say = (which: 'sending' | 'sent' | 'error') => {
-    status.textContent = status.dataset[which] ?? '';
+  const fields = form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]');
+  let sending = false;
+  const say = (which: 'sending' | 'error' | '') => {
+    status.textContent = which ? (status.dataset[which] ?? '') : '';
   };
 
-  if (new URLSearchParams(location.search).get('sent') === '1') say('sent');
+  // Before the browser checks the form, so that a field of spaces counts as empty.
+  submit?.addEventListener('click', () => fields.forEach((field) => (field.value = field.value.trim())));
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (sending) return;
+    sending = true;
+    sent.classList.remove('is-shown');
     say('sending');
-    if (submit) submit.disabled = true;
+    // Not `disabled`, which would throw the keyboard's focus away.
+    submit?.setAttribute('aria-disabled', 'true');
     try {
       const response = await fetch(form.action, {
         method: 'POST',
@@ -27,11 +36,14 @@ export function initContactForm() {
       const reply = await response.json();
       if (!response.ok || !reply.success) return say('error');
       form.reset();
-      say('sent');
+      say('');
+      sent.classList.add('is-shown');
+      sent.scrollIntoView({ block: 'nearest' });
     } catch {
       say('error');
     } finally {
-      if (submit) submit.disabled = false;
+      sending = false;
+      submit?.removeAttribute('aria-disabled');
     }
   });
 }

@@ -116,8 +116,11 @@ export async function playShow(): Promise<void> {
       if (note.textContent !== line) note.textContent = line;
     },
     panel(...content) {
+      const held = panel.contains(document.activeElement);
       panel.replaceChildren(...content);
       panel.hidden = !content.length;
+      // A button that was pressed and taken away leaves the keyboard on the controls.
+      if (held && !panel.contains(document.activeElement)) bar.querySelector('button')?.focus({ preventScroll: true });
     },
     button,
     hidePage() {
@@ -154,7 +157,8 @@ export async function playShow(): Promise<void> {
       restyle(document.documentElement, scroll);
       delete document.documentElement.dataset.show;
       window.removeEventListener('keydown', escape, true);
-      opener?.focus({ preventScroll: true });
+      const back = opener && opener !== document.body ? opener : document.querySelector<HTMLElement>('[data-robot]');
+      back?.focus({ preventScroll: true });
       closed();
     };
 
@@ -203,8 +207,8 @@ export async function playShow(): Promise<void> {
         if (act?.name === 'restore') return;
         const last = acts.at(-1);
         finishAct();
-        // Nothing to bring home if the page has not come apart yet.
-        if (!show.letters.length || !last) return close();
+        // The page has not come apart yet: tell what would have happened.
+        if (!show.letters.length || !last) return tell('egg.again');
         acts = [last];
         start();
       });
@@ -245,21 +249,32 @@ export async function playShow(): Promise<void> {
       });
     }
 
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) return play();
-
-    // For those who would rather not watch things fly about: the story in words.
-    root.dataset.act = 'told';
-    root.classList.add('show--over');
-    const words = document.createElement('p');
-    words.textContent = text('egg.calm');
-    const story = document.createElement('ol');
-    for (let i = 1; i <= 5; i++) {
-      const line = document.createElement('li');
-      line.textContent = text(`egg.told.${i}`);
-      story.append(line);
+    /** The story in words, for those who would rather not watch things fly about. */
+    function tell(watch: string) {
+      halt();
+      putBack();
+      others.forEach(({ node }) => node.setAttribute('inert', ''));
+      others.forEach(({ node }) => (node.style.visibility = ''));
+      root.dataset.act = 'told';
+      root.classList.add('show--over');
+      canvas.style.transform = '';
+      bar.replaceChildren();
+      caption.textContent = '';
+      note.textContent = '';
+      const words = document.createElement('p');
+      words.textContent = text('egg.calm');
+      const story = document.createElement('ol');
+      for (let i = 1; i <= 5; i++) {
+        const line = document.createElement('li');
+        line.textContent = text(`egg.told.${i}`);
+        story.append(line);
+      }
+      const done = button('egg.done', close);
+      show.panel(words, story, button(watch, play), done);
+      done.focus({ preventScroll: true });
     }
-    const done = button('egg.done', close);
-    show.panel(words, story, button('egg.told.play', play), done);
-    done.focus({ preventScroll: true });
+
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) tell('egg.told.play');
+    else play();
   });
 }
