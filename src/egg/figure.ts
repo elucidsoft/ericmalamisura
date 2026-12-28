@@ -1,6 +1,6 @@
 /** A cloud of points typed large on the show's canvas. */
 import type { Cloud } from '../ascii/cloud';
-import { clearGrid, createGrid, draw, fillGaps, project, relieve, toRows, type Camera, type Grid } from '../ascii/raster';
+import { clearGrid, createGrid, draw, fillGaps, project, relieve, toPortrait, toRows, type Camera, type Grid } from '../ascii/raster';
 import { MONO, type Palette, type Stage } from './stage';
 
 export class Figure {
@@ -19,8 +19,8 @@ export class Figure {
     private cloud: Cloud,
     /** How many model units make up the height. */
     private units: number,
-    /** Deepen the contrast of features, for a face. */
-    private relief = false,
+    /** A face: its features are deepened and its ink is shaded. */
+    private portrait = false,
   ) {}
 
   private layout() {
@@ -71,8 +71,17 @@ export class Figure {
     clearGrid(this.grid);
     draw(this.grid, this.cloud, camera);
     fillGaps(this.grid);
-    if (this.relief) relieve(this.grid);
-    const text = toRows(this.grid, dark);
+    let layers: { strength: number; colour: string; lines: string[] }[];
+    if (this.portrait) {
+      relieve(this.grid);
+      layers = toPortrait(this.grid, dark).map((layer) => ({ ...layer, colour: colours.ink }));
+    } else {
+      const text = toRows(this.grid, dark);
+      layers = [
+        { strength: 1, colour: colours.ink, lines: text.plain },
+        { strength: 1, colour: colours.ribbon, lines: text.accent },
+      ];
+    }
     const picture = (this.picture ??= document.createElement('canvas'));
     picture.width = Math.ceil(cols * wide * ratio);
     picture.height = Math.ceil(rows * tall * ratio);
@@ -84,17 +93,18 @@ export class Figure {
     // A backing behind the figure, so that the scene does not show through it.
     context.fillStyle = colours.paper;
     for (let row = 0; row < rows; row++) {
-      const line = text.plain[row];
-      const marked = text.accent[row];
-      const first = [line, marked].map((s) => s.search(/\S/)).filter((n) => n >= 0);
+      const lines = layers.map((layer) => layer.lines[row]);
+      const first = lines.map((s) => s.search(/\S/)).filter((n) => n >= 0);
       if (!first.length) continue;
       const from = Math.min(...first);
-      const to = Math.max(line.trimEnd().length, marked.trimEnd().length);
+      const to = Math.max(...lines.map((s) => s.trimEnd().length));
       context.fillRect(from * wide, row * tall, (to - from) * wide, tall + 1);
     }
-    context.fillStyle = colours.ink;
-    text.plain.forEach((line, row) => context.fillText(line, 0, row * tall, cols * wide));
-    context.fillStyle = colours.ribbon;
-    text.accent.forEach((line, row) => line.trim() && context.fillText(line, 0, row * tall, cols * wide));
+    for (const { strength, colour, lines } of layers) {
+      context.globalAlpha = strength;
+      context.fillStyle = colour;
+      lines.forEach((line, row) => line.trim() && context.fillText(line, 0, row * tall, cols * wide));
+    }
+    context.globalAlpha = 1;
   }
 }

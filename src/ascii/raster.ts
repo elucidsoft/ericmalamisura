@@ -335,6 +335,45 @@ export function toRows(grid: Grid, dark: boolean, upTo = grid.rows): Rows {
   return { plain, accent: marked };
 }
 
+/**
+ * How a face is typed. Dense characters look much alike at a small size, so the
+ * strength of the ink follows the tone as well as the choice of character.
+ * `low` and `high` are the tones printed darkest and lightest.
+ */
+const PORTRAIT = { low: 0.03, high: 0.78, gamma: 0.85, floor: 0.2, faint: 0.3, curve: 1.15, steps: 6 };
+
+/** The characters that are printed at one strength of ink. */
+export interface Layer {
+  strength: number;
+  lines: string[];
+}
+
+/** Read the grid as a face: one layer of text for each strength of ink. */
+export function toPortrait(grid: Grid, dark: boolean, upTo = grid.rows): Layer[] {
+  const { cols, rows, light, hits } = grid;
+  const { low, high, gamma, floor, faint, curve, steps } = PORTRAIT;
+  const last = RAMP.length - 1;
+  const layers: Layer[] = Array.from({ length: steps }, (_, step) => ({ strength: faint + ((1 - faint) * step) / (steps - 1), lines: [] }));
+  for (let row = 0; row < Math.min(rows, upTo); row++) {
+    const lines = new Array<string>(steps).fill('');
+    for (let col = 0; col < cols; col++) {
+      const cell = row * cols + col;
+      let glyph = ' ';
+      let on = -1;
+      if (hits[cell]) {
+        const tone = Math.max(0, Math.min(1, (light[cell] / hits[cell] - low) / (high - low)));
+        // Paper takes ink where a thing is dark; a dark ground takes it where a thing is light.
+        const dense = dark ? tone : 1 - tone;
+        glyph = RAMP[1 + Math.round((floor + (1 - floor) * dense ** gamma) * (last - 1))];
+        on = Math.round(dense ** curve * (steps - 1));
+      }
+      for (let step = 0; step < steps; step++) lines[step] += step === on ? glyph : ' ';
+    }
+    lines.forEach((line, step) => layers[step].lines.push(line));
+  }
+  return layers;
+}
+
 const FACE = ' .:-+*#@';
 
 /**

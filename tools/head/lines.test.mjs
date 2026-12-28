@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
 import { parseCloud } from '../../src/ascii/cloud.ts';
-import { clearGrid, createGrid, draw, fillGaps, relieve, toRows } from '../../src/ascii/raster.ts';
+import { clearGrid, createGrid, draw, fillGaps, relieve, toPortrait } from '../../src/ascii/raster.ts';
 
 const FILE = process.env.HEAD_FILE ?? resolve(import.meta.dirname, '../../public/head.bin');
 /** The size of the canvas and of a character on a wide window and on a phone. */
@@ -23,7 +23,7 @@ const RAMP = " .'`:-~=+*cxoX%#&@";
 const file = readFileSync(FILE);
 const cloud = parseCloud(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength));
 
-/** Call `see` with the grid and its rows of text at every angle and size. */
+/** Call `see` with the grid and its layers of text at every angle and size. */
 function turn(see) {
   for (const { width, height, cell } of SIZES) {
     const cellWidth = cell * 0.6;
@@ -36,7 +36,7 @@ function turn(see) {
       draw(grid, cloud, { yaw, pitch: 0, roll: 0, x: grid.cols / 2, y: grid.rows / 2, scaleX: unit / cellWidth, scaleY: unit / cellHeight, distance: 9 });
       fillGaps(grid);
       relieve(grid);
-      see(grid, toRows(grid, false).plain);
+      see(grid, toPortrait(grid, false));
     }
   }
 }
@@ -60,11 +60,19 @@ function longest(lines, length, is) {
 }
 
 const found = { emptyRow: 0, emptyColumn: 0, paleRow: 0, paleColumn: 0 };
-turn((grid, text) => {
+turn((grid, layers) => {
   const { cols, rows, hits } = grid;
   const empty = (cell, step) => !hits[cell] && hits[cell - step] && hits[cell + step];
-  const ink = (row, col) => RAMP.indexOf(text[row][col]);
-  const pale = (here, a, b) => here <= RAMP.indexOf('=') && Math.min(a, b) - here >= 5;
+  // How much ink a cell carries: its character's place on the ramp, by the strength it is printed at.
+  const ink = (row, col) => {
+    for (const { strength, lines } of layers) {
+      const place = RAMP.indexOf(lines[row][col]);
+      if (place > 0) return place * strength;
+    }
+    return 0;
+  };
+  // White to the eye: no more ink than a dash printed at full strength.
+  const pale = (here, a, b) => here <= RAMP.indexOf('-') && Math.min(a, b) - here >= 5;
   found.emptyRow = Math.max(found.emptyRow, longest(rows, cols, (row, col) => empty(row * cols + col, cols)));
   found.emptyColumn = Math.max(found.emptyColumn, longest(cols, rows, (col, row) => empty(row * cols + col, 1)));
   found.paleRow = Math.max(found.paleRow, longest(rows, cols, (row, col) => pale(ink(row, col), ink(row - 1, col), ink(row + 1, col))));
