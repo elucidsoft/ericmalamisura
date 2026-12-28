@@ -14,6 +14,8 @@ export function initContactForm() {
   let sending = false;
   const say = (which: 'sending' | 'error' | '') => {
     status.textContent = which ? (status.dataset[which] ?? '') : '';
+    // A failure below the fold would look like nothing happening.
+    if (which === 'error') status.scrollIntoView({ block: 'nearest' });
   };
 
   // Before the browser checks the form, so that a field of spaces counts as empty.

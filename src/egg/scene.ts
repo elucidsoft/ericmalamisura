@@ -60,10 +60,11 @@ export function place(show: Show): void {
     head.y = height - head.height * 0.43;
   } else {
     mech.x = width * 0.5;
-    mech.y = height * 0.31;
-    mech.scale = Math.min(height * 0.13, width * 0.3);
+    mech.y = height * 0.29;
+    mech.scale = Math.min(height * 0.11, width * 0.27);
     head.x = width * 0.5;
-    head.height = Math.min(height * 0.44, width * 0.95);
-    head.y = height - head.height * 0.42;
+    head.height = Math.min(height * 0.5, width * 1.1);
+    // Clear of the caption that lies across the foot of a narrow screen.
+    head.y = height - head.height * 0.5 - 60;
   }
 }

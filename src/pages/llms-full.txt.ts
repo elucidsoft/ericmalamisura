@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { COMPANY, PERSON, REVIEWED, SITE_URL } from '../content/facts';
+import { COMPANY, EARLIER, PERSON, REVIEWED, SITE_URL } from '../content/facts';
 import { list, t } from '../content/text';
 import { PROJECTS, STILL_TO_COME } from '../content/work';
 
@@ -34,6 +34,8 @@ export const GET: APIRoute = () => {
     list('person.knows').map((topic) => `- ${topic}`).join('\n'),
     `## ${t('llms.depth')}`,
     projects.join('\n\n'),
+    `## ${t('earlier.title')}`,
+    EARLIER.map((item) => `- [${item.name}](${item.url}): ${t(`earlier.${item.key}`).replace(`${item.name}: `, '')}`).join('\n'),
     ...(STILL_TO_COME.length
       ? [`## ${t('soon.title')}`, STILL_TO_COME.map((work) => `- ${work.name}: ${t(`soon.${work.slug}`)}`).join('\n')]
       : []),

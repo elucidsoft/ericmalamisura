@@ -64,7 +64,7 @@ import { t } from '../content/text';
   }
   tbody th {
     font: 500 0.92rem / var(--line) var(--mono);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .stars {
     text-align: right;
@@ -77,7 +77,7 @@ import { t } from '../content/text';
     }
     tr {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       border-bottom: 1px dashed var(--rule);
       padding-block: 0.4rem;
     }

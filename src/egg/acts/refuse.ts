@@ -8,7 +8,9 @@ import { clamp, spread } from './math';
 
 const COMMAND = '$ rm -rf /portfolio';
 const FUNCTION = `fn obliterate(portfolio: Portfolio) {
+    let visitor = &portfolio;
     drop(portfolio);
+    visitor.read();
 }`;
 const RETRY = '$ rustc portfolio.rs';
 

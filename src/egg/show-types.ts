@@ -32,6 +32,8 @@ export interface Show {
   panel(...content: (Node | string)[]): void;
   button(key: string, press: () => void): HTMLButtonElement;
   /** Take the page away from under the letters. */
+  /** Where the controls end, down from the top of the window. */
+  top(): number;
   hidePage(): void;
   /** Shake the picture for a moment; harder for bigger numbers, up to 1. */
   quake(strength: number): void;

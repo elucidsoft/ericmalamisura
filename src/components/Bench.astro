@@ -38,6 +38,7 @@ const time = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)
 
 <style>
   .bench {
+    container-type: inline-size;
     margin-block: 1.8rem;
     border: 2px solid var(--ink);
     background: var(--card);
@@ -46,7 +47,7 @@ const time = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)
   table {
     width: 100%;
     border-collapse: collapse;
-    font: 400 0.86rem / 1.4 var(--mono);
+    font: 400 min(0.86rem, 4cqi) / 1.4 var(--mono);
     font-variant-numeric: tabular-nums;
   }
   caption {

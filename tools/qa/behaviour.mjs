@@ -113,6 +113,8 @@ await check('the form takes no message of spaces and keeps focus while it sends'
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelector('[data-form-status]').textContent === document.querySelector('[data-form-status]').dataset.error, { polling: 'raf' });
   assert.equal(posted.length, 1);
+  const seen = await page.$eval('[data-form-status]', (node) => node.getBoundingClientRect().bottom <= innerHeight);
+  assert.equal(seen, true, 'the failure is out of sight');
   assert.equal(await page.evaluate(() => document.activeElement?.matches('button[type="submit"]')), true, 'focus was lost');
 });
 
@@ -194,6 +196,26 @@ await check('the link back to the top goes all the way', async (page) => {
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   await page.click('footer a[href="#top"]');
   await page.waitForFunction(() => scrollY === 0, { polling: 'raf', timeout: 10_000 });
+});
+
+await check('the surname fits its column at every width', async (page) => {
+  for (const [width, height] of [[320, 640], [390, 844], [844, 390], [1024, 768], [1440, 900]]) {
+    await page.setViewport({ width, height });
+    await open(page);
+    const [over, past] = await page.evaluate(() => {
+      const spans = [...document.querySelectorAll('.hero__name span')];
+      const column = document.querySelector('.hero__words').getBoundingClientRect().right;
+      // A span is as wide as its column; the text in it is what may stick out.
+      const ink = spans.map((span) => {
+        const range = document.createRange();
+        range.selectNodeContents(span);
+        return range.getBoundingClientRect().right;
+      });
+      return [document.documentElement.scrollWidth - document.documentElement.clientWidth, Math.max(...ink) - column];
+    });
+    assert.ok(over <= 0, `the page scrolls ${over}px sideways at ${width}`);
+    assert.ok(past <= 1, `the name sticks out ${past}px at ${width}`);
+  }
 });
 
 await browser.close();

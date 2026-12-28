@@ -208,7 +208,8 @@ export function fight(): Act {
 
       const cells = width < 600 ? 18 : 30;
       const full = Math.ceil(clamp(health) * cells);
-      const barY = width < 600 ? 92 : 58;
+      // On a narrow screen the controls run across the top, so the bar goes under them.
+      const barY = width < 600 ? show.top() + 40 : 58;
       stage.text(show.text('egg.health'), width / 2, barY - 24, 14, carbon.ink);
       stage.text(`[${'#'.repeat(full)}${'-'.repeat(cells - full)}]`, width / 2, barY, 17, carbon.ribbon, 700);
       if (mech.stomped(dt)) show.sound.play('stomp');

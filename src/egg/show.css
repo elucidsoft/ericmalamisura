@@ -55,6 +55,12 @@
   padding: 0.45rem 0.8rem;
 }
 
+.show__caption[data-robot-speaks]:not(:empty)::before {
+  content: '[o=o] ';
+  color: var(--ribbon);
+  font-family: var(--mono);
+}
+
 .show__caption {
   position: absolute;
   left: 0.7rem;
@@ -131,4 +137,15 @@
   --ink: var(--carbon-ink);
   --ribbon: var(--carbon-ribbon);
   color: var(--ink);
+}
+
+/* On a narrow screen the three controls stay in one row. */
+@media (max-width: 520px) {
+  .show__button {
+    font-size: 0.74rem;
+    padding-inline: 0.5rem;
+  }
+  .show__panel pre {
+    font-size: 0.74rem;
+  }
 }

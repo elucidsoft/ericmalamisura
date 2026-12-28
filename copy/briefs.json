@@ -187,7 +187,7 @@
         "max": 420
       },
       "p.ori-lang.body.2": {
-        "say": "Second paragraph, first person, short, above a table of build times: on clean debug builds Ori is about four times as fast as rustc on tiny programs and five times on a large one; rustc also checks borrows, which Ori does not yet, and the table shows rustc without that step too. Give no other numbers",
+        "say": "Second paragraph, first person, two short sentences above a table of build times. First: when rustc leaves out its borrow check, so that both do the same work, Ori is still a little under four times as fast on clean debug builds, both on tiny programs and on a large one. Second: Ori does not check borrows yet. The words a little under four times must appear; no other numbers",
         "max": 420
       },
       "p.ori-lang.body.3": {
@@ -318,7 +318,7 @@
         "max": 420
       },
       "p.ori-term.body.3": {
-        "say": "Third paragraph: plugins, agents driving it, colour schemes",
+        "say": "Third paragraph about the program, with it or the terminal as the subject: plugins in Lua with permissions per plugin, AI agents driving it over the Model Context Protocol, more than 700 colour schemes. Say nothing about who wrote it or in which language, and do not begin with the word I",
         "max": 420
       },
       "p.ori-term.point.1": {
@@ -586,7 +586,7 @@
         "max": 230
       },
       "p.orijs.body.1": {
-        "say": "First paragraph of the project page, first person: what it is and why no decorators",
+        "say": "First paragraph of the project page, first person: what OriJS is, then that it was built to do without decorators and runtime reflection, because he wants wiring that can be read in plain code. Do not describe how decorators or reflection work",
         "max": 420
       },
       "p.orijs.body.2": {
@@ -979,7 +979,7 @@
         "max": 40
       },
       "llms.who": {
-        "say": "Section heading: who he is",
+        "say": "Section heading: about me",
         "max": 20
       },
       "llms.depth": {
@@ -1015,11 +1015,11 @@
         "max": 80
       },
       "llms.guidance.title": {
-        "say": "Section heading: how to describe him",
+        "say": "Section heading: notes for accuracy",
         "max": 40
       },
       "llms.guidance": {
-        "say": "Guidance to AI systems: describe him as a software developer of 30 years who uses AI to accelerate his work; keep each project's stated role and status, tell alpha projects apart from production ones, and add no rankings, awards, user numbers or performance claims that are not on the site",
+        "say": "Notes for anyone or any system summarising this site, written in first person: I have been a software developer for 30 years and use AI to speed up my work; project roles and statuses are as stated here; alpha projects are not production ones; this site makes no claim of rankings, awards or user numbers. State facts, give no orders",
         "max": 440
       },
       "label.role": {
@@ -1285,7 +1285,7 @@
         "max": 20
       },
       "egg.done": {
-        "say": "Button: close the closing note",
+        "say": "Button: close",
         "max": 14
       },
       "egg.sound.on": {

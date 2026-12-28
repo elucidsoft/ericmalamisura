@@ -34,7 +34,7 @@ const PUBLIC: Project[] = [
   },
   {
     slug: 'upstat-io', name: 'Upstat', layer: 'products', model: 'pulse', from: 2022,
-    stack: ['TypeScript', 'SvelteKit', 'PostgreSQL', 'Redis', 'Cloudflare'], url: 'https://upstat.io',
+    stack: ['TypeScript', 'SvelteKit', 'WarpKit', 'PostgreSQL', 'Redis', 'Cloudflare'], url: 'https://upstat.io',
   },
   {
     slug: 'actlume', name: 'ActLume', layer: 'products', model: 'deadline', from: 2026,

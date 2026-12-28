@@ -20,6 +20,9 @@ import type { Act, Show } from './show-types';
 import { Sound } from './sound';
 import { Stage } from './stage';
 
+/** The captions the robot says itself; the rest tell what is happening. */
+const ROBOT_SPEAKS = /^egg\.(accepted|ignored|lament|taunt\.\d+)$/;
+
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, name: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   node.className = name;
@@ -110,6 +113,7 @@ export async function playShow(): Promise<void> {
     stats: { letters: 0, shots: 0 },
     text,
     say(key, slots) {
+      caption.toggleAttribute('data-robot-speaks', ROBOT_SPEAKS.test(key));
       caption.textContent = text(key, slots);
     },
     note(line) {
@@ -123,6 +127,9 @@ export async function playShow(): Promise<void> {
       if (held && !panel.contains(document.activeElement)) bar.querySelector('button')?.focus({ preventScroll: true });
     },
     button,
+    top() {
+      return bar.getBoundingClientRect().bottom;
+    },
     hidePage() {
       others.forEach(({ node }) => (node.style.visibility = 'hidden'));
     },
