@@ -143,7 +143,7 @@
         "max": 14
       },
       "layer.compiler.line": {
-        "say": "One sentence about his compiler: an experiment that turns Rust into machine code. Call nothing a layer or the bottom",
+        "say": "One sentence about his compiler for Rust: an experiment aimed at much faster builds. Call nothing a layer or the bottom",
         "max": 110
       },
       "stack.visit": {
@@ -205,6 +205,11 @@
         "max": 520,
         "stop": true
       },
+      "p.ori-lang.body.4": {
+        "say": "Fourth paragraph, one or two sentences, first person: parts of the compiler have models and theorems in Lean 4, and tests compare each model with the Rust code it speaks for. Claim nothing more",
+        "max": 260,
+        "stop": true
+      },
       "p.ori-lang.role": {
         "say": "His role: designer and developer. A short label like a job title: no sentence, no I, no my, no full stop",
         "max": 60,
@@ -225,19 +230,16 @@
         "opens": "Drawing in text characters:"
       },
       "code.title": {
-        "say": "Heading over a short piece of code written in the old Ori language",
-        "max": 50
+        "say": "Heading over a small Rust function and the machine code Ori writes for it",
+        "max": 50,
+        "stop": false
       },
       "code.intro": {
-        "say": "Two short plain sentences: before this compiler for Rust, Ori was a programming language he designed, with its own compiler. The test below is in that old language, not in Rust",
-        "max": 170
-      },
-      "code.comment": {
-        "say": "A one-line code comment, without the slashes: the function below gives the area of a circle or a square",
-        "max": 70
+        "say": "Two short plain sentences: this is the function drawn at the top of the page, with the x86-64 Ori writes for it straight from its graph, and beside each instruction what the register then holds. Overflow checks are off in this example, as in a release build",
+        "max": 230
       },
       "code.provenance": {
-        "say": "Note under the code, one short sentence: it is from the specification tests of the old compiler",
+        "say": "Note under the code, one short sentence: the example is from the website of Ori",
         "max": 150
       },
       "p.ori-lang.figure": {
@@ -246,7 +248,7 @@
         "stop": false
       },
       "code.link": {
-        "say": "Link text: Read about the old Ori language",
+        "say": "Link text: See it on ori-lang.com",
         "max": 40
       },
       "bench.caption": {
@@ -435,7 +437,7 @@
     }
   },
   "upstat-io": {
-    "about": "Upstat, Eric's incident response and monitoring platform, founded 2022, in production, website upstat.io. For DevOps engineers, site reliability engineers and engineering managers. It replaces several separate tools with one system. Built in checks from several regions and heartbeat checks, so no third party monitoring is needed. When a monitored service fails, an incident is opened and the people on call are alerted by role and schedule, and the alert escalates if nobody answers, so no incident goes unanswered. A service catalog maps what each service depends on, so responders can see what an outage reaches. Status pages run independently of the customer's own infrastructure, so they stay up when it is down. An AI assistant gives responders information for their role while they resolve an incident. Say each thing once across these items: no tagline, summary or paragraph repeats what another already says.",
+    "about": "Upstat, Eric's incident response and monitoring platform, founded 2022, in production, website upstat.io. For DevOps engineers, site reliability engineers and engineering managers. It replaces several separate tools with one system. It has its own checks from several regions and heartbeat checks. When a monitored service fails, an incident is opened and the people on call are alerted by role and schedule, and the alert escalates if nobody answers. A service catalog maps what each service depends on, so responders can see what an outage reaches. Status pages run independently of the customer's own infrastructure, so they stay up when it is down. An AI assistant gives responders information for their role while they resolve an incident. Say each thing once across these items: no tagline, summary or paragraph repeats what another already says.",
     "items": {
       "p.upstat-io.category": {
         "say": "What it is, a few words",
@@ -448,7 +450,7 @@
         "stop": false
       },
       "p.upstat-io.summary": {
-        "say": "Two sentences for the home page about the project alone: what it is, then that it alerts the person on call and keeps escalating until someone answers",
+        "say": "Two sentences for the home page about the project alone: what it is, then that it alerts the person on call and escalates if nobody answers",
         "max": 220,
         "stop": true
       },
@@ -682,12 +684,12 @@
         "max": 50
       },
       "about.p1": {
-        "say": "First paragraph, first person, two or three flowing sentences: he has been a developer for 30 years and in 2010 founded Elucidsoft, his company; compilers are his deepest interest, and Ori, an experimental compiler for Rust, is the one he is writing. Nothing about the old Ori language",
+        "say": "First paragraph, first person, two or three flowing sentences: in 2010 he founded Elucidsoft, his company; compilers are his deepest interest, and Ori, an experimental compiler for Rust, is the one he is writing. Do not say how long he has been a developer, which the top of the page says. Nothing about the old Ori language",
         "max": 380,
         "stop": true
       },
       "about.p2": {
-        "say": "Second paragraph, first person, plain sentences: AI coding agents do part of the building; where a rule can be checked by a machine, he has it enforced by code that refuses the change, and that code has tests of its own. No slogan and no closing flourish. Do not say that he designs the architecture, which the header says. Do not write of fleets",
+        "say": "Open with his own part, not with AI: he sets the rules the work is held to, and where a machine can check a rule, code refuses a change that breaks it; that checking code has tests of its own, because a faulty checker would pass what it should refuse. Then: AI coding agents do part of the building under those rules, which speeds up the work. First person, plain sentences. Do not say that he designs the architecture, which the top of the page says. Say only that AI coding agents do part of the building: no word for how many, such as fleets, swarms or teams",
         "max": 380,
         "stop": true
       },

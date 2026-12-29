@@ -3,9 +3,8 @@ import type { Sample } from '../content/samples';
 import { t } from '../content/text';
 
 const { sample } = Astro.props as { sample: Sample };
-const source = sample.comment ? `${sample.comment} ${t(`${sample.text}.comment`)}\n${sample.code}` : sample.code;
 /** Each line with its own indent, so that a wrapped one hangs under where it began. */
-const lines = source.split('\n').map((line) => ({ line, indent: line.length - line.trimStart().length }));
+const lines = sample.code.split('\n').map((line) => ({ line, indent: line.length - line.trimStart().length }));
 const longest = Math.max(...sample.code.split('\n').map((line) => line.length));
 ---
 

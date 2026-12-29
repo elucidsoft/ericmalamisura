@@ -21,6 +21,7 @@ const figure = t('stack.figure', { n: PROJECTS.indexOf(project) + 1, what: t(`${
   <div class="project__words">
     <h4 class="project__name"><a href={`/work/${project.slug}/`}>{project.name}</a></h4>
     <p class="project__tagline">{t(`${key}.tagline`)}</p>
+    <p class="project__since">{t(`${key}.status`)}, {project.from} {t('page.to')} {t('page.present')}</p>
     <p class="quiet">{t(`${key}.summary`)}</p>
     <p class="project__links">
       <a href={`/work/${project.slug}/`}>{t('stack.more', { name: project.name })}</a>
@@ -78,6 +79,10 @@ const figure = t('stack.figure', { n: PROJECTS.indexOf(project) + 1, what: t(`${
   }
   .project__tagline {
     font-weight: 600;
+  }
+  .project__since {
+    font: 400 0.86rem / 1.4 var(--mono);
+    color: var(--pencil);
   }
   .project__links {
     display: flex;

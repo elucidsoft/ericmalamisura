@@ -206,8 +206,14 @@ const trailLd = {
     .head canvas {
       height: 18rem;
     }
+    /* Role and status stand side by side, the years and the technologies across the box. */
     .grid > dl {
       order: -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .grid > dl > div:nth-child(n + 3) {
+      grid-column: 1 / -1;
     }
   }
   /* Too narrow for three across: the way back gets a line of its own. */

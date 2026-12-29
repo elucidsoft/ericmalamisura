@@ -2,8 +2,6 @@
  * Real code to show on a project's page, quoted from what its repository
  * publishes, with lines that add nothing here left out.
  */
-import { ORI_SAMPLE } from './facts';
-
 export interface Sample {
   code: string;
   /** Where it can be read. */
@@ -12,8 +10,6 @@ export interface Sample {
   text: string;
   /** Copy key of the words on the link to it. */
   link: string;
-  /** Head the code with a comment in this syntax, saying what it does (copy: .comment). */
-  comment?: string;
 }
 
 /** A sample from a public repository, its words kept with its project's. */
@@ -100,10 +96,19 @@ ori.command({ id = "attention.next", run = function()
 end })`,
   ),
   ori: {
-    code: ORI_SAMPLE,
-    from: 'https://ori-lang.com/old-ori/',
+    code: `fn combine(a: i32, b: i32, c: i32, d: i32) -> i32 {
+    a * b + c * d
+}
+
+mov  r8d, edx    // c
+mov  r9d, ecx    // d
+imul edi, esi    // a * b
+imul r8d, r9d    // c * d
+add  edi, r8d    // a * b + c * d
+mov  eax, edi
+ret`,
+    from: 'https://ori-lang.com/',
     text: 'code',
     link: 'code.link',
-    comment: '//',
   },
 } satisfies Record<string, Sample>;

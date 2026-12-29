@@ -32,30 +32,6 @@ export const FORM = {
 export const REVIEWED = '2026-12-28';
 
 /**
- * Real code in the language Ori was before it became a compiler for Rust, from
- * that compiler's specification tests; only its comment is site text.
- */
-export const ORI_SAMPLE = `use std.testing { assert_eq }
-
-type Shape = Circle(radius: float) | Square(side: float);
-
-@area (s: Shape) -> float = match s {
-    Circle(radius:) -> radius * radius * 3.14,
-    Square(side:) -> side * side,
-}
-
-@test_area tests @area () -> void = {
-    assert_eq(
-        actual: area(s: Circle(radius: 2.0)),
-        expected: 12.56
-    );
-    assert_eq(
-        actual: area(s: Square(side: 3.0)),
-        expected: 9.0
-    )
-}`;
-
-/**
  * Clean debug builds, in milliseconds, as measured on December 25, 2026 and set
  * out at ori-lang.com/speed. The last column is rustc with its borrow check
  * taken off, which Ori does not have yet.

@@ -33,7 +33,7 @@ const layers = USED_LAYERS.map((layer) => ({ layer, projects: PROJECTS.filter((p
                 <p>{t(`layer.${layer}.line`)}</p>
               </header>
               <div class="layer__projects">
-                {projects.map((project, i) => <Project project={project} wide={projects.length % 2 === 1 && i === projects.length - 1} />)}
+                {projects.map((project, i) => <Project project={project} wide={projects.length % 2 === 1 && i === 0} />)}
               </div>
             </div>
           ))
