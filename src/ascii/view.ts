@@ -64,8 +64,9 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
     const tilt = Math.ceil(Math.max(Math.abs(options.pitch ?? 0), Math.abs(pitch)) * 20) / 20;
     if (tilt !== fittedAt) {
       fittedAt = tilt;
-      const above = reach(cloud, tilt, EYE);
-      const below = reach(cloud, -tilt, EYE);
+      const turns: [number, number] | [] = options.rock ? [(options.yaw ?? 0) - SWING, (options.yaw ?? 0) + SWING] : [];
+      const above = reach(cloud, tilt, EYE, ...turns);
+      const below = reach(cloud, -tilt, EYE, ...turns);
       bounds = { across: Math.max(above.across, below.across), up: Math.max(above.up, below.up) };
     }
     return bounds;

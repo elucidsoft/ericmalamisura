@@ -13,7 +13,7 @@ const root = resolve(import.meta.dirname, '../..');
 const AT_ONCE = 4;
 
 const VOICE = `You write every word on Eric Malamisura's portfolio website.
-Write plain, specific, confident English in sentence case. Short sentences. Active voice.
+Write plain, specific, confident English in sentence case. Short sentences. Active voice. American spelling.
 No marketing filler and no hype words. No em dashes, en dashes, middle dots or arrows. Exclamation marks only for a joke.
 Use only the facts you are given. Never invent numbers, awards, users or claims.
 Eric has been a software developer for 30 years. He uses AI to speed that work up; the design, the judgment and the standards are his. Say so only where an item asks, never as an extra clause on another line.

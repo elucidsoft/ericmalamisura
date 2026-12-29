@@ -22,6 +22,10 @@ export const briefHash = (group, item) => hash(JSON.stringify([group.about, item
 
 const BANNED = /\b(cutting[- ]edge|passionate|leverag\w+|seamless\w*|robust|elevat\w+|delv\w+|game[- ]chang\w+|unlock\w*|empower\w*|vibe\w*)\b/i;
 
+// The site is an American's.
+const BRITISH =
+  /\b\w*(colour|behaviour|favour|honour|neighbour|catalogue)\w*\b|\b\w*(organis|recognis|initialis|serialis|customis|visualis|synchronis|prioritis|specialis|summaris|optimis)(e|ed|es|er|ing|ation|ations)\b|\b(centred?|centres|licence|programmes?|travelled|modelled|modelling|cancelled|grey|metres?|defence|whilst|amongst|artefacts?|judgement)\b/i;
+
 /** Why a written string does not satisfy its brief, or null. */
 export function fault(item, text) {
   if (typeof text !== 'string' || !text.trim()) return 'is empty';
@@ -29,6 +33,7 @@ export function fault(item, text) {
   if (/[—–·→←]/.test(text)) return 'uses a dash, middle dot or arrow as punctuation';
   if (BANNED.test(text)) return `uses the worn-out word "${text.match(BANNED)[0]}"`;
   if (item.stop === false && /\.$/.test(text)) return 'ends with a full stop, and this is a label';
+  if (BRITISH.test(text)) return `uses the British spelling "${text.match(BRITISH)[0]}", write it the American way`;
   // His years are a fact to state where asked, never something to fill a line with.
   if (/\b(30|thirty)[- ]years?\b/i.test(text) && !/\b30\b/.test(item.say)) return 'states his years of experience, which this item does not ask for';
   for (const slot of item.say.match(/\{[a-z]+\}/g) ?? []) {

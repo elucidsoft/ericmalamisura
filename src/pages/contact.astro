@@ -17,7 +17,7 @@ const contactLd = {
   <main class="contact wrap" id="main-content">
     <h1>{t('form.title')}</h1>
     <p class="contact__lead">{t('form.lead')}</p>
-    <p class="contact__sent" id="sent" role="status">{t('form.sent')}</p>
+    <p class="contact__sent" id="sent" role="status" tabindex="-1">{t('form.sent')}</p>
 
     <div class="contact__grid">
       <form data-contact-form action={FORM.endpoint} method="POST">

@@ -12,11 +12,11 @@ import { t } from '../content/text';
       <a href="/contact/">{t('nav.contact')}</a>
     </nav>
     <div class="nav__tools">
-      <button type="button" class="nav__tool nav__terminal" data-terminal-open aria-label={t('nav.terminal')} title={t('nav.terminal')}>
+      <button type="button" class="nav__tool nav__terminal" data-terminal-open title={t('nav.terminal')}>
         <span aria-hidden="true">&gt;_</span>
         <span class="nav__word">{t('contact.terminal')}</span>
       </button>
-      <button type="button" class="nav__tool nav__motion" data-motion-toggle aria-pressed="false" aria-label={t('nav.motion')} title={t('nav.motion')}>
+      <button type="button" class="nav__tool nav__motion" data-motion-toggle aria-pressed="false" aria-label={t('nav.motion')}>
         <span class="nav__pause" aria-hidden="true">&#10074;&#10074;</span>
         <span class="nav__play" aria-hidden="true">&#9654;</span>
       </button>
@@ -39,6 +39,7 @@ import { t } from '../content/text';
   }
   .nav__row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 1rem 2rem;
     min-height: 3.6rem;

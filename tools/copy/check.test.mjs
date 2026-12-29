@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { WRITER, auditSet, briefHash, hash, literalProse } from './rules.mjs';
+import { WRITER, auditSet, briefHash, fault, hash, literalProse } from './rules.mjs';
 
 const briefs = { hero: { about: 'facts', items: { 'a.b': { say: 'greet {name}', max: 30 } } } };
 const written = (value) => `${JSON.stringify({ 'a.b': value })}\n`;
@@ -65,4 +65,13 @@ test('markup, data and styles are not prose', () => {
   const page = '---\nimport A from "./a";\n---\n<p class="one two three">{t("a.b")}</p>\n<style>p { color: red }</style>\n<span>&gt;_</span>';
   assert.deepEqual(literalProse(page, 'astro'), []);
   assert.deepEqual(literalProse("el.closest('[data-a] > .b');\nconst id = 'site-terminal';", 'ts'), []);
+});
+
+test('British spellings are refused, and American words that look like them are not', () => {
+  for (const line of ['Pick a colour', 'The catalogue lists them', 'It initialises once', 'A grey box']) {
+    assert.match(fault({ say: 'x', max: 60 }, line), /British spelling/, line);
+  }
+  for (const line of ['Pick a color', 'The catalog lists them', 'An optimistic programmer uses judgment', 'Analysis of a promise']) {
+    assert.equal(fault({ say: 'x', max: 60 }, line), null, line);
+  }
 });

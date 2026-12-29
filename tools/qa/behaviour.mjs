@@ -94,11 +94,14 @@ await check('terminal commands take names as shown and say what is wrong', async
 
 await check('the form takes no message of spaces and keeps focus while it sends', async (page) => {
   const posted = [];
+  // The first message is made to fail, a later one to arrive. Neither leaves the browser.
+  let arrives = false;
   await page.setRequestInterception(true);
   page.on('request', (request) => {
     if (request.method() !== 'POST') return request.continue();
     posted.push(request.url());
-    request.abort();
+    if (!arrives) return request.abort();
+    request.respond({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"success":true}' });
   });
   await open(page, '/contact/');
   await page.type('#letter-name', '   ');
@@ -116,6 +119,9 @@ await check('the form takes no message of spaces and keeps focus while it sends'
   const seen = await page.$eval('[data-form-status]', (node) => node.getBoundingClientRect().bottom <= innerHeight);
   assert.equal(seen, true, 'the failure is out of sight');
   assert.equal(await page.evaluate(() => document.activeElement?.matches('button[type="submit"]')), true, 'focus was lost');
+  arrives = true;
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => document.activeElement?.id === 'sent', { polling: 'raf' });
 });
 
 await check(
@@ -159,6 +165,8 @@ await check('the robot show cannot be opened under, and skipping at once still t
   await page.keyboard.press('Backquote');
   assert.equal(await terminalOpen(page), false, 'the terminal opened under the show');
   const buttons = await page.$$('.show__bar .show__button');
+  await buttons[0].click();
+  assert.equal(await page.evaluate(() => !!document.activeElement?.closest('.show__bar')), false, 'the space bar would press the button again');
   await buttons[1].click();
   await page.waitForSelector('.show__panel li');
   const [said, calm] = await page.evaluate(() => [
@@ -169,6 +177,25 @@ await check('the robot show cannot be opened under, and skipping at once still t
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.querySelector('.show'), { polling: 'raf' });
   assert.equal(await page.evaluate(() => document.activeElement?.matches('[data-robot]')), true, 'focus was not handed back');
+});
+
+await check('a paused page tells the robot show in words', async (page) => {
+  await open(page);
+  await page.click('[data-motion-toggle]');
+  await page.click('[data-robot]');
+  await page.waitForSelector('.show[data-act="told"] .show__panel li');
+});
+
+await check('answering the robot by keyboard leaves no button under the next key press', async (page) => {
+  await open(page);
+  await page.focus('[data-robot]');
+  await page.keyboard.press('Enter');
+  const answer = await page.waitForSelector('.show__panel button', { timeout: 60_000 });
+  assert.ok(await answer.evaluate((node) => node.getAttribute('aria-describedby')), 'the question is not read with its answers');
+  await answer.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => !document.querySelector('.show__panel button'), { polling: 'raf' });
+  assert.equal(await page.evaluate(() => document.activeElement?.matches('.show')), true, 'focus is on a control');
 });
 
 await check('a drawing dragged hard never turns edge on', async (page) => {
@@ -198,13 +225,28 @@ await check('the link back to the top goes all the way', async (page) => {
   await page.waitForFunction(() => scrollY === 0, { polling: 'raf', timeout: 10_000 });
 });
 
+await check('text set twice as large pushes nothing out of the window', async (page) => {
+  const browserSettings = await page.createCDPSession();
+  await browserSettings.send('Page.enable');
+  await browserSettings.send('Page.setFontSizes', { fontSizes: { standard: 32 } });
+  await page.setViewport({ width: 1280, height: 800 });
+  await open(page);
+  const [root, over, edge] = await page.evaluate(() => [
+    getComputedStyle(document.documentElement).fontSize,
+    document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    document.querySelector('[data-theme-toggle]').getBoundingClientRect().right - innerWidth,
+  ]);
+  assert.equal(root, '32px', 'the larger text did not take');
+  assert.ok(over <= 0 && edge <= 0, `${over}px too wide, a header button ${edge}px past the edge`);
+});
+
 await check('the surname fits its column at every width', async (page) => {
   for (const [width, height] of [[320, 640], [390, 844], [844, 390], [1024, 768], [1440, 900]]) {
     await page.setViewport({ width, height });
     await open(page);
     const [over, past] = await page.evaluate(() => {
       const spans = [...document.querySelectorAll('.hero__name span')];
-      const column = document.querySelector('.hero__words').getBoundingClientRect().right;
+      const column = document.querySelector('.hero__name').getBoundingClientRect().right;
       // A span is as wide as its column; the text in it is what may stick out.
       const ink = spans.map((span) => {
         const range = document.createRange();

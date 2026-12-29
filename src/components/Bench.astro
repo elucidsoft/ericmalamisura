@@ -25,9 +25,9 @@ const time = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)
         bench.rows.map((row) => (
           <tr>
             <th scope="row">{t(`bench.${row.key}`)}</th>
-            <td>{time(row.ori)}</td>
-            <td>{time(row.rustc)}</td>
-            <td>{time(row.unchecked)}</td>
+            <td data-label={bench.ours}>{time(row.ori)}</td>
+            <td data-label={bench.theirs}>{time(row.rustc)}</td>
+            <td data-label={t('bench.unchecked')}>{time(row.unchecked)}</td>
           </tr>
         ))
       }
@@ -86,9 +86,38 @@ const time = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(2)
     font-size: 0.88rem;
   }
   @media (max-width: 520px) {
-    th,
+    table,
+    caption,
+    tbody,
+    tr,
+    tbody th {
+      display: block;
+    }
+    table {
+      font-size: 0.86rem;
+    }
+    thead {
+      display: none;
+    }
+    tbody th {
+      text-align: left;
+    }
     td {
-      padding-inline: 0.45rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      border-top: 0;
+      padding-block: 0.15rem;
+      white-space: normal;
+    }
+    td::before {
+      content: attr(data-label);
+      color: var(--pencil);
+      font-weight: 500;
+      text-align: left;
+    }
+    td:last-child {
+      padding-bottom: 0.6rem;
     }
   }
 </style>

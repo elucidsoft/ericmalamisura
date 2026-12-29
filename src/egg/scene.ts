@@ -57,7 +57,7 @@ export function place(show: Show): void {
     mech.scale = Math.min(height * 0.23, width * 0.17);
     head.x = width * 0.76;
     head.height = Math.min(height * 0.86, width * 0.55);
-    head.y = height - head.height * 0.43;
+    head.y = height - head.height * 0.5 - 8;
   } else {
     mech.x = width * 0.5;
     mech.y = height * 0.29;

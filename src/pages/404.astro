@@ -11,23 +11,25 @@ import { t } from '../content/text';
   </main>
 </Base>
 
-<style>
-  /* Tall enough that the footer sits at the foot of the window. */
-  .lost {
-    min-height: 70svh;
+<style is:global>
+  /* Only this page is short: it stretches, and the footer goes to the foot of the window. */
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
   }
   .lost {
+    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 1.5rem;
-    min-height: 60vh;
     padding-block: clamp(3rem, 12vh, 8rem);
   }
-  h1 {
+  .lost h1 {
     font-size: clamp(2.2rem, 6vw, 4.5rem);
   }
-  p {
+  .lost p {
     font-size: 1.15rem;
     max-width: 48ch;
   }

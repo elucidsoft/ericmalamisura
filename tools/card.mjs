@@ -31,7 +31,8 @@ try {
       .hero__name { font-size: 3.27rem !important; }
       .hero__role { font-size: 1.04rem !important; line-height: 1.45; max-width: 320px !important; }
       .hero__head { height: 393px !important; }
-      /* The card is narrow enough for the phone's order, which puts the head first. */
+      /* The card is narrow enough for the phone's arrangement, which stacks everything. */
+      .hero__words { display: block !important; container-type: normal !important; }
       .hero__figure { order: 0 !important; }
     `,
   });

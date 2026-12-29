@@ -92,11 +92,11 @@ export function rotation(yaw: number, pitch: number, roll: number): number[] {
  * The furthest a cloud is drawn from the middle of the picture, across and up
  * or down, in model units, at this tilt and seen from every side.
  */
-export function reach({ count, position }: Cloud, pitch: number, distance: number) {
+export function reach({ count, position }: Cloud, pitch: number, distance: number, from = 0, to = (15 * Math.PI) / 8) {
   let across = 0;
   let up = 0;
   for (let turn = 0; turn < 16; turn++) {
-    const [a, b, c, d, e, f, g, h, i] = rotation((turn * Math.PI) / 8, pitch, 0);
+    const [a, b, c, d, e, f, g, h, i] = rotation(from + ((to - from) * turn) / 15, pitch, 0);
     for (let k = 0; k < count * 3; k += 3) {
       const px = position[k];
       const py = position[k + 1];

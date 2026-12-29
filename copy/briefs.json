@@ -191,7 +191,7 @@
         "max": 420
       },
       "p.ori-lang.body.3": {
-        "say": "Third paragraph, first person: what it compiles today and what it does not compile yet, without a word about borrow checking. Then, in a sentence that makes sense on its own: Ori was first a programming language he designed, whose last release was in April 2026 and whose source stays on the old_ori branch",
+        "say": "Third paragraph, first person, without a word about borrow checking. What compiles today, worded so that nothing in the list can be read as left out: functions on integers, loops, macro_rules! macros, modules, and also traits and methods, as long as they are not generic. Then what does not compile yet. Last, in a sentence that makes sense on its own: the programming language that came before this compiler had its last release in April 2026, and its source stays on the old_ori branch",
         "max": 420
       },
       "p.ori-lang.point.1": {
@@ -225,7 +225,7 @@
         "max": 155
       },
       "p.ori-lang.object": {
-        "say": "Screen-reader description of its drawing, third person: a compiler's graph of one function, four values flowing through two multiplications into one addition, drawn in characters",
+        "say": "Screen-reader description of its drawing, third person: a compiler's graph of one function, round nodes joined by arrows that split from one entry and meet in one exit, drawn in characters",
         "max": 90
       },
       "code.title": {
@@ -318,7 +318,7 @@
         "max": 420
       },
       "p.ori-term.body.3": {
-        "say": "Third paragraph about the program, with it or the terminal as the subject: plugins in Lua with permissions per plugin, AI agents driving it over the Model Context Protocol, more than 700 colour schemes. Say nothing about who wrote it or in which language, and do not begin with the word I",
+        "say": "Third paragraph about the program, with it or the terminal as the subject: plugins in Lua with permissions per plugin, AI agents driving it over the Model Context Protocol, more than 700 color schemes. Say nothing about who wrote it or in which language, and do not begin with the word I",
         "max": 420
       },
       "p.ori-term.point.1": {
@@ -456,7 +456,7 @@
         "max": 420
       },
       "p.upstat-io.body.3": {
-        "say": "Third paragraph, first person: the service catalogue, which maps what each service depends on and what an outage reaches, and that an AI assistant is built in. No dates, no website address",
+        "say": "Third paragraph, first person: the service catalog, which maps what each service depends on and what an outage reaches, and that an AI assistant is built in. No dates, no website address",
         "max": 420
       },
       "p.upstat-io.point.1": {
@@ -683,7 +683,7 @@
         "max": 50
       },
       "about.p1": {
-        "say": "First paragraph, first person, three flowing sentences. One: he has been a developer for 30 years and in 2010 founded Elucidsoft, his company. Two: compilers are his deepest interest. Three: Ori began as a programming language he designed and is, since December 2026, his experimental compiler for Rust",
+        "say": "First paragraph, first person, three flowing sentences. One: he has been a developer for 30 years and in 2010 founded Elucidsoft, his company. Two: compilers are his deepest interest. Three: Ori began as a programming language he designed, and since December 2026 it has been his experimental compiler for Rust (mind the tense)",
         "max": 380
       },
       "about.p2": {
@@ -1104,7 +1104,7 @@
         "max": 40
       },
       "term.cmd.theme": {
-        "say": "Description of theme: switch the colour scheme",
+        "say": "Description of theme: switch the color scheme",
         "max": 40
       },
       "term.cmd.clear": {
@@ -1140,7 +1140,7 @@
         "max": 60
       },
       "term.edition": {
-        "say": "Confirms the colour scheme is now {edition}",
+        "say": "Confirms the color scheme is now {edition}",
         "max": 50
       },
       "term.printout": {
@@ -1229,8 +1229,8 @@
         "max": 90
       },
       "egg.fight.hint": {
-        "say": "Instruction with a mouse and keyboard: aim, then click or hold the space bar to fire lasers from the glasses",
-        "max": 70
+        "say": "Instruction with a mouse and keyboard: aim with the mouse or the arrow keys, then click or hold the space bar to fire lasers from the glasses",
+        "max": 90
       },
       "egg.fight.touch": {
         "say": "Instruction on a phone: tap or drag to fire lasers from the glasses",
@@ -1305,7 +1305,7 @@
         "max": 14
       },
       "egg.calm": {
-        "say": "Shown to visitors who asked their system for less motion: this easter egg moves a lot, here it is told in words",
+        "say": "Shown to visitors who asked for less motion, in their system or with this page's pause button: this easter egg moves a lot, here it is told in words",
         "max": 110
       },
       "egg.told.1": {

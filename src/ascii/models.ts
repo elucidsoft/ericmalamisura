@@ -315,7 +315,7 @@ function pulse(): Cloud {
   const beat: [number, number][] = [
     [-1.3, 0.1], [-0.68, 0.1], [-0.48, 0.36], [-0.24, -0.5], [0.04, 0.82], [0.3, 0.1], [0.62, 0.1], [0.78, 0.34], [0.94, 0.1], [1.3, 0.1],
   ];
-  shape.stroke(beat, 0.14, 0.035, 0.5, true);
+  shape.stroke(beat, 0.14, 0.055, 0.5, true);
   shape.stroke([[0, -0.86], [0, -1.18]], -0.1, 0.11, 0.3);
   shape.stroke([[-0.6, -1.24], [0.6, -1.24]], -0.1, 0.09, 0.2);
   return shape.build();
@@ -385,25 +385,20 @@ function swarm(): Cloud {
 /** One function as a compiler's graph: a * b + c * d, the values flowing down. */
 function graph(): Cloud {
   const shape = new Shape(29);
-  const node = (x: number, y: number, tone: number, accent = false) =>
-    shape.plate((px, py) => Math.hypot(px - x, py - y) <= 0.36, [x - 0.36, x + 0.36, y - 0.36, y + 0.36], 0, 0.24, tone, accent);
-  const sign = (from: [number, number], to: [number, number]) => shape.stroke([from, to], 0.17, 0.045, 0.1);
-  const edge = (from: [number, number], to: [number, number]) => shape.stroke([from, to], 0, 0.02, 0.5, false, 1.3);
-  for (const side of [-1, 1]) {
-    const x = side * 0.95;
-    for (const half of [-0.45, 0.45]) {
-      shape.slab(x + half, 1.62, 0.5, 0.38, 0, 0.24, 0.9);
-      edge([x + half, 1.38], [x + half * 0.42, 0.6]);
-    }
-    node(x, 0.2, 0.93);
-    sign([x - 0.15, 0.35], [x + 0.15, 0.05]);
-    sign([x - 0.15, 0.05], [x + 0.15, 0.35]);
-    edge([x * 0.78, -0.12], [side * 0.36, -0.82]);
+  // Solid nodes and bare edges, the way anyone draws a graph: one way in, one out.
+  const nodes: [number, number][] = [[0, 1.6], [-1.15, 0.6], [1.15, 0.6], [-1.15, -0.65], [1.15, -0.65], [0, -1.65]];
+  const edges = [[0, 1], [0, 2], [1, 3], [2, 4], [1, 4], [3, 5], [4, 5]];
+  nodes.forEach(([x, y], i) => {
+    const end = i === 0 || i === nodes.length - 1;
+    shape.disc([x, y, 0.12], 0.3, [0, 0, 1], () => 0.1, end, 0.035);
+  });
+  for (const [from, to] of edges) {
+    const [[x0, y0], [x1, y1]] = [nodes[from], nodes[to]];
+    const long = Math.hypot(x1 - x0, y1 - y0);
+    const at = (k: number): [number, number] => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k];
+    // Stops short of both nodes, so that each stands alone, and points downward.
+    shape.stroke([at(0.42 / long), at(1 - 0.46 / long)], 0, 0.01, 0.5, false, 1.1);
   }
-  node(0, -1.1, 0.55, true);
-  sign([-0.18, -1.1], [0.18, -1.1]);
-  sign([0, -0.92], [0, -1.28]);
-  shape.stroke([[0, -1.5], [0, -2.06]], 0, 0.025, 0.5, false, 1.7);
   return shape.build();
 }
 

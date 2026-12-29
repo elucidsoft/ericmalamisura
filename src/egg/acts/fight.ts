@@ -201,7 +201,7 @@ export function fight(): Act {
       const cells = width < 600 ? 18 : 30;
       const full = Math.ceil(clamp(health) * cells);
       // On a narrow screen the controls run across the top, so the bar goes under them.
-      const barY = width < 600 ? show.top() + 40 : 58;
+      const barY = width < 1200 ? show.top() + 40 : 58;
       context.fillStyle = carbon.paper;
       context.fillRect(width / 2 - cells * 5.4 - 22, barY - 40, cells * 10.8 + 44, 56);
       stage.text(show.text('egg.health'), width / 2, barY - 24, 14, carbon.ink);

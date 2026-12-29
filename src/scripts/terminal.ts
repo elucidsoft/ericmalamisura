@@ -31,6 +31,17 @@ export function initTerminal(wakeRobot: () => void) {
     screen.appendChild(line);
     screen.scrollTop = screen.scrollHeight;
   };
+  /** An address on a line of its own, to follow. */
+  const link = (url: string) => {
+    const line = document.createElement('div');
+    line.className = 'term__out';
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.textContent = url;
+    line.appendChild(anchor);
+    screen.appendChild(line);
+    screen.scrollTop = screen.scrollHeight;
+  };
   /** A name and what goes with it, which wraps under itself and not under the name. */
   const row = (name: string, about: string, column: number) => {
     const line = document.createElement('div');
@@ -99,11 +110,11 @@ export function initTerminal(wakeRobot: () => void) {
       if (!project) return print(say('nosuch', { key: words.join(' ') }), 'err');
       if (!project.url) return print(say('nosite', { name: project.name, slug: project.slug }), 'err');
       window.open(project.url, '_blank', 'noopener');
-      print(project.url);
+      link(project.url);
     },
     contact: () => {
-      print(`${data.site}/contact/`);
-      print(data.github);
+      link(`${data.site}/contact/`);
+      link(data.github);
     },
     theme: ([want]) => {
       const editions: Record<string, Edition> = { light: 'day', dark: 'night' };
@@ -117,7 +128,7 @@ export function initTerminal(wakeRobot: () => void) {
     sudo: (args) => {
       if (args.join(' ').toLowerCase().includes('hire')) {
         print(say('sudo.yes'));
-        print(`${data.site}/contact/`);
+        link(`${data.site}/contact/`);
       } else {
         print(say('sudo.no'), 'err');
       }

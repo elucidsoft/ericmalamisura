@@ -60,7 +60,7 @@ const trailLd = {
           }
         </div>
         <figure class="needs-script">
-          <canvas class="ascii" data-model={project.model} tabindex="0" role="img" aria-label={t(`${key}.object`)}></canvas>
+          <canvas class="ascii" data-model={project.model} role="img" aria-label={t(`${key}.object`)}></canvas>
           <figcaption class="quiet">{t('stack.figure', { n: index + 1, what: t(`${key}.figure`) })}</figcaption>
         </figure>
       </header>
@@ -162,6 +162,12 @@ const trailLd = {
   dl {
     border: 2px solid var(--frame);
     background: var(--card);
+  }
+  @media (min-width: 801px) and (min-height: 600px) {
+    .grid > dl {
+      position: sticky;
+      top: 5.5rem;
+    }
   }
   dl div {
     padding: 0.9rem 1.2rem;

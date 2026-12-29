@@ -41,6 +41,7 @@ export function initContactForm() {
       say('');
       sent.classList.add('is-shown');
       sent.scrollIntoView({ block: 'nearest' });
+      sent.focus({ preventScroll: true });
     } catch {
       say('error');
     } finally {

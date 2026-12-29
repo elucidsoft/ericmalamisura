@@ -4,6 +4,7 @@
  */
 import './show.css';
 import { loadCloud } from '../ascii/cloud';
+import { motionOff } from '../ascii/motion';
 import { onFrame } from '../ascii/clock';
 import { robot } from '../ascii/models';
 import { assemble } from './acts/assemble';
@@ -51,11 +52,13 @@ export async function playShow(): Promise<void> {
   const opener = document.activeElement as HTMLElement | null;
   const robotButton = document.querySelector('[data-robot]')?.getBoundingClientRect();
   const onScreen = robotButton && robotButton.top < window.innerHeight && robotButton.bottom > 0;
+  const window0 = `${window.innerWidth}x${window.innerHeight}`;
 
   const root = element('div', 'show');
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-label', text('egg.stage'));
+  root.tabIndex = -1;
   const canvas = element('canvas', 'show__canvas');
   const bar = element('div', 'show__bar');
   const note = element('p', 'show__note');
@@ -92,7 +95,11 @@ export async function playShow(): Promise<void> {
     const node = element('button', 'show__button');
     node.type = 'button';
     node.textContent = text(key);
-    node.addEventListener('click', press);
+    node.addEventListener('click', (event) => {
+      // A click with the pointer leaves no focus behind for the space bar to press.
+      if (event.detail) node.blur();
+      press();
+    });
     return node;
   };
 
@@ -123,8 +130,14 @@ export async function playShow(): Promise<void> {
       const held = panel.contains(document.activeElement);
       panel.replaceChildren(...content);
       panel.hidden = !content.length;
-      // A button that was pressed and taken away leaves the keyboard on the controls.
-      if (held && !panel.contains(document.activeElement)) bar.querySelector('button')?.focus({ preventScroll: true });
+      // A button that was pressed and taken away leaves the keyboard on the stage, where a stray press does nothing.
+      if (held && !panel.contains(document.activeElement)) root.focus({ preventScroll: true });
+      // What a panel says is read out with the buttons that answer it.
+      const said = content.filter((node): node is HTMLElement => node instanceof HTMLElement && !(node instanceof HTMLButtonElement));
+      said.forEach((node, i) => (node.id = `show-said-${i}`));
+      for (const node of content) {
+        if (node instanceof HTMLButtonElement) node.setAttribute('aria-describedby', said.map((other) => other.id).join(' '));
+      }
     },
     button,
     top() {
@@ -155,7 +168,12 @@ export async function playShow(): Promise<void> {
       finishAct();
     };
 
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const calmed = () => calm.matches && act && tell('egg.told.play');
+    calm.addEventListener('change', calmed);
+
     const close = () => {
+      calm.removeEventListener('change', calmed);
       halt();
       stage.dispose();
       sound.close();
@@ -164,8 +182,11 @@ export async function playShow(): Promise<void> {
       restyle(document.documentElement, scroll);
       delete document.documentElement.dataset.show;
       window.removeEventListener('keydown', escape, true);
-      const back = opener && opener !== document.body ? opener : document.querySelector<HTMLElement>('[data-robot]');
+      // Focus goes back to what opened the show, and never to something out of sight.
+      const back = opener && opener !== document.body ? opener : onScreen ? document.querySelector<HTMLElement>('[data-robot]') : null;
       back?.focus({ preventScroll: true });
+      // A resized or turned window has laid the page out anew.
+      if (window0 !== `${window.innerWidth}x${window.innerHeight}`) back?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       closed();
     };
 
@@ -281,7 +302,7 @@ export async function playShow(): Promise<void> {
       done.focus({ preventScroll: true });
     }
 
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) tell('egg.told.play');
+    if (motionOff()) tell('egg.told.play');
     else play();
   });
 }

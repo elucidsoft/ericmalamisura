@@ -8,7 +8,7 @@ const lines = `// ${t('code.comment')}\n${ORI_SAMPLE}`.split('\n').map((line) =>
 
 <figure class="code">
   <figcaption>
-    <h4>{t('code.title')}</h4>
+    <h2>{t('code.title')}</h2>
     <p>{t('code.intro')}</p>
   </figcaption>
   <pre tabindex="0"><code>{lines.map(({ line, indent }) => <span style={`--indent:${indent}ch`}>{line.trimStart() || ' '}</span>)}</code></pre>
@@ -26,7 +26,7 @@ const lines = `// ${t('code.comment')}\n${ORI_SAMPLE}`.split('\n').map((line) =>
     padding: 1.2rem 1.3rem;
     border-bottom: 1px dashed var(--rule);
   }
-  h4 {
+  h2 {
     font-family: var(--display);
     font-weight: 700;
     font-size: 1.05rem;
@@ -39,7 +39,7 @@ const lines = `// ${t('code.comment')}\n${ORI_SAMPLE}`.split('\n').map((line) =>
   /* Sized so that the longest line of the code, 47 letters, fits without breaking. */
   pre {
     padding: 1.2rem 1.3rem;
-    font: 400 min(0.86rem, (100cqi - 2.6rem) / 29) / 1.6 var(--mono);
+    font: 400 clamp(0.76rem, (100cqi - 2.6rem) / 29, 0.86rem) / 1.6 var(--mono);
   }
   code span {
     display: block;
