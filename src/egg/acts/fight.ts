@@ -3,11 +3,15 @@
  * letter by letter. Left alone, the head fights on by itself: nobody can lose.
  */
 import { chip, type Letter } from '../letters';
-import { LENSES } from '../../ascii/headview';
 import { backdrop, place } from '../scene';
 import type { Act, Show } from '../show-types';
 import { clamp, spread } from './math';
 
+/** The two lenses of the glasses, in the head model's own space. */
+const LENSES = [
+  [-0.52, 0.05, 1.33],
+  [0.47, 0.03, 1.33],
+] as const;
 /** Shots that must strike home. */
 const STRIKES = 42;
 const IDLE = 3;
@@ -130,24 +134,32 @@ export function fight(): Act {
         const reach = bolt.gone * 4;
         const tip = at(Math.min(1, reach));
         const tail = at(clamp((bolt.gone - 0.6) * 2.5));
-        const typed = (glyph: string) => stage.sprite(glyph, `700 22px "IBM Plex Mono"`, 22, carbon.ribbon);
+        context.strokeStyle = carbon.ribbon;
+        context.lineWidth = 9;
+        context.globalAlpha = 0.3;
+        context.beginPath();
+        context.moveTo(tail.x, tail.y);
+        context.lineTo(tip.x, tip.y);
+        context.stroke();
+        context.globalAlpha = 1;
+        const beam = stage.sprite('=', `700 22px "IBM Plex Mono"`, 22, carbon.ribbon);
         const angle = Math.atan2(tip.y - tail.y, tip.x - tail.x);
         const length = Math.hypot(tip.x - tail.x, tip.y - tail.y);
-        // Characters strung from the lens to the mark, thinning on the way and flickering.
-        const step = Math.floor(t * 24) + bolt.lens;
-        for (let d = 0, i = 0; d < length; d += 13, i++) {
-          const size = 1.25 - 0.55 * (d / length);
-          stage.stamp(typed('=#=+'[(i + step) % 4]), tail.x + Math.cos(angle) * d, tail.y + Math.sin(angle) * d, angle, size);
-        }
-        if (bolt.gone < 0.6) {
-          stage.stamp(typed('@'), from.x, from.y, angle, 1.3);
-          // What it strikes throws off sparks.
-          for (let i = 0; reach >= 1 && i < 6; i++) {
-            const around = (i / 6) * Math.PI * 2 + step;
-            stage.stamp(typed(i % 2 ? '*' : '+'), bolt.x + Math.cos(around) * 22, bolt.y + Math.sin(around) * 22, around);
-          }
+        for (let d = 0; d < length; d += 12) {
+          stage.stamp(beam, tail.x + Math.cos(angle) * d, tail.y + Math.sin(angle) * d, angle);
         }
         stage.flat();
+        context.lineWidth = 3;
+        context.beginPath();
+        context.moveTo(tail.x, tail.y);
+        context.lineTo(tip.x, tip.y);
+        context.stroke();
+        if (bolt.gone < 0.6) {
+          context.fillStyle = carbon.ribbon;
+          context.beginPath();
+          context.arc(from.x, from.y, 7, 0, Math.PI * 2);
+          context.fill();
+        }
 
         // A thrown word can be shot out of the air.
         ammo = ammo.filter((shot) => {

@@ -3,7 +3,7 @@
  * page's content, and leaving at any moment puts everything back as it was.
  */
 import './show.css';
-import { joinClouds, loadCloud } from '../ascii/cloud';
+import { loadCloud } from '../ascii/cloud';
 import { motionOff } from '../ascii/motion';
 import { onFrame } from '../ascii/clock';
 import { robot } from '../ascii/models';
@@ -51,8 +51,7 @@ export async function playShow(): Promise<void> {
   const text: Show['text'] = (key, slots = {}) =>
     (lines[key] ?? '').replace(/\{([a-z]+)\}/g, (whole, name) => String(slots[name] ?? whole));
 
-  // The giant head is typed over several times the cells, so it takes every point.
-  const headCloud = joinClouds(...(await Promise.all([loadCloud('/head.bin'), loadCloud('/head-more.bin')])));
+  const headCloud = await loadCloud('/head.bin');
   await document.fonts.load('700 16px "IBM Plex Mono"');
 
   const opener = document.activeElement as HTMLElement | null;
@@ -124,8 +123,8 @@ export async function playShow(): Promise<void> {
     planks: [],
     pile: new Pile(),
     mech: new Mech(),
-    head: new Figure(headCloud, 4.25, 'portrait'),
-    robot: new Figure(robot(), 3.5, 'drawing'),
+    head: new Figure(headCloud, 4.25, true),
+    robot: new Figure(robot(), 3.5),
     from: onScreen
       ? { x: robotButton.left + robotButton.width / 2, y: robotButton.top + robotButton.height / 2 }
       : { x: stage.width - 50, y: stage.height - 40 },

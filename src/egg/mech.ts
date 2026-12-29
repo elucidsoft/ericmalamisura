@@ -9,8 +9,6 @@ export interface Spot {
   y: number;
   depth: number;
   front: boolean;
-  /** Turned to the viewer rather than seen edge on. */
-  square: boolean;
   accent: boolean;
 }
 
@@ -38,7 +36,7 @@ function skin(spacing: number) {
     ny: cloud.normal[i * 3 + 1],
     nz: cloud.normal[i * 3 + 2],
     accent: cloud.accent[i] === 1,
-    dark: cloud.tone[i] < 0.2 && cloud.accent[i] !== 1,
+    dark: cloud.tone[i] < 0.2,
   }));
 }
 
@@ -86,14 +84,12 @@ export class Mech {
     const pz = p.z + arm * Math.cos(this.time * 3) * 0.3;
     const z = g * px + h * py + k * pz;
     const near = 9 / (9 - z);
-    const facing = g * p.nx + h * p.ny + k * p.nz;
     const tremble = this.shake ? (Math.sin(i * 12.9 + this.time * 90) * this.shake * 14) : 0;
     return {
       x: this.x + (a * px + b * py + c * pz) * near * this.scale + tremble,
       y: this.y - (d * px + e * py + f * pz) * near * this.scale,
       depth: z,
-      front: facing > -0.1 && !p.dark,
-      square: facing > 0.55,
+      front: g * p.nx + h * p.ny + k * p.nz > -0.1 && !p.dark,
       accent: p.accent,
     };
   }
@@ -119,7 +115,7 @@ export class Mech {
 
   /** Move each letter to its point, and draw them: the far side first and dim. */
   draw(stage: Stage, place = true, ready: (i: number) => boolean = () => true): void {
-    const size = Math.round(Math.max(8, Math.min(22, this.scale * 0.095)));
+    const size = Math.round(Math.max(8, Math.min(24, this.scale * 0.11)));
     const font = `700 ${size}px ${MONO}`;
     const { ink, pencil, ribbon } = stage.carbon;
     for (const front of [false, true]) {
@@ -134,7 +130,7 @@ export class Mech {
           letter.y = spot.y;
           letter.angle = 0;
         }
-        const colour = spot.accent ? ribbon : front && spot.square ? ink : pencil;
+        const colour = spot.accent ? ribbon : front ? ink : pencil;
         stage.stamp(stage.sprite(letter.glyph, font, size, colour), letter.x, letter.y, letter.angle);
       }
     }

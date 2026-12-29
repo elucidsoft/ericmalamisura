@@ -92,11 +92,11 @@ export function rotation(yaw: number, pitch: number, roll: number): number[] {
  * The furthest a cloud is drawn from the middle of the picture, across and up
  * or down, in model units, at this tilt and seen from every side.
  */
-export function reach({ count, position }: Pick<Cloud, 'count' | 'position'>, pitch: number, distance: number, from = 0, to = (15 * Math.PI) / 8) {
+export function reach({ count, position }: Cloud, pitch: number, distance: number) {
   let across = 0;
   let up = 0;
   for (let turn = 0; turn < 16; turn++) {
-    const [a, b, c, d, e, f, g, h, i] = rotation(from + ((to - from) * turn) / 15, pitch, 0);
+    const [a, b, c, d, e, f, g, h, i] = rotation((turn * Math.PI) / 8, pitch, 0);
     for (let k = 0; k < count * 3; k += 3) {
       const px = position[k];
       const py = position[k + 1];
@@ -237,12 +237,11 @@ export function fillGaps(grid: Grid): void {
 }
 
 /**
- * `soft` blends a cell with its neighbours first, which quiets the speckle of
- * single points. `reach` is how far around a cell its surroundings go, `darker`
- * and `lighter` how hard it is pushed away from them, and `stretch` how the
- * whole range is widened about `middle`.
+ * How far around a cell its surroundings reach, how hard a cell is pushed darker
+ * or lighter than them, and how the whole range is widened. Lightening is the
+ * weaker push: a light halo along a dark edge reads as a white line.
  */
-const RELIEF = { soft: 0.5, reach: 5, darker: 0.8, lighter: 0.55, stretch: 1.28, middle: 0.48 };
+const RELIEF = { reach: 5, darker: 1.2, lighter: 0.3, stretch: 1.2, middle: 0.4 };
 
 /**
  * Bring out features: move each cell away from the mean of its surroundings,
@@ -266,27 +265,26 @@ export function relieve(grid: Grid): void {
       counts[at] = counts[at - wide] + count;
     }
   }
-  /** The mean of the filled cells within `reach` of one. */
-  const around = (row: number, col: number, reach: number) => {
+  const { reach, darker, lighter, stretch, middle } = RELIEF;
+  for (let row = 0; row < rows; row++) {
     const top = Math.max(0, row - reach) * wide;
     const bottom = (Math.min(rows - 1, row + reach) + 1) * wide;
-    const left = Math.max(0, col - reach);
-    const right = Math.min(cols - 1, col + reach) + 1;
-    const total = sums[bottom + right] - sums[top + right] - sums[bottom + left] + sums[top + left];
-    return total / (counts[bottom + right] - counts[top + right] - counts[bottom + left] + counts[top + left]);
-  };
-  const { soft, reach, darker, lighter, stretch, middle } = RELIEF;
-  for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const cell = row * cols + col;
       if (!hits[cell]) continue;
-      const value = (light[cell] / hits[cell]) * (1 - soft) + around(row, col, 1) * soft;
-      const apart = value - around(row, col, reach);
+      const left = Math.max(0, col - reach);
+      const right = Math.min(cols - 1, col + reach) + 1;
+      const total = sums[bottom + right] - sums[top + right] - sums[bottom + left] + sums[top + left];
+      const seen = counts[bottom + right] - counts[top + right] - counts[bottom + left] + counts[top + left];
+      const value = light[cell] / hits[cell];
+      const apart = value - total / seen;
       const raised = middle + (value + apart * (apart < 0 ? darker : lighter) - middle) * stretch;
       light[cell] = Math.max(0, Math.min(1, raised)) * hits[cell];
     }
   }
 }
+
+const RAMP = " .'`:-~=+*cxoX%#&@";
 
 export interface Rows {
   plain: string[];
@@ -294,19 +292,69 @@ export interface Rows {
 }
 
 /**
- * How a face is typed, on paper and on a dark ground. The characters run from
- * blank to solid in even steps, so that a change of tone reads as a change of
- * tone and not as noise, and the strength of the ink follows it as well.
- * `high` is the tone printed lightest, `floor` the faintest character any part
- * of the head is given: dark hair on a dark ground would otherwise be nothing.
+ * Read the grid as text. On paper a dark surface needs a dense character; on a
+ * dark ground the light surface does. `dark` says which.
  */
-const FACE_RAMP = ' .:-=+*#%@';
-const PORTRAIT = {
-  low: 0.03,
-  steps: 3,
-  day: { high: 0.68, gamma: 1.25, floor: 0, faint: 0.45, curve: 1.4 },
-  night: { high: 0.75, gamma: 1.2, floor: 0.22, faint: 0.42, curve: 1.2 },
-};
+export function toRows(grid: Grid, dark: boolean, upTo = grid.rows): Rows {
+  const { cols, rows, depth, light, hits, accent } = grid;
+  const plain: string[] = [];
+  const marked: string[] = [];
+  const last = RAMP.length - 1;
+  const at = (col: number, row: number) =>
+    col < 0 || row < 0 || col >= cols || row >= rows ? -Infinity : depth[row * cols + col];
+
+  for (let row = 0; row < Math.min(rows, upTo); row++) {
+    let line = '';
+    let mark = '';
+    for (let col = 0; col < cols; col++) {
+      const cell = row * cols + col;
+      if (!hits[cell]) {
+        line += ' ';
+        mark += ' ';
+        continue;
+      }
+      const value = Math.max(0, Math.min(1, light[cell] / hits[cell]));
+      // On paper even the brightest surface keeps some ink, so that it reads as a surface.
+      const curved = dark
+        ? Math.max(0, Math.min(1, (value - 0.08) / 0.92))
+        : 0.2 + 0.8 * Math.max(0, Math.min(1, (0.94 - value) / 0.78));
+      let glyph = RAMP[1 + Math.round(curved * (last - 1))];
+
+      // Draw the outline where the surface ends or drops away.
+      if (curved < 0.42) {
+        const z = depth[cell];
+        const drop = (other: number) => z - other > 0.34;
+        const left = drop(at(col - 1, row));
+        const right = drop(at(col + 1, row));
+        const up = drop(at(col, row - 1));
+        const down = drop(at(col, row + 1));
+        if ((left && up) || (right && down)) glyph = '/';
+        else if ((right && up) || (left && down)) glyph = '\\';
+        else if (left || right) glyph = '|';
+        else if (up) glyph = '-';
+        else if (down) glyph = '_';
+      }
+
+      if (accent[cell] * 2 > hits[cell]) {
+        line += ' ';
+        mark += glyph;
+      } else {
+        line += glyph;
+        mark += ' ';
+      }
+    }
+    plain.push(line);
+    marked.push(mark);
+  }
+  return { plain, accent: marked };
+}
+
+/**
+ * How a face is typed. Dense characters look much alike at a small size, so the
+ * strength of the ink follows the tone as well as the choice of character.
+ * `low` and `high` are the tones printed darkest and lightest.
+ */
+const PORTRAIT = { low: 0.03, high: 0.78, gamma: 0.85, floor: 0.2, faint: 0.3, curve: 1.15, steps: 6 };
 
 /** The characters that are printed at one strength of ink. */
 export interface Layer {
@@ -314,36 +362,30 @@ export interface Layer {
   lines: string[];
 }
 
-export interface Portrait {
-  layers: Layer[];
-  /** How much ink each cell takes, from none to 255, for what is laid under the characters. */
-  tones: Uint8ClampedArray;
-}
-
 /** Read the grid as a face: one layer of text for each strength of ink. */
-export function toPortrait(grid: Grid, dark: boolean, upTo = grid.rows): Portrait {
+export function toPortrait(grid: Grid, dark: boolean, upTo = grid.rows): Layer[] {
   const { cols, rows, light, hits } = grid;
-  const { low, steps } = PORTRAIT;
-  const { high, gamma, floor, faint, curve } = dark ? PORTRAIT.night : PORTRAIT.day;
-  const last = FACE_RAMP.length - 1;
+  const { low, high, gamma, floor, faint, curve, steps } = PORTRAIT;
+  const last = RAMP.length - 1;
   const layers: Layer[] = Array.from({ length: steps }, (_, step) => ({ strength: faint + ((1 - faint) * step) / (steps - 1), lines: [] }));
-  const tones = new Uint8ClampedArray(cols * rows);
   for (let row = 0; row < Math.min(rows, upTo); row++) {
     const lines = new Array<string>(steps).fill('');
     for (let col = 0; col < cols; col++) {
       const cell = row * cols + col;
-      if (!hits[cell]) continue;
-      const tone = Math.max(0, Math.min(1, (light[cell] / hits[cell] - low) / (high - low)));
-      // Paper takes ink where a thing is dark; a dark ground takes it where a thing is light.
-      const dense = dark ? tone : 1 - tone;
-      const weight = dense ** curve;
-      tones[cell] = weight * 255;
-      const on = Math.round(weight * (steps - 1));
-      lines[on] = lines[on].padEnd(col) + FACE_RAMP[Math.round((floor + (1 - floor) * dense ** gamma) * last)];
+      let glyph = ' ';
+      let on = -1;
+      if (hits[cell]) {
+        const tone = Math.max(0, Math.min(1, (light[cell] / hits[cell] - low) / (high - low)));
+        // Paper takes ink where a thing is dark; a dark ground takes it where a thing is light.
+        const dense = dark ? tone : 1 - tone;
+        glyph = RAMP[1 + Math.round((floor + (1 - floor) * dense ** gamma) * (last - 1))];
+        on = Math.round(dense ** curve * (steps - 1));
+      }
+      for (let step = 0; step < steps; step++) lines[step] += step === on ? glyph : ' ';
     }
     lines.forEach((line, step) => layers[step].lines.push(line));
   }
-  return { layers, tones };
+  return layers;
 }
 
 const FACE = ' .:-+*#@';

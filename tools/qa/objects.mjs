@@ -1,6 +1,6 @@
 /**
- * Every project drawing on the home page, at its resting pose, at the far end
- * of its sway and as far as a hand can turn it, one picture each. Fails if a drawing touches the edge of its
+ * Every project drawing on the home page, at its resting pose and at the far
+ * end of its sway, one picture each. Fails if a drawing touches the edge of its
  * canvas at any turn or tilt a visitor can give it.
  *   node tools/qa/objects.mjs URL OUTDIR [--night]
  */
@@ -9,7 +9,7 @@ import { openBrowser, pose, settled } from './browser.mjs';
 
 const [url, out, ...flags] = process.argv.slice(2);
 const night = flags.includes('--night');
-const POSES = [0, -0.28, 0.6];
+const POSES = [0.25, -0.25, 0.75];
 
 /** The sides of the canvas that have ink on them. */
 function touched(canvas) {
@@ -38,12 +38,12 @@ try {
     await canvas.scrollIntoView();
     await page.waitForFunction((sel) => document.querySelector(sel).dataset.pose, { polling: 'raf' }, selector);
     for (const [i, yaw] of POSES.entries()) {
-      await pose(page, selector, yaw, 0);
+      await pose(page, selector, yaw, 0.18);
       await canvas.screenshot({ path: `${out}/${model}-${i}.png` });
     }
-    for (const pitch of [-0.6, 0, 0.6]) {
-      // A hand stops a drawing this far either side of its resting pose.
-      for (const yaw of [-0.6, -0.45, -0.3, -0.15, 0, 0.15, 0.3, 0.45, 0.6]) {
+    for (const pitch of [-0.6, 0.18, 0.6]) {
+      for (let turn = 0; turn < 8; turn++) {
+        const yaw = (turn * Math.PI) / 4 + 0.01;
         await pose(page, selector, yaw, pitch);
         const edges = await page.$eval(selector, touched);
         if (edges.length) clipped.push(`${model} touches the ${edges.join(' and ')} at yaw ${yaw.toFixed(2)}, pitch ${pitch}`);

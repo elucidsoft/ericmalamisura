@@ -213,7 +213,7 @@ await check('a drawing dragged hard never turns edge on', async (page) => {
     await settled(page);
     const turned = Number(await page.$eval('canvas[data-model]', (node) => node.dataset.pose));
     await page.mouse.up();
-    assert.ok(Math.abs(turned) <= 0.61, `turned to ${turned}`);
+    assert.ok(Math.abs(turned - 0.25) <= 0.81, `turned to ${turned}`);
   }
 });
 

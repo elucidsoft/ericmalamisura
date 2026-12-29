@@ -9,14 +9,13 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
 import { parseCloud } from '../../src/ascii/cloud.ts';
-import { HEAD_VIEW } from '../../src/ascii/headview.ts';
 import { clearGrid, createGrid, draw, fillGaps, relieve, toPortrait } from '../../src/ascii/raster.ts';
 
 const FILE = process.env.HEAD_FILE ?? resolve(import.meta.dirname, '../../public/head.bin');
 /** The size of the canvas and of a character on a wide window and on a phone. */
 const SIZES = [
-  { width: 578, height: 702, cell: HEAD_VIEW.most },
-  { width: 390, height: 460, cell: HEAD_VIEW.least },
+  { width: 578, height: 702, cell: 7 },
+  { width: 390, height: 460, cell: 5.6 },
 ];
 const ANGLES = 360;
 const RAMP = " .'`:-~=+*cxoX%#&@";
@@ -30,14 +29,14 @@ function turn(see) {
     const cellWidth = cell * 0.6;
     const cellHeight = cell * 1.02;
     const grid = createGrid(Math.ceil(width / cellWidth), Math.ceil(height / cellHeight));
-    const unit = height / HEAD_VIEW.units;
+    const unit = height / 4.25;
     for (let step = 0; step < ANGLES; step++) {
       const yaw = (step / ANGLES) * 2 * Math.PI;
       clearGrid(grid);
       draw(grid, cloud, { yaw, pitch: 0, roll: 0, x: grid.cols / 2, y: grid.rows / 2, scaleX: unit / cellWidth, scaleY: unit / cellHeight, distance: 9 });
       fillGaps(grid);
       relieve(grid);
-      see(grid, toPortrait(grid, false).layers);
+      see(grid, toPortrait(grid, false));
     }
   }
 }

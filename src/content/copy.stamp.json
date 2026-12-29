@@ -1,7 +1,7 @@
 {
   "model": "claude-haiku-5-5",
   "effort": "max",
-  "text": "f513cc1aa3c1d2ff93b7a70ab90b11d5591e6d8d33431f30c9d2688c3c43ec27",
+  "text": "05bc9e2f2793d727dab6cffa8e215c43e0410b80dfc9f2de5a4794d013784e2e",
   "briefs": {
     "meta.home.title": "10fe360230af7c7002b8522175c0ed9b53dab19a4f3940487137bacaeef4f9dd",
     "meta.home.desc": "16c3ab3b91ce2b6417e58f718891f1567357748832e06b18235a4c0278cc9a92",
@@ -50,7 +50,7 @@
     "p.ori-lang.role": "82369a96de77f8ab69930549505a982024ce25b611b45b237883dcb5fef6137c",
     "p.ori-lang.status": "e32b7849b35ee8c2c8290c690d0daae9266cfd2b930df873f2c9346b66f952c0",
     "p.ori-lang.meta": "e560e937332066f5bd7d2b559cbd8652ac70fdc473c92bceabb5b244e02899cf",
-    "p.ori-lang.object": "47af782a93f85324fdda10a2437d07e289c548ce34b6685c402fdf0da5250be8",
+    "p.ori-lang.object": "06f571d4de9994f84d3273e0fa047ddf51d200f174025738d9aff2d980c35ed9",
     "code.title": "81d9895ac63ff00a979742253f750785efec8c060457df72c10f176d706d61a8",
     "code.intro": "37f5e37a7b98ebab59abfe3a15434a98e2d97f7e56328c7ffaf7686f81066553",
     "code.comment": "72725190d017c8f9f252ca091a61b86f8f13ec07fd2fbc8a0457926dc4f8b893",
