@@ -11,14 +11,20 @@ import { SETS, WRITER, briefHash, fault, hash } from './rules.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const AT_ONCE = 4;
+// A whole page in one call can outrun what a reply may hold.
+const BATCH = 8;
 
 const VOICE = `You write every word on Eric Malamisura's portfolio website.
-Write plain, specific, confident English in sentence case. Short sentences. Active voice. American spelling.
+Write plain, specific, confident English in sentence case. Active voice. American spelling. Use the serial comma and hyphenate compound modifiers.
+Write the way an experienced engineer explains their own work: where the facts give a reason or a trade-off, say it, joining the sentences with because, so, or which.
+Vary sentence length. Never write a paragraph as a row of short one-fact sentences. No slogans and no closing flourishes.
+Never supply a reason, a trade-off, a mechanic or a feature of your own: what the facts do not give is not said.
+Never set 'my project' beside a project's name. Do not explain basic technical terms to the reader. Do not use contractions, except where the robot or the terminal is speaking.
 No marketing filler and no hype words. No em dashes, en dashes, middle dots or arrows. Exclamation marks only for a joke.
 Use only the facts you are given. Never invent numbers, awards, users or claims.
 Eric has been a software developer for 30 years. He uses AI to speed that work up; the design, the judgment and the standards are his. Say so only where an item asks, never as an extra clause on another line.
 State the number of years only where an item asks for it; never use it, or anything else about him, to fill a line.
-Use 'my' for what is his, such as a project or a company, not in front of every noun.
+Use 'my' for what is his, such as a project or a company, and never in front of the parts of a product: write 'the public API', not 'my public API'.
 His compiler, and the programming language it replaced, are both called Ori. Never write OriLang.
 Never write anything that could read as though the AI does the engineering for him or he does not understand his own code.
 Write in the first person on the pages, unless an item asks for the third person; descriptions for search engines and screen readers are third person.
@@ -56,8 +62,12 @@ function ask(prompt, schema) {
   });
 }
 
-async function writeGroup(name, group, keys) {
-  const accepted = {};
+async function writeGroup(name, group, keys, accepted) {
+  for (let at = 0; at < keys.length; at += BATCH) await writeBatch(name, group, keys.slice(at, at + BATCH), accepted);
+}
+
+/** Have these items written and add them to what is accepted so far. */
+async function writeBatch(name, group, keys, accepted) {
   let open = keys;
   let complaint = '';
   for (let round = 0; round < 4 && open.length; round++) {
@@ -83,8 +93,7 @@ async function writeGroup(name, group, keys) {
     });
     complaint = `\nYour last attempt had these problems, fix them:\n${problems.join('\n')}`;
   }
-  if (open.length) throw new Error(`${name}: could not get acceptable text for ${open.join(', ')}`);
-  return accepted;
+  if (open.length) throw new Error(`${name}: could not get acceptable text for ${open.join(', ')}${complaint}`);
 }
 
 const read = (path, fallback) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : fallback);
@@ -130,17 +139,18 @@ for (const set of SETS) {
   const worker = async () => {
     while (next < jobs.length) {
       const { name, group, keys } = jobs[next++];
+      const written = {};
       try {
-        const written = await writeGroup(name, group, keys);
-        for (const [key, value] of Object.entries(written)) {
-          text[key] = value;
-          stamp.briefs[key] = briefHash(group, group.items[key]);
-        }
-        save();
-        console.log(`${name}: ${keys.length} written`);
+        await writeGroup(name, group, keys, written);
       } catch (error) {
         failures.push(error.message);
       }
+      for (const [key, value] of Object.entries(written)) {
+        text[key] = value;
+        stamp.briefs[key] = briefHash(group, group.items[key]);
+      }
+      save();
+      console.log(`${name}: ${Object.keys(written).length} of ${keys.length} written`);
     }
   };
   await Promise.all(Array.from({ length: AT_ONCE }, worker));

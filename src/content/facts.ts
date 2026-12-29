@@ -10,6 +10,8 @@ export const PERSON = {
   lastName: 'Malamisura',
   github: 'https://github.com/elucidsoft',
   githubHandle: 'elucidsoft',
+  /** Where the source of the current open source work is kept. */
+  workHandle: 'upstat-io',
 } as const;
 
 export const COMPANY = {

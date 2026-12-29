@@ -42,6 +42,7 @@ const contactLd = {
       <aside>
         <h2>{t('form.other')}</h2>
         <p><a href={PERSON.github} rel="me noopener" target="_blank">{NAMES.github}: {PERSON.githubHandle}</a></p>
+        <p><a href={`https://github.com/${PERSON.workHandle}`} rel="noopener" target="_blank">{NAMES.github}: {PERSON.workHandle}</a></p>
         <p class="quiet">{t('form.support')}</p>
         <ul class="contact__products">
           {PROJECTS.filter((p) => p.layer === 'products' && p.url).map((p) => <li><a href={p.url} rel="noopener" target="_blank">{p.name}</a></li>)}

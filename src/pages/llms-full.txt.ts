@@ -18,7 +18,6 @@ export const GET: APIRoute = () => {
         ...(p.stack.length ? [`- ${t('label.stack')}: ${p.stack.join(', ')}`] : []),
       ].join('\n'),
       list(`${key}.body`).join('\n\n'),
-      list(`${key}.point`).map((point) => `- ${point}`).join('\n'),
     ].join('\n\n');
   });
 

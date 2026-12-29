@@ -6,7 +6,7 @@ import { PROJECTS, STILL_TO_COME } from '../content/work';
 /** /llms.txt: a short index for language models, in the llms.txt layout. */
 export const GET: APIRoute = () => {
   const projects = PROJECTS.map(
-    (p) => `- [${p.name}](${SITE_URL}/work/${p.slug}/): ${t(`p.${p.slug}.category`)}. ${t(`p.${p.slug}.summary`)}`,
+    (p) => `- [${p.name}](${SITE_URL}/work/${p.slug}/): ${t(`p.${p.slug}.summary`)}`,
   );
   const links: [string, string, string][] = [
     [COMPANY.name, COMPANY.url, 'llms.company'],

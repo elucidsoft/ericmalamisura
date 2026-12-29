@@ -61,7 +61,7 @@ const trailLd = {
         </div>
         <figure class="needs-script">
           <canvas class="ascii" data-model={project.model} role="img" aria-label={t(`${key}.object`)}></canvas>
-          <figcaption class="quiet">{t('stack.figure', { n: index + 1, what: t(`${key}.figure`) })}</figcaption>
+          <figcaption class="quiet">{t('stack.figure', { n: 1, what: t(`${key}.figure`) })}</figcaption>
         </figure>
       </header>
 
@@ -69,10 +69,6 @@ const trailLd = {
         <div class="body">
           {list(`${key}.body`).map((paragraph) => <p>{paragraph}</p>)}
           {project.bench && <Bench bench={project.bench} />}
-          <h2>{t('page.points')}</h2>
-          <ul>
-            {list(`${key}.point`).map((point) => <li>{point}</li>)}
-          </ul>
           {project.sample && <CodeSample />}
         </div>
         <dl>
@@ -148,17 +144,6 @@ const trailLd = {
     max-width: 66ch;
     margin-bottom: 1.3rem;
   }
-  h2 {
-    font-size: 1.3rem;
-    margin-block: 2.5rem 0.8rem;
-  }
-  ul {
-    list-style: none;
-  }
-  li {
-    padding-block: 0.8rem;
-    border-bottom: 1px dashed var(--rule);
-  }
   dl {
     border: 2px solid var(--frame);
     background: var(--card);
@@ -198,7 +183,7 @@ const trailLd = {
     text-decoration: underline;
   }
   .pager > a:nth-child(2) {
-    text-decoration: underline;
+    text-decoration: underline 2px var(--ribbon);
   }
   .pager a span {
     display: block;

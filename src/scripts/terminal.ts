@@ -8,7 +8,7 @@ interface Data {
   name: string;
   github: string;
   site: string;
-  role: string;
+  about: string;
   text: Record<string, string>;
   projects: { slug: string; name: string; url?: string; status: string; tagline: string }[];
 }
@@ -95,7 +95,7 @@ export function initTerminal(wakeRobot: () => void) {
         row(name, say(`cmd.${name}`), 10);
       }
     },
-    about: () => print(`${data.name}. ${data.role}.`),
+    about: () => print(data.about),
     work,
     ls: work,
     open: (words) => {

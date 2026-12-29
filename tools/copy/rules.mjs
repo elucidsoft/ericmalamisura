@@ -26,6 +26,9 @@ const BANNED = /\b(cutting[- ]edge|passionate|leverag\w+|seamless\w*|robust|elev
 const BRITISH =
   /\b\w*(colour|behaviour|favour|honour|neighbour|catalogue)\w*\b|\b\w*(organis|recognis|initialis|serialis|customis|visualis|synchronis|prioritis|specialis|summaris|optimis)(e|ed|es|er|ing|ation|ations)\b|\b(centred?|centres|licence|programmes?|travelled|modelled|modelling|cancelled|grey|metres?|defence|whilst|amongst|artefacts?|judgement)\b/i;
 
+// A description has to say something of its own, and not repeat its brief.
+const FILLER = /\b(project page|an overview of|its features|most telling|my project)\b/i;
+
 /** Why a written string does not satisfy its brief, or null. */
 export function fault(item, text) {
   if (typeof text !== 'string' || !text.trim()) return 'is empty';
@@ -33,9 +36,16 @@ export function fault(item, text) {
   if (/[—–·→←]/.test(text)) return 'uses a dash, middle dot or arrow as punctuation';
   if (BANNED.test(text)) return `uses the worn-out word "${text.match(BANNED)[0]}"`;
   if (item.stop === false && /\.$/.test(text)) return 'ends with a full stop, and this is a label';
+  if (item.stop === true && !/[.!?]$/.test(text)) return 'must end with a full stop, being a sentence';
+  if (item.opens && !text.startsWith(item.opens)) return `must start with "${item.opens}"`;
+  if (item.opens && /^\s*[A-Z][a-z]|^\s*A /.test(text.slice(item.opens.length))) return `goes on in lower case after "${item.opens}"`;
+  if (FILLER.test(text)) return `is filler ("${text.match(FILLER)[0]}"), say what the thing is and does`;
   if (BRITISH.test(text)) return `uses the British spelling "${text.match(BRITISH)[0]}", write it the American way`;
   // His years are a fact to state where asked, never something to fill a line with.
   if (/\b(30|thirty)[- ]years?\b/i.test(text) && !/\b30\b/.test(item.say)) return 'states his years of experience, which this item does not ask for';
+  for (const phrase of item.has ?? []) {
+    if (!text.includes(phrase)) return `must say "${phrase}"`;
+  }
   for (const slot of item.say.match(/\{[a-z]+\}/g) ?? []) {
     if (!text.includes(slot)) return `must contain ${slot} exactly`;
   }

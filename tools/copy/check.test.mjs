@@ -75,3 +75,20 @@ test('British spellings are refused, and American words that look like them are 
     assert.equal(fault({ say: 'x', max: 60 }, line), null, line);
   }
 });
+
+test('a description that does not open as asked, or is filler, is refused', () => {
+  const meta = () => ({ say: 'describe the page', max: 120 });
+  const drawing = { say: 'describe it', max: 90, opens: 'Drawing in text characters:' };
+  assert.equal(fault(drawing, 'Drawing in text characters: a stopwatch.'), null);
+  assert.match(fault(drawing, 'A stopwatch drawn in characters.'), /must start with/);
+  assert.match(fault(drawing, 'Drawing in text characters: A stopwatch.'), /lower case/);
+  const sentence = { say: 'say it', max: 90, stop: true };
+  assert.match(fault(sentence, 'I build compilers'), /full stop/);
+  assert.match(fault(meta(), 'My project, Ori, is a compiler.'), /filler/);
+  const required = { say: 'give the figure', max: 90, has: ['four times'] };
+  assert.equal(fault(required, 'It takes four times as long'), null);
+  assert.match(fault(required, 'It takes much longer'), /must say "four times"/);
+  assert.match(fault(meta(), 'Project page for Heliograph, a game engine.'), /filler/);
+  assert.match(fault(meta(), 'Heliograph, with an overview of its features.'), /filler/);
+  assert.equal(fault(meta(), 'Heliograph carries path tracing onto Godot 4.8.'), null);
+});

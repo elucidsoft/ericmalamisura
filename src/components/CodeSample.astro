@@ -12,7 +12,6 @@ const lines = `// ${t('code.comment')}\n${ORI_SAMPLE}`.split('\n').map((line) =>
     <p>{t('code.intro')}</p>
   </figcaption>
   <pre tabindex="0"><code>{lines.map(({ line, indent }) => <span style={`--indent:${indent}ch`}>{line.trimStart() || ' '}</span>)}</code></pre>
-  <p class="code__verdict">{t('code.verdict')}</p>
   <p class="code__note quiet">{t('code.provenance')} <a href="https://ori-lang.com/old-ori/" target="_blank" rel="noopener">{t('code.link')}</a></p>
 </figure>
 
@@ -48,14 +47,8 @@ const lines = `// ${t('code.comment')}\n${ORI_SAMPLE}`.split('\n').map((line) =>
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  .code__verdict {
-    padding: 0.5rem 1.3rem;
-    border-block: 1px dashed var(--rule);
-    font-family: var(--mono);
-    font-weight: 600;
-    font-size: 0.86rem;
-  }
   .code__note {
+    border-top: 1px dashed var(--rule);
     padding: 0.7rem 1.3rem;
     font-size: 0.92rem;
   }

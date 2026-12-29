@@ -30,7 +30,7 @@ export interface Project {
 const PUBLIC: Project[] = [
   {
     slug: 'cloudlayer-io', name: 'cloudlayer.io', layer: 'products', model: 'cloud', from: 2020,
-    stack: ['TypeScript', 'Bun', 'BullMQ', 'Redis', 'Chromium'], url: 'https://cloudlayer.io',
+    stack: ['TypeScript', 'Bun', 'BullMQ', 'Redis', 'Chromium', 'Svelte', 'WarpKit'], url: 'https://cloudlayer.io',
   },
   {
     slug: 'upstat-io', name: 'Upstat', layer: 'products', model: 'pulse', from: 2022,
@@ -42,7 +42,7 @@ const PUBLIC: Project[] = [
   },
   {
     slug: 'warpkit', name: 'WarpKit', layer: 'frameworks', model: 'states', from: 2026,
-    stack: ['Svelte 5', 'TypeScript', 'WebSockets', 'StandardSchema'], url: 'https://warpkit.org',
+    stack: ['Svelte 5', 'TypeScript', 'WebSockets', 'Standard Schema'], url: 'https://warpkit.org',
     source: 'https://github.com/upstat-io/warpkit',
   },
   {
