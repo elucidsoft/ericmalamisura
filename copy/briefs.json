@@ -282,6 +282,11 @@
         "say": "Link text: how it was measured",
         "max": 30,
         "stop": false
+      },
+      "code.github": {
+        "say": "Link text after that note: Read it on GitHub",
+        "max": 30,
+        "stop": false
       }
     }
   },
@@ -341,6 +346,19 @@
         "say": "Caption under the drawing: name only what is drawn (a terminal window with a large prompt), never how it is drawn, two to six words, no full stop",
         "max": 36,
         "stop": false
+      },
+      "p.ori-term.code.title": {
+        "say": "Heading: a Lua plugin that jumps to a pane needing an answer. Word it so that nobody can read the pane as being inside the plugin",
+        "max": 60,
+        "stop": false
+      },
+      "p.ori-term.code.intro": {
+        "say": "One or two plain sentences on the code below: plugins are written in Lua, and this part of an example one notes panes that notify or ring and adds a command that jumps to the one waiting longest",
+        "max": 230
+      },
+      "p.ori-term.code.provenance": {
+        "say": "Note under the code, one short sentence: it is trimmed from an example plugin in the public repository",
+        "max": 120
       }
     }
   },
@@ -400,6 +418,19 @@
         "say": "Caption under the drawing: name only what is drawn (a cloud with an arrow down to a page marked PDF), never how it is drawn, two to six words, no full stop",
         "max": 36,
         "stop": false
+      },
+      "p.cloudlayer-io.code.title": {
+        "say": "Heading over a short piece of code: a URL turned into a PDF with the JavaScript SDK",
+        "max": 60,
+        "stop": false
+      },
+      "p.cloudlayer-io.code.intro": {
+        "say": "One or two plain sentences on the code below: the JavaScript SDK asks the API for a PDF of a URL, the API returns a job, and the last line downloads its result",
+        "max": 230
+      },
+      "p.cloudlayer-io.code.provenance": {
+        "say": "Note under the code, one short sentence: it is trimmed from the quick start of the public JavaScript SDK",
+        "max": 120
       }
     }
   },
@@ -518,6 +549,19 @@
         "say": "Caption under the drawing: name only what is drawn (three boxes joined by arrows, one of them lit), never how it is drawn, two to six words, no full stop",
         "max": 36,
         "stop": false
+      },
+      "p.warpkit.code.title": {
+        "say": "Heading over a short piece of code: routes grouped by application state",
+        "max": 60,
+        "stop": false
+      },
+      "p.warpkit.code.intro": {
+        "say": "One or two plain sentences on the code below: routes belong to an application state, signed out or signed in, and setting the state, as the last line does, is how the app moves between them. Give no reason or benefit",
+        "max": 230
+      },
+      "p.warpkit.code.provenance": {
+        "say": "Note under the code, one short sentence: it is trimmed from the quick start in the public README",
+        "max": 120
       }
     }
   },
@@ -577,6 +621,19 @@
         "say": "Caption under the drawing: name only what is drawn (four blocks plugged into one another), never how it is drawn, two to six words, no full stop",
         "max": 36,
         "stop": false
+      },
+      "p.orijs.code.title": {
+        "say": "Heading over a short piece of code: a controller and its wiring, with no decorators",
+        "max": 60,
+        "stop": false
+      },
+      "p.orijs.code.intro": {
+        "say": "One or two plain sentences on the code below: a controller is a plain class that declares its routes with a builder, and its dependencies are listed where it is registered, so it needs no decorators",
+        "max": 230
+      },
+      "p.orijs.code.provenance": {
+        "say": "Note under the code, one short sentence: it is trimmed from the quick start in the public README",
+        "max": 120
       }
     }
   },

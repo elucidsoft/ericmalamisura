@@ -69,7 +69,7 @@ const trailLd = {
         <div class="body">
           {list(`${key}.body`).map((paragraph) => <p>{paragraph}</p>)}
           {project.bench && <Bench bench={project.bench} />}
-          {project.sample && <CodeSample />}
+          {project.sample && <CodeSample sample={project.sample} />}
         </div>
         <dl>
           <div><dt>{t('page.role')}</dt><dd>{t(`${key}.role`)}</dd></div>

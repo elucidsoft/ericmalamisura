@@ -5,6 +5,7 @@
 import { ANNOUNCED } from './announced';
 import { unreleased } from './unreleased';
 import { ORI_BENCH, type Bench } from './facts';
+import { SAMPLES, type Sample } from './samples';
 import type { DrawingName } from '../ascii/drawings';
 
 export const LAYERS = ['products', 'worlds', 'engine', 'frameworks', 'tools', 'compiler'] as const;
@@ -22,7 +23,7 @@ export interface Project {
   /** Where the source can be read, for the projects that publish it. */
   source?: string;
   /** Real code to show on its page. */
-  sample?: boolean;
+  sample?: Sample;
   /** Measured build times to set out on its page. */
   bench?: Bench;
 }
@@ -31,6 +32,7 @@ const PUBLIC: Project[] = [
   {
     slug: 'cloudlayer-io', name: 'cloudlayer.io', layer: 'products', model: 'cloud', from: 2020,
     stack: ['TypeScript', 'Bun', 'BullMQ', 'Redis', 'Chromium', 'Svelte', 'WarpKit'], url: 'https://cloudlayer.io',
+    sample: SAMPLES.cloudlayer,
   },
   {
     slug: 'upstat-io', name: 'Upstat', layer: 'products', model: 'pulse', from: 2022,
@@ -44,22 +46,25 @@ const PUBLIC: Project[] = [
     slug: 'warpkit', name: 'WarpKit', layer: 'frameworks', model: 'states', from: 2026,
     stack: ['Svelte 5', 'TypeScript', 'WebSockets', 'Standard Schema'], url: 'https://warpkit.org',
     source: 'https://github.com/upstat-io/warpkit',
+    sample: SAMPLES.warpkit,
   },
   {
     slug: 'orijs', name: 'OriJS', layer: 'frameworks', model: 'modules', from: 2026,
     stack: ['Bun', 'TypeScript'], url: 'https://orijs.org',
     source: 'https://github.com/upstat-io/orijs',
+    sample: SAMPLES.orijs,
   },
   {
     slug: 'ori-term', name: 'Oriterm', layer: 'tools', model: 'terminal', from: 2026,
     stack: ['Rust', 'wgpu', 'Lua'], url: 'https://oriterm.com',
     source: 'https://github.com/upstat-io/ori-term',
+    sample: SAMPLES.oriTerm,
   },
   {
     slug: 'ori-lang', name: 'Ori', layer: 'compiler', model: 'graph', from: 2026,
     stack: ['Rust', 'x86-64', 'Lean 4'], url: 'https://ori-lang.com',
     source: 'https://github.com/upstat-io/ori-lang',
-    sample: true,
+    sample: SAMPLES.ori,
     bench: ORI_BENCH,
   },
 ];

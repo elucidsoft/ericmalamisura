@@ -1,18 +1,21 @@
 ---
-import { ORI_SAMPLE } from '../content/facts';
+import type { Sample } from '../content/samples';
 import { t } from '../content/text';
 
+const { sample } = Astro.props as { sample: Sample };
+const source = sample.comment ? `${sample.comment} ${t(`${sample.text}.comment`)}\n${sample.code}` : sample.code;
 /** Each line with its own indent, so that a wrapped one hangs under where it began. */
-const lines = `// ${t('code.comment')}\n${ORI_SAMPLE}`.split('\n').map((line) => ({ line, indent: line.length - line.trimStart().length }));
+const lines = source.split('\n').map((line) => ({ line, indent: line.length - line.trimStart().length }));
+const longest = Math.max(...sample.code.split('\n').map((line) => line.length));
 ---
 
 <figure class="code">
   <figcaption>
-    <h2>{t('code.title')}</h2>
-    <p>{t('code.intro')}</p>
+    <h2>{t(`${sample.text}.title`)}</h2>
+    <p>{t(`${sample.text}.intro`)}</p>
   </figcaption>
-  <pre tabindex="0"><code>{lines.map(({ line, indent }) => <span style={`--indent:${indent}ch`}>{line.trimStart() || ' '}</span>)}</code></pre>
-  <p class="code__note quiet">{t('code.provenance')} <a href="https://ori-lang.com/old-ori/" target="_blank" rel="noopener">{t('code.link')}</a></p>
+  <pre tabindex="0" style={`--longest:${longest}`}><code>{lines.map(({ line, indent }) => <span style={`--indent:${indent}ch`}>{line.trimStart() || ' '}</span>)}</code></pre>
+  <p class="code__note quiet">{t(`${sample.text}.provenance`)} <a href={sample.from} target="_blank" rel="noopener">{t(sample.link)}</a></p>
 </figure>
 
 <style>
@@ -30,15 +33,16 @@ const lines = `// ${t('code.comment')}\n${ORI_SAMPLE}`.split('\n').map((line) =>
     font-weight: 700;
     font-size: 1.05rem;
     letter-spacing: -0.04em;
+    line-height: 1.3;
     margin-bottom: 0.4rem;
   }
   .code {
     container-type: inline-size;
   }
-  /* Sized so that the longest line of the code, 47 letters, fits without breaking. */
+  /* Sized so that the longest line fits without breaking, down to the smallest size that reads. */
   pre {
     padding: 1.2rem 1.3rem;
-    font: 400 clamp(0.76rem, (100cqi - 2.6rem) / 29, 0.86rem) / 1.6 var(--mono);
+    font: 400 clamp(0.76rem, (100cqi - 2.6rem) / (var(--longest) * 0.62), 0.86rem) / 1.6 var(--mono);
   }
   code span {
     display: block;
