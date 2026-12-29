@@ -267,11 +267,16 @@ canvas.ascii:active {
   body {
     background: none;
   }
+  /* A first screen's height would leave most of the first sheet blank. */
+  .hero {
+    min-height: 0 !important;
+  }
   body::before,
   body::after,
   .skip,
   .nav__links,
   .nav__tools,
+  .hero__actions,
   .needs-script,
   .term,
   .show,

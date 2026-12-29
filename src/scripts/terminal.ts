@@ -137,6 +137,8 @@ export function initTerminal(wakeRobot: () => void) {
       close();
       wakeRobot();
     },
+    // What someone looking to take him on is likely to type.
+    hire: () => commands.contact([]),
   };
 
   form.addEventListener('submit', (event) => {
@@ -163,9 +165,17 @@ export function initTerminal(wakeRobot: () => void) {
   document.querySelectorAll('[data-terminal-open]').forEach((button) => button.addEventListener('click', open));
   root.querySelector('[data-terminal-close]')!.addEventListener('click', close);
   root.addEventListener('click', (event) => event.target === root && close());
+  // A click on the screen leaves the prompt listening, unless it selects text or follows a link.
+  root.querySelector('.term__panel')!.addEventListener('click', (event) => {
+    if (!(event.target as Element).closest('a, button, input') && !getSelection()?.toString()) input.focus();
+  });
+  // A page brought back by the Back button does not bring the terminal with it.
+  window.addEventListener('pagehide', close);
   window.addEventListener('keydown', (event) => {
     // The robot's show owns the keyboard while it is up.
-    if (event.key !== '`' || document.documentElement.dataset.show) return;
+    // AltGr, which some layouts need for a backtick, counts as Control with Alt.
+    const chord = event.metaKey || (event.ctrlKey && !event.altKey);
+    if (event.key !== '`' || chord || document.documentElement.dataset.show) return;
     const typing = event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement;
     if (typing && event.target !== input) return;
     event.preventDefault();

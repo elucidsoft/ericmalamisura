@@ -16,11 +16,16 @@ export function initMotion(): void {
     else delete document.documentElement.dataset.motion;
     buttons.forEach((button) => button.setAttribute('aria-pressed', String(off)));
   };
-  try {
-    set(localStorage.getItem(KEY) === 'off');
-  } catch {
-    set(false);
-  }
+  const recall = () => {
+    try {
+      set(localStorage.getItem(KEY) === 'off');
+    } catch {
+      /* private mode: nothing was kept */
+    }
+  };
+  recall();
+  // A page brought back by the Back button takes up what has been chosen since.
+  window.addEventListener('pageshow', (event) => event.persisted && recall());
   buttons.forEach((button) =>
     button.addEventListener('click', () => {
       const off = document.documentElement.dataset.motion !== 'off';

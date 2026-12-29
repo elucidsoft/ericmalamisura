@@ -16,7 +16,7 @@ import { t } from '../content/text';
         <span aria-hidden="true">&gt;_</span>
         <span class="nav__word">{t('contact.terminal')}</span>
       </button>
-      <button type="button" class="nav__tool nav__motion" data-motion-toggle aria-pressed="false" aria-label={t('nav.motion')}>
+      <button type="button" class="nav__tool nav__motion" data-motion-toggle aria-pressed="false" aria-label={t('nav.motion')} title={t('nav.motion')}>
         <span class="nav__pause" aria-hidden="true">&#10074;&#10074;</span>
         <span class="nav__play" aria-hidden="true">&#9654;</span>
       </button>
@@ -54,7 +54,8 @@ import { t } from '../content/text';
   }
   .nav__links {
     display: flex;
-    gap: 1.5rem;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.5rem;
     margin-left: auto;
   }
   .nav__links a {

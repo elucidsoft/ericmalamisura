@@ -71,6 +71,7 @@ const figure = t('stack.figure', { n: PROJECTS.indexOf(project) + 1, what: t(`${
     font-weight: 800;
     font-size: 1.45rem;
     letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
   }
   .project__name a {
     text-decoration: none;
@@ -86,11 +87,14 @@ const figure = t('stack.figure', { n: PROJECTS.indexOf(project) + 1, what: t(`${
     padding-top: 0.4rem;
     font-size: 0.95rem;
   }
+  /* The odd one of a layer takes the whole row, so that no half of it stands empty. */
+  .project--wide {
+    grid-column: 1 / -1;
+  }
   @media (min-width: 900px) {
     .project--wide {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-column: 1 / -1;
     }
     .project--wide .project__figure {
       align-self: center;

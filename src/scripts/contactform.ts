@@ -34,6 +34,8 @@ export function initContactForm() {
         method: 'POST',
         body: new FormData(form),
         headers: { Accept: 'application/json' },
+        // A service that never answers is an error to tell, not a wait without end.
+        signal: AbortSignal.timeout(20_000),
       });
       const reply = await response.json();
       if (!response.ok || !reply.success) return say('error');

@@ -129,8 +129,15 @@
 .show--over .show__caption:empty {
   display: none;
 }
-.show--over .show__panel {
+/* The end card has the window to itself, and its buttons stay in view however little room there is. */
+.show.show--over .show__panel:not([hidden]) {
   top: 50%;
+  transform: translate(-50%, -50%);
+  max-height: calc(100% - 1rem);
+}
+.show--over .show__panel > .show__button {
+  position: sticky;
+  bottom: 0;
 }
 
 /* After dark the controls wear the carbon copy, whichever edition the page is in. */

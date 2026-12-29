@@ -40,4 +40,14 @@ export function initTheme() {
   document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((btn) => {
     btn.addEventListener('click', () => toggleEdition());
   });
+  // A page brought back by the Back button takes up what has been chosen since.
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    try {
+      const stored = localStorage.getItem('edition');
+      if (stored === 'night' || stored === 'day') setEdition(stored);
+    } catch {
+      /* private mode: nothing was kept */
+    }
+  });
 }

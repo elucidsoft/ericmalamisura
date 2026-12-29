@@ -217,6 +217,46 @@ await check('a drawing dragged hard never turns edge on', async (page) => {
   }
 });
 
+await check('a click on the terminal screen leaves the prompt listening', async (page) => {
+  await open(page);
+  await page.keyboard.press('Backquote');
+  await page.click('[data-terminal-screen]');
+  await page.keyboard.type('help');
+  assert.equal(await page.$eval('[data-terminal-input]', (input) => input.value), 'help');
+});
+
+await check('a page brought back shows the theme and pause chosen since', async (page) => {
+  await open(page);
+  await page.click('[data-theme-toggle]');
+  await page.click('[data-motion-toggle]');
+  await page.evaluate(() => (window.kept = true));
+  await open(page, '/contact/');
+  // Twice each: the choice stored last is the edition and the motion the page began with.
+  for (const control of ['[data-theme-toggle]', '[data-theme-toggle]', '[data-motion-toggle]', '[data-motion-toggle]']) await page.click(control);
+  await page.evaluate(() => history.back());
+  await page.waitForFunction(() => location.pathname === '/' && !document.documentElement.dataset.theme && !document.documentElement.dataset.motion, { polling: 'raf', timeout: 30_000 });
+  assert.equal(await page.evaluate(() => window.kept), true, 'the page was loaded anew, so nothing was tried');
+});
+
+await check('the end card keeps its buttons in view on the smallest phones', async (page) => {
+  for (const [width, height] of [[320, 568], [568, 320]]) {
+    await page.setViewport({ width, height });
+    await open(page);
+    await page.$eval('[data-robot]', (button) => button.click());
+    await page.waitForSelector('.show__panel button');
+    await page.$eval('.show__panel button', (button) => button.click());
+    await page.waitForFunction(() => Number(document.querySelector('.show')?.dataset.at) > 1 && document.querySelector('.show').dataset.act === 'collapse', { polling: 'raf', timeout: 60_000 });
+    await page.$$eval('.show__bar button', (buttons) => buttons[1].click());
+    await page.waitForFunction(() => document.querySelector('.show')?.dataset.act === 'end', { polling: 'raf', timeout: 90_000 });
+    const hidden = await page.$$eval('.show__panel button', (buttons) => {
+      const card = document.querySelector('.show__panel').getBoundingClientRect();
+      return buttons.map((b) => b.getBoundingClientRect()).filter((r) => r.top < Math.max(0, card.top) || r.bottom > Math.min(innerHeight, card.bottom)).length;
+    });
+    assert.equal(hidden, 0, `${hidden} buttons out of view at ${width}x${height}`);
+    await page.keyboard.press('Escape');
+  }
+});
+
 await check('the link back to the top goes all the way', async (page) => {
   await open(page, '/contact/');
   await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });

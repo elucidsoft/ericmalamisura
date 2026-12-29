@@ -102,4 +102,15 @@ import { t } from '../content/text';
       border-bottom: 0;
     }
   }
+  /* The narrowest phones give a repository's name the whole line, and its stars one of their own. */
+  @media (max-width: 360px) {
+    tbody th {
+      grid-column: 1 / -1;
+    }
+    td.stars {
+      grid-row: 3;
+      grid-column: 1 / -1;
+      text-align: left;
+    }
+  }
 </style>

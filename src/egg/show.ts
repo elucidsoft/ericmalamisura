@@ -201,6 +201,7 @@ export async function playShow(): Promise<void> {
       delete document.documentElement.dataset.show;
       window.removeEventListener('keydown', escape, true);
       window.removeEventListener('popstate', close);
+      window.removeEventListener('pagehide', close);
       back?.destroy();
       // Focus goes back to what opened the show, and never to something out of sight.
       const home = opener && opener !== document.body ? opener : onScreen ? document.querySelector<HTMLElement>('[data-robot]') : null;
@@ -219,6 +220,8 @@ export async function playShow(): Promise<void> {
     window.addEventListener('keydown', escape, true);
     // Back leaves the show: a step within the page's own history, or a phone's back gesture.
     window.addEventListener('popstate', close);
+    // Leaving the page ends it, so that no way back finds it running and sounding.
+    window.addEventListener('pagehide', close);
     const back = 'CloseWatcher' in window ? new (window.CloseWatcher as new () => CloseWatcher)() : null;
     back?.addEventListener('close', close);
 
