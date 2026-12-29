@@ -5,6 +5,7 @@
 import type { Cloud } from './cloud';
 import { onFrame } from './clock';
 import { motionOff } from './motion';
+import { typeRims } from './rims';
 import { clearGrid, createGrid, draw, fillGaps, reach, relieve, toDrawing, toPortrait, toRows, type Grid } from './raster';
 
 export interface ViewOptions {
@@ -107,8 +108,7 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
     const unit = options.height
       ? tall / options.height
       : Math.min((tall * ROOM) / (2 * fit().up), ((canvas.width / ratio) * ROOM) / (2 * fit().across));
-    clearGrid(grid);
-    draw(grid, cloud, {
+    const camera = {
       yaw,
       pitch,
       roll: 0,
@@ -117,7 +117,9 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
       scaleX: unit / cellWidth,
       scaleY: unit / cellHeight,
       distance: EYE,
-    });
+    };
+    clearGrid(grid);
+    draw(grid, cloud, camera);
     fillGaps(grid);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
@@ -136,6 +138,14 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
         type(lines);
       }
       context.globalAlpha = 1;
+      context.font = font.replace(/^500/, '700');
+      context.fillStyle = accent;
+      typeRims(grid, camera, Math.floor(printed)).forEach((line, row) => {
+        for (let col = 0; col < line.length; col++) {
+          if (line[col] !== ' ') context.clearRect(col * cellWidth, row * cellHeight, cellWidth, cellHeight);
+        }
+        context.fillText(line, 0, row * cellHeight);
+      });
     } else {
       const rows = options.lines ? toDrawing(grid, Math.floor(printed)) : toRows(grid, dark, Math.floor(printed));
       type(rows.plain);

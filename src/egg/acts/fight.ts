@@ -3,15 +3,11 @@
  * letter by letter. Left alone, the head fights on by itself: nobody can lose.
  */
 import { chip, type Letter } from '../letters';
+import { LENSES } from '../../ascii/rims';
 import { backdrop, place } from '../scene';
 import type { Act, Show } from '../show-types';
 import { clamp, spread } from './math';
 
-/** The two lenses of the glasses, in the head model's own space. */
-const LENSES = [
-  [-0.52, 0.05, 1.33],
-  [0.47, 0.03, 1.33],
-] as const;
 /** Shots that must strike home. */
 const STRIKES = 42;
 const IDLE = 3;

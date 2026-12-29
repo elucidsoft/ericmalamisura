@@ -1,6 +1,7 @@
 /** A cloud of points typed large on the show's canvas. */
 import type { Cloud } from '../ascii/cloud';
 import { HEAD_VIEW } from '../ascii/headview';
+import { typeRims } from '../ascii/rims';
 import { clearGrid, createGrid, draw, fillGaps, project, relieve, toDrawing, toPortrait, type Camera, type Grid } from '../ascii/raster';
 import { MONO, type Palette, type Stage } from './stage';
 
@@ -109,5 +110,14 @@ export class Figure {
       lines.forEach((line, row) => line.trim() && context.fillText(line, 0, row * tall, cols * wide));
     }
     context.globalAlpha = 1;
+    if (this.look === 'portrait') {
+      context.font = `700 ${cell}px ${MONO}`;
+      typeRims(this.grid, camera).forEach((line, row) => {
+        context.fillStyle = colours.paper;
+        for (let col = 0; col < line.length; col++) if (line[col] !== ' ') context.fillRect(col * wide, row * tall, wide, tall);
+        context.fillStyle = colours.ribbon;
+        context.fillText(line, 0, row * tall, cols * wide);
+      });
+    }
   }
 }
