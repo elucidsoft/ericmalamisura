@@ -1,7 +1,7 @@
 {
   "model": "claude-haiku-5-5",
   "effort": "max",
-  "text": "05bc9e2f2793d727dab6cffa8e215c43e0410b80dfc9f2de5a4794d013784e2e",
+  "text": "96f83c1753686efb831f47e3c353354a67e9603db55f4947a448636ba405f935",
   "briefs": {
     "meta.home.title": "10fe360230af7c7002b8522175c0ed9b53dab19a4f3940487137bacaeef4f9dd",
     "meta.home.desc": "16c3ab3b91ce2b6417e58f718891f1567357748832e06b18235a4c0278cc9a92",
@@ -45,7 +45,7 @@
     "p.ori-lang.tagline": "7860c5fa8a753d9e97e0b4d36490fd187fe0e3f57931ac9a089f753693f600b1",
     "p.ori-lang.summary": "9a77e95a96fa4659e4d60040a7fcd5f6b84932199d479b22b88de23d6b46eb7f",
     "p.ori-lang.body.1": "493270d4daa4b56bd7c3ab9f6424099678d2cd0ac972a36965681bdc73c19efe",
-    "p.ori-lang.body.2": "899ebb0a467c675a90b40ed378d8f4dafcf1b1e08e00b8acb57b6165acef57fe",
+    "p.ori-lang.body.2": "aa3bbc77e1b8b70146af1ef56883dca6f7ee3b421e63655203afc0b4fed289d3",
     "p.ori-lang.body.3": "84c2e9fc50bcadafac462613cac5fc8c4067993c4b758ee70e6a522e3c1a592a",
     "p.ori-lang.role": "82369a96de77f8ab69930549505a982024ce25b611b45b237883dcb5fef6137c",
     "p.ori-lang.status": "e32b7849b35ee8c2c8290c690d0daae9266cfd2b930df873f2c9346b66f952c0",
@@ -197,7 +197,7 @@
     "ai.experience": "99e43e88b9dc945a8fa90a7560589021c7f09e35f206a9df0d60e487161741fd",
     "ai.years": "e6dd0bfb09d8f85e13411bd58ba71d6afa6d2920baeb410e491bf2f81249ea9c",
     "person.role": "a63b053f6180705c01254cf2f21a28f2ef081b8c3f5511e54a0d3ff59f70c215",
-    "person.short": "1ef9b148fbfba8a3be33c7f427c09fab8bfdd1af0477d447b9a98634d6725442",
+    "person.short": "9a4e8285b62d722690aa5431d2aeeef3244b66d15a2cf781868997f2b2d110e0",
     "person.location": "6dc7b5295005d8e47bd415bcb24907f6982edf588d302e9bd791681ffbb0b518",
     "person.summary": "ce91bc2fa264e94b5d7a350712efaf71e6e23d14b295c55c5fae58b5cf246fd0",
     "person.knows.1": "00f663b73a62b667f4081ce8c9b4548e4396dfdb0021fe72766ba86ee19e1c44",
@@ -281,7 +281,7 @@
     "egg.error.help": "342cbe903578af2465c40e9751615254150d5a5313e427b6d82c73c3dba5f84e",
     "egg.lament": "80a9a7a1a60a3519c8a543bf16d3545fd15b635930eab3cf36b8fbb18f07d6eb",
     "egg.restore": "5dd1000308298f6bd64e74a1bda910de506236136ab39d26065810d4f18dfbb9",
-    "egg.ending": "b341761f96fc6e45c0acea8b9734f870193f66365a7390540c5fecb8df925a5f",
+    "egg.ending": "730400eb7d921126bc7667dbc77f94c01c251f3fa8f9b073ac9287adad907fea",
     "egg.stats": "1a189d20a396cb71763606fe136502c37a0432ee0bab6a3528e7e497d88be9b1",
     "egg.again": "8c9ecc788b6e854439bd8a35df1708711f56cd72a5cddba170cc9e7d4e23ab36",
     "egg.done": "ac994ae20f609f679c6c2c40e61ea07975a6d796fa3604b1ae889b1ce9ee428f",
@@ -324,7 +324,7 @@
     "soon.title": "2f16178bc75030fbb465a86c5e9de6513c50a2e07a9b2976f0fd7cf07a6074b0",
     "soon.void-worlds": "89e57fb9804cbdb385beeb93bda160a8acc61d0688fdbec8b7d13a933e701290",
     "soon.core-world": "f779bfc409202119f546a6fe83d5aa460e4972ef00dfd1670ada9780cbd3d8ad",
-    "soon.heliograph": "9728ae457dd659f6622f21006f594bcca8ad2769250ea6e6eb97284e8054c761",
-    "soon.aios": "d1b2f0f4c3371a07bbb2d7d548980d34564be119e838bcbde17ffd384db5a597"
+    "soon.night-sprawl": "82d96e87faa55fe6c0cf59e2a16af8d5e0d9c0ca042248eee631c581047cdd65",
+    "soon.heliograph": "2b2a67acd8aa97628b964a895c17003f063ae3a99ba80a7ea88dbd0f7b345c8c"
   }
 }

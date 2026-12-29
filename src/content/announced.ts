@@ -6,6 +6,6 @@
 export const ANNOUNCED = [
   { slug: 'void-worlds', name: 'Void Worlds' },
   { slug: 'core-world', name: 'Core World' },
+  { slug: 'night-sprawl', name: 'Night Sprawl' },
   { slug: 'heliograph', name: 'Heliograph' },
-  { slug: 'aios', name: 'aios' },
 ];

@@ -369,21 +369,33 @@ function terminal(): Cloud {
   return shape.build();
 }
 
-/** One controller and the small robots wired to it. */
-function swarm(): Cloud {
+/** A few towers with lit windows on a round plot, and a flying car going by. */
+function city(): Cloud {
   const shape = new Shape(23);
-  shape.slab(0, 0, 0.9, 0.7, 0, 0.3, 0.5, true);
-  shape.stroke([[-0.25, 0.14], [-0.05, 0], [-0.25, -0.14]], 0.24, 0.045, 0.95);
-  shape.stroke([[0.06, -0.16], [0.28, -0.16]], 0.24, 0.045, 0.95);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const x = Math.cos(a) * 1.5;
-    const y = Math.sin(a) * 1.3;
-    shape.stroke([[x * 0.4, y * 0.4], [x * 0.7, y * 0.7]], 0, 0.035, 0.2);
-    shape.slab(x, y, 0.56, 0.42, 0, 0.26, 0.9);
-    for (const eye of [-0.12, 0.12]) shape.ball([x + eye, y, 0.2], 0.065, 0.08, false, 0.028);
-    shape.stroke([[x, y + 0.24], [x, y + 0.38]], 0, 0.035, 0.2);
+  const floor = -1.3;
+  shape.disc([0, floor, 0], 1.75, [0, 1, 0], (r) => (r > 0.95 ? 0.2 : 0.92));
+  // Where each tower stands, its width and height, and how many windows go across it.
+  const towers: [number, number, number, number, number][] = [
+    [-1.08, 0.25, 0.62, 1.55, 2], [-0.38, -0.5, 0.6, 2.75, 2], [0.38, 0.3, 0.7, 1.15, 3], [1.12, -0.25, 0.54, 2.1, 2],
+  ];
+  for (const [x, z, wide, tall, across] of towers) {
+    shape.box([x, floor + tall / 2, z], [wide, tall, wide], 0.9);
+    const gap = wide / across;
+    for (let row = 0; floor + 0.3 + row * 0.32 < floor + tall - 0.12; row++) {
+      for (let column = 0; column < across; column++) {
+        // A few of the windows are lit in the second colour.
+        const lit = shape.random() < 0.22;
+        shape.slab(x - wide / 2 + gap * (column + 0.5), floor + 0.3 + row * 0.32, gap * 0.5, 0.16, z + wide / 2 + 0.03, 0.03, lit ? 0.3 : 0.14, lit);
+      }
+    }
   }
+  // A mast on the tallest, and a ring of light about its head.
+  shape.pipe([[-0.38, floor + 2.75, -0.5], [-0.38, floor + 3.3, -0.5]], 0.035, 0.2);
+  shape.ring([-0.38, floor + 3.05, -0.5], 0.22, [1, 0, 0], [0, 0, 1], 0.03, 0.12, true);
+  // The flying car, with the light it leaves behind.
+  shape.box([0.96, 1.46, 0.55], [0.54, 0.16, 0.3], 0.35, true);
+  shape.box([1.02, 1.62, 0.55], [0.24, 0.16, 0.26], 0.9);
+  for (const [x, y] of [[0.14, 1.5], [0.32, 1.34]]) shape.stroke([[x, y], [x + 0.2, y]], 0.55, 0.014, 0.3, true);
   return shape.build();
 }
 
@@ -436,7 +448,7 @@ export function robot(): Cloud {
   return shape.build();
 }
 
-const MODELS = { planet, colony, mirror, cloud, pulse, deadline, states, modules, terminal, swarm, graph, robot };
+const MODELS = { planet, colony, city, mirror, cloud, pulse, deadline, states, modules, terminal, graph, robot };
 export type ModelName = keyof typeof MODELS;
 
 export const buildModel = (name: ModelName): Cloud => MODELS[name]();

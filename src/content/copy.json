@@ -41,7 +41,7 @@
   "p.ori-lang.tagline": "A Rust compiler that writes machine code without LLVM",
   "p.ori-lang.summary": "I am still building Ori, an experimental compiler for faster Rust builds, and so far it handles only part of Rust. Ori keeps rustc's parser and type checker, then writes x86-64 machine code from one graph per function.",
   "p.ori-lang.body.1": "I am building Ori to make Rust builds fast. It keeps rustc's own parser and type checker, then replaces what comes after them, which in rustc means MIR and LLVM. In their place, Ori turns each function into a single graph and writes x86-64 machine code straight from that graph. The replacement aims to save the time rustc spends in those stages during a build.",
-  "p.ori-lang.body.2": "When I leave out rustc's borrow check, which Ori does not do yet, rustc still takes a little under four times as long as Ori on clean debug builds. The table below gives the measured times. On tiny programs, linking is the largest share of the saving, because for simple programs Ori writes the executable itself rather than running a separate linker. In the full comparison, most of the large program's saving comes from type checking and the missing borrow check.",
+  "p.ori-lang.body.2": "On clean debug builds, rustc still takes a little under four times as long as Ori. That holds when rustc leaves out its borrow check, which Ori does not do yet. The table below gives the build times I measured on tiny programs and a large program. For tiny programs, most of the saving is linking, because Ori writes the executable itself instead of running a separate linker. For the large program, the saving is mostly type checking and the missing borrow check.",
   "p.ori-lang.body.3": "Today the trade-off shows up in run time and rebuild time. I have not added optimization to Ori yet, so its programs run slower than rustc release builds. After a small change, Ori rebuilds everything, while rustc reuses its last build. Ori compiles functions that work on integers, loops, traits and methods that are not generic, macro_rules! macros, and modules. It does not compile the standard library, structs, enums, references, or generics yet.",
   "p.ori-lang.role": "Designer and developer",
   "p.ori-lang.status": "Experimental, version 0.1.0",
@@ -193,7 +193,7 @@
   "ai.experience": "Experience",
   "ai.years": "30 years as a software developer",
   "person.role": "Software developer and founder of Elucidsoft",
-  "person.short": "Ori, an experimental compiler for Rust",
+  "person.short": "SaaS products, developer tools, a compiler for Rust, and games",
   "person.location": "United States",
   "person.summary": "Eric Malamisura has been a software developer for 30 years. He makes SaaS products and builds Ori, an experimental compiler for Rust.",
   "person.knows.1": "Compiler design",
@@ -277,7 +277,7 @@
   "egg.error.help": "Not waiting for Ori to learn that, the robot turns to rustc.",
   "egg.lament": "It worked on my machine.",
   "egg.restore": "Every letter flies back to exactly where it was.",
-  "egg.ending": "You found the easter egg. I made it just for fun.",
+  "egg.ending": "The robot meant well, but a compiler check stopped it. You found the easter egg, which I made just for fun.",
   "egg.stats": "Loose letters: {letters}. Laser shots: {shots}.",
   "egg.again": "Watch it again",
   "egg.done": "Close",
@@ -320,6 +320,6 @@
   "soon.title": "Still in development, not released",
   "soon.void-worlds": "A 2D survival game about getting from a wrecked ship to another star",
   "soon.core-world": "A colony simulation game",
-  "soon.heliograph": "My game engine, a fork of Godot",
-  "soon.aios": "A harness that keeps AI coding agents from breaking each other's work"
+  "soon.night-sprawl": "My first-person 3D cyberpunk game, which I cheerfully admit is far too ambitious",
+  "soon.heliograph": "I built my own game engine on Godot and took it well beyond that"
 }

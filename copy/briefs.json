@@ -193,7 +193,7 @@
         "stop": true
       },
       "p.ori-lang.body.2": {
-        "say": "Second paragraph, first person, above a table of build times of clean debug builds. Measured fact to lead with: when rustc leaves out its borrow check, which Ori does not do yet, rustc takes 31 ms against 8.1 ms on the tiny programs and 3.44 s against 921 ms on the large one, so it still takes a little under four times as long as Ori. Then where the saving comes from: for tiny programs the largest share is linking; for the large one, mostly type checking and the missing borrow check. Write no numbers in the paragraph, only the words a little under four times; the table has the numbers",
+        "say": "Second paragraph, first person, above a table of build times of clean debug builds. Open with the comparison and put its condition after it, in plain short sentences. The measured fact: when rustc leaves out its borrow check, which Ori does not do yet, rustc takes 31 ms against 8.1 ms on the tiny programs and 3.44 s against 921 ms on the large one, so it still takes a little under four times as long as Ori. Then where the saving comes from: for tiny programs the largest share is linking; for the large one, mostly type checking and the missing borrow check. Write no numbers in the paragraph, only the words a little under four times; the table has the numbers",
         "max": 480,
         "stop": true,
         "has": [
@@ -928,8 +928,8 @@
         "stop": false
       },
       "person.short": {
-        "say": "What he builds, as a short phrase that follows the label Builds: Ori, an experimental compiler for Rust. No name, no sentence, no full stop",
-        "max": 40
+        "say": "What he builds, as a short phrase that follows the label Builds: SaaS products, developer tools, a compiler for Rust, and games. No name, no sentence, no full stop",
+        "max": 90
       },
       "person.location": {
         "say": "Country",
@@ -1279,8 +1279,8 @@
         "max": 80
       },
       "egg.ending": {
-        "say": "Calm closing note: you found the easter egg, it was made just for fun",
-        "max": 80
+        "say": "Calm closing note: the robot meant well but a compiler check stopped it; you found the easter egg, made just for fun",
+        "max": 120
       },
       "egg.stats": {
         "say": "Tally; {letters} is letters shaken loose and {shots} is laser shots fired",
@@ -1473,14 +1473,14 @@
         "max": 70,
         "stop": false
       },
-      "soon.heliograph": {
-        "say": "His game engine, a fork of Godot, written in first person",
-        "max": 70,
+      "soon.night-sprawl": {
+        "say": "A first-person 3D cyberpunk game, and he cheerfully admits it is far too ambitious. Written in first person",
+        "max": 90,
         "stop": false
       },
-      "soon.aios": {
-        "say": "A harness that keeps AI coding agents from breaking each other's work",
-        "max": 90,
+      "soon.heliograph": {
+        "say": "His own game engine, built on Godot and taken well beyond it, written in first person. Never call it a fork",
+        "max": 70,
         "stop": false
       }
     }
