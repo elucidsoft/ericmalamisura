@@ -714,6 +714,11 @@
       "about.interest.5": {
         "say": "Interest: performance budgets",
         "max": 40
+      },
+      "how.title": {
+        "say": "Heading over the paragraph on how he works with AI coding agents: how I work",
+        "max": 20,
+        "stop": false
       }
     }
   },

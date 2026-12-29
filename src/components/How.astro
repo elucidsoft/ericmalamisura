@@ -1,0 +1,32 @@
+---
+import { t } from '../content/text';
+---
+
+<section class="how sheet" id="how">
+  <div class="wrap how__grid">
+    <h2>{t('how.title')}</h2>
+    <p>{t('about.p2')}</p>
+  </div>
+</section>
+
+<style>
+  .how__grid {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: clamp(1rem, 4vw, 4rem);
+    align-items: baseline;
+  }
+  h2 {
+    font-size: clamp(1.9rem, 4vw, 3.2rem);
+  }
+  p {
+    max-width: 62ch;
+    font-size: 1.3rem;
+    line-height: 1.6;
+  }
+  @media (max-width: 800px) {
+    .how__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

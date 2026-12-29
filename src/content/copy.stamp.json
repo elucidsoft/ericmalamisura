@@ -1,7 +1,7 @@
 {
   "model": "claude-haiku-5-5",
   "effort": "max",
-  "text": "96f83c1753686efb831f47e3c353354a67e9603db55f4947a448636ba405f935",
+  "text": "229857331eeba8d8f8016f4b7e6f4a86d7c6aaf60838afbd611a10f557c34dd5",
   "briefs": {
     "meta.home.title": "10fe360230af7c7002b8522175c0ed9b53dab19a4f3940487137bacaeef4f9dd",
     "meta.home.desc": "16c3ab3b91ce2b6417e58f718891f1567357748832e06b18235a4c0278cc9a92",
@@ -149,6 +149,7 @@
     "about.interest.3": "ab4e0aee6b710c5497d761c63bf3a28d1f94586d9c98a9df74ae114445cb7593",
     "about.interest.4": "3f9065233ccf0f5544c058ce05372224a0179642385d765145c0018ac94bfac3",
     "about.interest.5": "931026cc10775cf56545faacfeba68ffd4bdcd8120f434f68c8f2c654cb63330",
+    "how.title": "b985f478ee2184cb21685bdee35595967ecc5ee46b1bd5193c31983952306295",
     "contact.title": "38b77697321faa720641be0b52197c0cd65a8bcd1410e0e50e6269feed11a130",
     "contact.note": "588c942c8109166774e0129fa9948a3ae818b785184a47a3244f87a5f1e9c40d",
     "contact.cta": "d979e5dec96b034db7ba7a7c75ddfe17f54e4a1cd02e085fd57e7a68bb731659",
