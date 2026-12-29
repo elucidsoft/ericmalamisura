@@ -94,8 +94,7 @@ export class Figure {
       if (from >= 0) context.fillRect(from * wide, row * tall, (hits.findLastIndex((n) => n > 0) + 1 - from) * wide, tall + 1);
     }
     if (!drawing) {
-      const style = { cellWidth: wide, cellHeight: tall, dark, ink: colours.ink, ribbon: colours.ribbon, font: context.font, backing: colours.paper };
-      paintPortrait(context, this.grid, camera, style);
+      paintPortrait(context, this.grid, { cellWidth: wide, cellHeight: tall, dark, ink: colours.ink, font: context.font });
       return;
     }
     for (const [lines, colour] of [[drawing.plain, colours.ink], [drawing.accent, colours.ribbon]] as const) {

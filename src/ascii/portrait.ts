@@ -3,8 +3,7 @@
  * they stand for, so a soft wash of ink follows the tones underneath and the
  * characters are typed over it, the darkest of them in bold.
  */
-import { toPortrait, type Camera, type Grid } from './raster.ts';
-import { typeRims } from './rims.ts';
+import { toPortrait, type Grid } from './raster.ts';
 
 export interface FaceStyle {
   cellWidth: number;
@@ -12,17 +11,12 @@ export interface FaceStyle {
   /** Light ink on a dark ground. */
   dark: boolean;
   ink: string;
-  ribbon: string;
   /** The characters' font, in its ordinary weight. */
   font: string;
-  /** What lies behind, where a canvas cannot simply be cleared. */
-  backing?: string;
 }
 
 /** How much ink the wash lays where the face takes the most. */
 const WASH = 0.4;
-/** How strongly the rims are traced: enough to be seen, not so much that they hide the eyes. */
-const RIM = 0.8;
 
 /** One pixel for each cell, stretched smoothly over the grid. */
 let wash: HTMLCanvasElement | null = null;
@@ -45,8 +39,8 @@ function layWash(context: CanvasRenderingContext2D, grid: Grid, tones: Uint8Clam
   context.drawImage(wash, 0, 0, cols * cellWidth, rows * cellHeight);
 }
 
-export function paintPortrait(context: CanvasRenderingContext2D, grid: Grid, camera: Camera, style: FaceStyle, upTo = grid.rows): void {
-  const { cellWidth, cellHeight, dark, ink, ribbon, font, backing } = style;
+export function paintPortrait(context: CanvasRenderingContext2D, grid: Grid, style: FaceStyle, upTo = grid.rows): void {
+  const { cellHeight, dark, ink, font } = style;
   const { layers, tones } = toPortrait(grid, dark, upTo);
 
   layWash(context, grid, tones, style);
@@ -59,22 +53,4 @@ export function paintPortrait(context: CanvasRenderingContext2D, grid: Grid, cam
     lines.forEach((line, row) => line && context.fillText(line, 0, row * cellHeight));
   });
   context.globalAlpha = 1;
-
-  // By day the scan's own dark frames draw the glasses. A dark ground swallows them, so they are traced there.
-  if (!dark) return;
-  context.font = font;
-  typeRims(grid, camera, upTo).forEach((line, row) => {
-    for (let col = 0; col < line.length; col++) {
-      if (line[col] === ' ') continue;
-      const cell = [col * cellWidth, row * cellHeight, cellWidth, cellHeight] as const;
-      if (backing) {
-        context.fillStyle = backing;
-        context.fillRect(...cell);
-      } else context.clearRect(...cell);
-    }
-    context.fillStyle = ribbon;
-    context.globalAlpha = RIM;
-    context.fillText(line, 0, row * cellHeight);
-    context.globalAlpha = 1;
-  });
 }

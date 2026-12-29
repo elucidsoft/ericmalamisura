@@ -40,7 +40,7 @@ export function headSubject(cloud: Cloud): Subject {
       draw(grid, cloud, frame.camera);
       fillGaps(grid);
       relieve(grid);
-      paintPortrait(context, grid, frame.camera, frame, frame.upTo);
+      paintPortrait(context, grid, frame, frame.upTo);
     },
   };
 }

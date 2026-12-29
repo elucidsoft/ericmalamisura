@@ -10,3 +10,9 @@ export const HEAD_VIEW = { units: 4.25, rows: 70, least: 7, most: 9 };
 export function headCell(height: number, most = HEAD_VIEW.most): number {
   return Math.max(HEAD_VIEW.least, Math.min(most, height / HEAD_VIEW.rows));
 }
+
+/** The middle of each lens of the glasses, in the model's own space. */
+export const LENSES: [number, number, number][] = [
+  [-0.52, 0.05, 1.38],
+  [0.47, 0.03, 1.38],
+];
