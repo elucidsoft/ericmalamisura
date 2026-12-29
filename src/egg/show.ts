@@ -21,6 +21,11 @@ import type { Act, Show } from './show-types';
 import { Sound } from './sound';
 import { Stage } from './stage';
 
+/** A phone's back gesture, where the browser offers it to a page. */
+interface CloseWatcher extends EventTarget {
+  destroy(): void;
+}
+
 /** The captions the robot says itself; the rest tell what is happening. */
 const ROBOT_SPEAKS = /^egg\.(accepted|ignored|lament|taunt\.\d+)$/;
 
@@ -190,11 +195,13 @@ export async function playShow(): Promise<void> {
       restyle(document.documentElement, scroll);
       delete document.documentElement.dataset.show;
       window.removeEventListener('keydown', escape, true);
+      window.removeEventListener('popstate', close);
+      back?.destroy();
       // Focus goes back to what opened the show, and never to something out of sight.
-      const back = opener && opener !== document.body ? opener : onScreen ? document.querySelector<HTMLElement>('[data-robot]') : null;
-      back?.focus({ preventScroll: true });
+      const home = opener && opener !== document.body ? opener : onScreen ? document.querySelector<HTMLElement>('[data-robot]') : null;
+      home?.focus({ preventScroll: true });
       // A resized or turned window has laid the page out anew.
-      if (window0 !== `${window.innerWidth}x${window.innerHeight}`) back?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      if (window0 !== `${window.innerWidth}x${window.innerHeight}`) home?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       closed();
     };
 
@@ -205,6 +212,10 @@ export async function playShow(): Promise<void> {
       close();
     };
     window.addEventListener('keydown', escape, true);
+    // Back leaves the show: a step within the page's own history, or a phone's back gesture.
+    window.addEventListener('popstate', close);
+    const back = 'CloseWatcher' in window ? new (window.CloseWatcher as new () => CloseWatcher)() : null;
+    back?.addEventListener('close', close);
 
     /** The page is back and a note says what that was. */
     const ending = () => {

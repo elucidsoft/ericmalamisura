@@ -237,11 +237,12 @@ export function fillGaps(grid: Grid): void {
 }
 
 /**
- * How far around a cell its surroundings reach, how hard a cell is pushed darker
- * or lighter than them, and how the whole range is widened. Lightening is the
- * weaker push: a light halo along a dark edge reads as a white line.
+ * `soft` blends a cell with its neighbours first, which quiets the speckle of
+ * single points. `reach` is how far around a cell its surroundings go, `darker`
+ * and `lighter` how hard it is pushed away from them, and `stretch` how the
+ * whole range is widened about `middle`.
  */
-const RELIEF = { reach: 5, darker: 1.2, lighter: 0.3, stretch: 1.2, middle: 0.4 };
+const RELIEF = { soft: 0.5, reach: 5, darker: 0.8, lighter: 0.55, stretch: 1.28, middle: 0.48 };
 
 /**
  * Bring out features: move each cell away from the mean of its surroundings,
@@ -265,19 +266,22 @@ export function relieve(grid: Grid): void {
       counts[at] = counts[at - wide] + count;
     }
   }
-  const { reach, darker, lighter, stretch, middle } = RELIEF;
-  for (let row = 0; row < rows; row++) {
+  /** The mean of the filled cells within `reach` of one. */
+  const around = (row: number, col: number, reach: number) => {
     const top = Math.max(0, row - reach) * wide;
     const bottom = (Math.min(rows - 1, row + reach) + 1) * wide;
+    const left = Math.max(0, col - reach);
+    const right = Math.min(cols - 1, col + reach) + 1;
+    const total = sums[bottom + right] - sums[top + right] - sums[bottom + left] + sums[top + left];
+    return total / (counts[bottom + right] - counts[top + right] - counts[bottom + left] + counts[top + left]);
+  };
+  const { soft, reach, darker, lighter, stretch, middle } = RELIEF;
+  for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const cell = row * cols + col;
       if (!hits[cell]) continue;
-      const left = Math.max(0, col - reach);
-      const right = Math.min(cols - 1, col + reach) + 1;
-      const total = sums[bottom + right] - sums[top + right] - sums[bottom + left] + sums[top + left];
-      const seen = counts[bottom + right] - counts[top + right] - counts[bottom + left] + counts[top + left];
-      const value = light[cell] / hits[cell];
-      const apart = value - total / seen;
+      const value = (light[cell] / hits[cell]) * (1 - soft) + around(row, col, 1) * soft;
+      const apart = value - around(row, col, reach);
       const raised = middle + (value + apart * (apart < 0 ? darker : lighter) - middle) * stretch;
       light[cell] = Math.max(0, Math.min(1, raised)) * hits[cell];
     }
@@ -350,13 +354,19 @@ export function toRows(grid: Grid, dark: boolean, upTo = grid.rows): Rows {
 }
 
 /**
- * How a face is typed. Dense characters look much alike at a small size, so the
- * strength of the ink follows the tone as well as the choice of character.
- * `low` and `high` are the tones printed darkest and lightest.
+ * How a face is typed, on paper and on a dark ground. The characters run from
+ * blank to solid in even steps, so that a change of tone reads as a change of
+ * tone and not as noise, and the strength of the ink follows it as well.
+ * `high` is the tone printed lightest, `floor` the faintest character any part
+ * of the head is given: dark hair on a dark ground would otherwise be nothing.
  */
-const PORTRAIT = { low: 0.03, high: 0.78, gamma: 0.85, floor: 0.2, steps: 3 };
-// The weakest ink and how it builds up. Light ink on a dark ground looks fainter, so it starts stronger.
-const INK = { day: { faint: 0.3, curve: 1.15 }, night: { faint: 0.46, curve: 0.95 } };
+const FACE_RAMP = ' .:-=+*#%@';
+const PORTRAIT = {
+  low: 0.03,
+  steps: 3,
+  day: { high: 0.68, gamma: 1.25, floor: 0, faint: 0.45, curve: 1.4 },
+  night: { high: 0.75, gamma: 1.2, floor: 0.22, faint: 0.42, curve: 1.2 },
+};
 
 /** The characters that are printed at one strength of ink. */
 export interface Layer {
@@ -373,9 +383,9 @@ export interface Portrait {
 /** Read the grid as a face: one layer of text for each strength of ink. */
 export function toPortrait(grid: Grid, dark: boolean, upTo = grid.rows): Portrait {
   const { cols, rows, light, hits } = grid;
-  const { low, high, gamma, floor, steps } = PORTRAIT;
-  const { faint, curve } = dark ? INK.night : INK.day;
-  const last = RAMP.length - 1;
+  const { low, steps } = PORTRAIT;
+  const { high, gamma, floor, faint, curve } = dark ? PORTRAIT.night : PORTRAIT.day;
+  const last = FACE_RAMP.length - 1;
   const layers: Layer[] = Array.from({ length: steps }, (_, step) => ({ strength: faint + ((1 - faint) * step) / (steps - 1), lines: [] }));
   const tones = new Uint8ClampedArray(cols * rows);
   for (let row = 0; row < Math.min(rows, upTo); row++) {
@@ -389,7 +399,7 @@ export function toPortrait(grid: Grid, dark: boolean, upTo = grid.rows): Portrai
       const weight = dense ** curve;
       tones[cell] = weight * 255;
       const on = Math.round(weight * (steps - 1));
-      lines[on] = lines[on].padEnd(col) + RAMP[1 + Math.round((floor + (1 - floor) * dense ** gamma) * (last - 1))];
+      lines[on] = lines[on].padEnd(col) + FACE_RAMP[Math.round((floor + (1 - floor) * dense ** gamma) * last)];
     }
     lines.forEach((line, step) => layers[step].lines.push(line));
   }

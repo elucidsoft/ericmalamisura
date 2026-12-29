@@ -348,5 +348,14 @@ await check('every drawing that can be turned can be reached by keyboard', async
   assert.equal(out, 0);
 });
 
+await check('going back leaves the show', async (page) => {
+  await open(page);
+  await page.click('.nav__links a[href="/#work"]');
+  await page.click('[data-robot]');
+  await page.waitForSelector('.show__button');
+  await page.goBack();
+  await page.waitForFunction(() => !document.querySelector('.show'), { polling: 'raf', timeout: 10_000 });
+});
+
 await browser.close();
 process.exitCode = failed ? 1 : 0;

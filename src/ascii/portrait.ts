@@ -1,7 +1,7 @@
 /**
  * The face, put on a canvas. Letter shapes are busy enough to hide the tones
- * they stand for, so a soft wash of ink follows the tones underneath; the
- * characters are typed over it, and the glasses are traced in the ribbon colour.
+ * they stand for, so a soft wash of ink follows the tones underneath and the
+ * characters are typed over it, the darkest of them in bold.
  */
 import { toPortrait, type Camera, type Grid } from './raster.ts';
 import { typeRims } from './rims.ts';
@@ -20,12 +20,14 @@ export interface FaceStyle {
 }
 
 /** How much ink the wash lays where the face takes the most. */
-const WASH = { day: 0.5, night: 0.52 };
+const WASH = 0.4;
+/** How strongly the rims are traced: enough to be seen, not so much that they hide the eyes. */
+const RIM = 0.8;
 
 /** One pixel for each cell, stretched smoothly over the grid. */
 let wash: HTMLCanvasElement | null = null;
 
-function layWash(context: CanvasRenderingContext2D, grid: Grid, tones: Uint8ClampedArray, { cellWidth, cellHeight, dark, ink }: FaceStyle): void {
+function layWash(context: CanvasRenderingContext2D, grid: Grid, tones: Uint8ClampedArray, { cellWidth, cellHeight, ink }: FaceStyle): void {
   const { cols, rows } = grid;
   wash ??= document.createElement('canvas');
   if (wash.width !== cols || wash.height !== rows) {
@@ -34,8 +36,7 @@ function layWash(context: CanvasRenderingContext2D, grid: Grid, tones: Uint8Clam
   }
   const under = wash.getContext('2d')!;
   const pixels = under.createImageData(cols, rows);
-  const most = dark ? WASH.night : WASH.day;
-  for (let cell = 0; cell < tones.length; cell++) pixels.data[cell * 4 + 3] = tones[cell] * most;
+  for (let cell = 0; cell < tones.length; cell++) pixels.data[cell * 4 + 3] = tones[cell] * WASH;
   under.putImageData(pixels, 0, 0);
   // The pixels say only how much ink there is; it takes its colour here.
   under.globalCompositeOperation = 'source-in';
@@ -50,15 +51,18 @@ export function paintPortrait(context: CanvasRenderingContext2D, grid: Grid, cam
 
   layWash(context, grid, tones, style);
 
-  context.font = font;
+  const bold = font.replace(/^500/, '700');
   context.fillStyle = ink;
-  for (const { strength, lines } of layers) {
+  layers.forEach(({ strength, lines }, step) => {
+    context.font = step === layers.length - 1 ? bold : font;
     context.globalAlpha = strength;
     lines.forEach((line, row) => line && context.fillText(line, 0, row * cellHeight));
-  }
+  });
   context.globalAlpha = 1;
 
-  context.font = font.replace(/^500/, '700');
+  // By day the scan's own dark frames draw the glasses. A dark ground swallows them, so they are traced there.
+  if (!dark) return;
+  context.font = font;
   typeRims(grid, camera, upTo).forEach((line, row) => {
     for (let col = 0; col < line.length; col++) {
       if (line[col] === ' ') continue;
@@ -69,6 +73,8 @@ export function paintPortrait(context: CanvasRenderingContext2D, grid: Grid, cam
       } else context.clearRect(...cell);
     }
     context.fillStyle = ribbon;
+    context.globalAlpha = RIM;
     context.fillText(line, 0, row * cellHeight);
+    context.globalAlpha = 1;
   });
 }

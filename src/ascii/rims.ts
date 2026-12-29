@@ -1,7 +1,7 @@
 /**
  * The rims of the glasses on the head. Dark rims typed on a dark ground are
- * nothing at all, so they are traced again where the scan has them, in the
- * ribbon's colour: the face keeps its landmark, and the lasers their source.
+ * nothing at all, so there they are traced again where the scan has them, in
+ * the ribbon's colour: the face keeps its landmark, and the lasers their source.
  */
 import { project, rotation, type Camera, type Grid } from './raster.ts';
 
