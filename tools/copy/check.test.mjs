@@ -54,6 +54,14 @@ test('talk of vibe coding is refused', () => {
   assert.match(auditSet(briefs, source, stampFor(source)).join(), /worn-out word "vibe"/);
 });
 
+test('a description that repeats the name printed beside it is refused', () => {
+  const item = { say: 'describe open', max: 40, beside: 'open' };
+  assert.match(fault(item, 'open Ori: read its page'), /printed beside it/);
+  assert.match(fault(item, 'Open: read a page'), /printed beside it/);
+  assert.equal(fault(item, 'Read the page of a project.'), null);
+  assert.equal(fault(item, 'Open the page of a project.'), null);
+});
+
 test('prose typed into a template is refused', () => {
   assert.deepEqual(literalProse('---\n---\n<p>Read my work</p>', 'astro'), ['Read my work']);
   assert.deepEqual(literalProse('---\n---\n<img alt="A portrait" />', 'astro'), ['A portrait']);

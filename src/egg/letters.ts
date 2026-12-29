@@ -52,12 +52,17 @@ export interface Plank {
   angle: number;
   spin: number;
   delay: number;
+  /** Its own colours, so that a dark button does not fall as a pale box. */
+  fill: string;
+  edge?: string;
   /** What was drawn on it, for a canvas that leaves the page. */
   picture?: HTMLCanvasElement;
 }
 
 const LIMIT = 3200;
-const SKIP = 'script, style, noscript, template, .show, .term, .sr-only, .skip'; // not-copy: selectors
+// A filled button and its label fall as one: apart, the label is lost on the page behind.
+const LABELLED = '.button'; // not-copy: selectors
+const SKIP = `script, style, noscript, template, .show, .term, .sr-only, .skip, ${LABELLED}`; // not-copy: selectors
 const BOXES = '.project, .button, .nav__tool, table, aside, .code, .rail a, .files a, dl, form, .layer__head, canvas.ascii'; // not-copy: selectors
 
 const loose = (homeX: number, homeY: number) => ({
@@ -124,23 +129,49 @@ function snapshot(element: Element): HTMLCanvasElement | undefined {
   return picture;
 }
 
+/** A picture of a button with its label on it, as the page has it. */
+function labelled(element: Element, box: DOMRect, style: CSSStyleDeclaration): HTMLCanvasElement {
+  const picture = document.createElement('canvas');
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  picture.width = Math.ceil(box.width * ratio);
+  picture.height = Math.ceil(box.height * ratio);
+  const context = picture.getContext('2d')!;
+  context.scale(ratio, ratio);
+  context.fillStyle = style.backgroundColor;
+  context.fillRect(0, 0, box.width, box.height);
+  context.strokeStyle = style.borderTopColor;
+  context.lineWidth = parseFloat(style.borderTopWidth) * 2;
+  context.strokeRect(0, 0, box.width, box.height);
+  context.fillStyle = style.color;
+  context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(element.textContent?.trim() ?? '', box.width / 2, box.height / 2);
+  return picture;
+}
+
 export function collectPlanks(height: number): Plank[] {
   return [...document.querySelectorAll<HTMLElement>(BOXES)]
-    .map((element) => ({ box: element.getBoundingClientRect(), picture: snapshot(element) }))
+    .map((element) => ({ element, box: element.getBoundingClientRect() }))
     .filter(({ box }) => box.width && box.bottom > 0 && box.top < height)
-    .map(({ box, picture }) => ({
-      picture,
-      x: box.left + box.width / 2,
-      y: box.top + box.height / 2,
-      homeX: box.left + box.width / 2,
-      homeY: box.top + box.height / 2,
-      width: box.width,
-      height: box.height,
-      vy: 0,
-      angle: 0,
-      spin: 0,
-      delay: 0,
-    }));
+    .map(({ element, box }) => {
+      const style = getComputedStyle(element);
+      return {
+        picture: element.matches(LABELLED) ? labelled(element, box, style) : snapshot(element),
+        fill: style.backgroundColor,
+        edge: parseFloat(style.borderTopWidth) ? style.borderTopColor : undefined,
+        x: box.left + box.width / 2,
+        y: box.top + box.height / 2,
+        homeX: box.left + box.width / 2,
+        homeY: box.top + box.height / 2,
+        width: box.width,
+        height: box.height,
+        vy: 0,
+        angle: 0,
+        spin: 0,
+        delay: 0,
+      };
+    });
 }
 
 /** A letter that was never on the page, such as one knocked off the robot. */
@@ -167,7 +198,7 @@ export interface World {
   height: number;
   gravityX: number;
   gravityY: number;
-  /** Strength of the whirl about its middle. */
+  /** How fast the whirl about the middle turns, in radians a second. */
   whirl: number;
 }
 
@@ -175,14 +206,21 @@ export function fall(letter: Letter, world: World, dt: number): void {
   if (letter.state !== 'loose' || letter.grabbed) return;
   letter.vx += world.gravityX * dt;
   letter.vy += world.gravityY * dt;
-  if (world.whirl) {
-    const dx = world.width / 2 - letter.x;
-    const dy = world.height / 2 - letter.y;
-    const distance = Math.hypot(dx, dy) || 1;
-    letter.vx += ((dx - dy * 1.6) / distance) * world.whirl * dt;
-    letter.vy += ((dy + dx * 1.6) / distance) * world.whirl * dt;
-    letter.vx *= 1 - 1.4 * dt;
-    letter.vy *= 1 - 1.4 * dt;
+  if (world.whirl && dt > 0) {
+    // A whirlpool that stays in the window: each letter has a lane of its own
+    // about the middle, goes round in it, and closes on it from wherever it was.
+    // It is moved round the middle and not pushed, so that none is flung off.
+    const halfX = world.width * 0.46;
+    const halfY = world.height * 0.44;
+    const u = (letter.x - world.width / 2) / halfX;
+    const v = (letter.y - world.height / 2) / halfY;
+    const out = Math.hypot(u, v);
+    const lane = 0.12 + 0.88 * (letter.rest / 130) ** 0.25;
+    // The inner lanes go round faster, which draws the letters out into arms.
+    const angle = Math.atan2(v, u) + world.whirl * (1.6 - lane) * dt;
+    const reach = out + (lane - out) * Math.min(1, dt * 2.2);
+    letter.vx = (world.width / 2 + Math.cos(angle) * reach * halfX - letter.x) / dt;
+    letter.vy = (world.height / 2 + Math.sin(angle) * reach * halfY - letter.y) / dt;
   }
   letter.x += letter.vx * dt;
   letter.y += letter.vy * dt;
@@ -273,9 +311,9 @@ export function drawPlanks(stage: Stage, planks: Plank[], colours: Palette): voi
     if (plank.picture) {
       context.drawImage(plank.picture, left, top, plank.width, plank.height);
     } else {
-      context.fillStyle = colours.card;
+      context.fillStyle = plank.fill;
       context.fillRect(left, top, plank.width, plank.height);
-      context.strokeStyle = colours.ink;
+      context.strokeStyle = plank.edge ?? colours.ink;
       context.strokeRect(left, top, plank.width, plank.height);
     }
     context.restore();

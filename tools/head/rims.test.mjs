@@ -21,8 +21,8 @@ function view(yaw, { width, height, cell }) {
 }
 
 const screens = [
-  { width: 578, height: 702, cell: HEAD_VIEW.wide },
-  { width: 355, height: 388, cell: HEAD_VIEW.narrow },
+  { width: 578, height: 702, cell: HEAD_VIEW.most },
+  { width: 355, height: 388, cell: HEAD_VIEW.least },
 ];
 
 test('both lenses are ringed wherever he faces the visitor', () => {

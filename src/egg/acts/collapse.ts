@@ -7,8 +7,8 @@ import { spread } from './math';
 const PHASES = [
   { from: 0, gravityX: 0, gravityY: 1500, whirl: 0 },
   { from: 5.5, gravityX: 0, gravityY: -1300, whirl: 0, say: 'egg.gravity', sound: 'flip' as const },
-  { from: 7.5, gravityX: 1300, gravityY: 250, whirl: 0, sound: 'flip' as const },
-  { from: 9.5, gravityX: 0, gravityY: 0, whirl: 2800, sound: 'whirl' as const },
+  { from: 7.5, gravityX: 1300, gravityY: 250, whirl: 0, say: 'egg.sideways', sound: 'flip' as const },
+  { from: 9.5, gravityX: 0, gravityY: 0, whirl: 2.6, say: 'egg.whirl', sound: 'whirl' as const },
 ];
 const LENGTH = 12.5;
 const REACH = 70;

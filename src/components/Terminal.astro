@@ -64,11 +64,12 @@ const data = {
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.5rem var(--margin);
+    padding: 0.25rem var(--margin);
     border-bottom: 1px dashed var(--rule);
     color: var(--pencil);
   }
   .term__close {
+    margin-left: auto;
     background: transparent;
     border: 2px solid var(--ink);
     color: var(--ink);
@@ -106,7 +107,7 @@ const data = {
   /* The hint is about keys, which a touch screen does not have. */
   @media (hover: none) {
     .term__hint {
-      visibility: hidden;
+      display: none;
     }
   }
   input {

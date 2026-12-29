@@ -183,7 +183,7 @@
         "stop": false
       },
       "p.ori-lang.summary": {
-        "say": "Two sentences for the home page: that it is an experimental compiler built to make Rust builds fast and handles only part of Rust so far, then how it gets from source to machine code. Never write that it is not for real work",
+        "say": "Two sentences for the home page: that he is building it, still, as an experimental compiler to make Rust builds fast and that it handles only part of Rust so far, then how it gets from source to machine code. Never write that it is not for real work",
         "max": 220,
         "stop": true
       },
@@ -1039,8 +1039,9 @@
         "max": 40
       },
       "term.cmd.open": {
-        "say": "Description of open followed by a short project name: read its page",
-        "max": 40
+        "say": "Description of open, phrased like the one for visit, which is: Go to a project's live site. Open instead goes to the page about a project on this site. Do not repeat the command name and give no example",
+        "max": 40,
+        "beside": "open"
       },
       "term.cmd.visit": {
         "say": "Description of visit followed by a short project name: go to its live site",
@@ -1051,8 +1052,9 @@
         "max": 40
       },
       "term.cmd.theme": {
-        "say": "Description of theme: switch between light and dark",
-        "max": 40
+        "say": "Description of theme: switch between light and dark. The command name is printed beside this, so do not repeat it",
+        "max": 40,
+        "beside": "theme"
       },
       "term.cmd.clear": {
         "say": "Description of clear",
@@ -1281,6 +1283,14 @@
       },
       "egg.gravity": {
         "say": "Caption: the robot turns gravity upside down and calls that an improvement",
+        "max": 70
+      },
+      "egg.sideways": {
+        "say": "Caption: not yet satisfied, the robot tips gravity over to one side",
+        "max": 70
+      },
+      "egg.whirl": {
+        "say": "Caption: the robot stirs every letter into a whirlpool",
         "max": 70
       },
       "egg.won": {

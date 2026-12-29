@@ -39,6 +39,11 @@ export function fault(item, text) {
   if (item.stop === true && !/[.!?]$/.test(text)) return 'must end with a full stop, being a sentence';
   if (item.opens && !text.startsWith(item.opens)) return `must start with "${item.opens}"`;
   if (item.opens && /^\s*[A-Z][a-z]|^\s*A /.test(text.slice(item.opens.length))) return `goes on in lower case after "${item.opens}"`;
+  // Printed next to its command's name, so it may not open with that name again.
+  const { beside } = item;
+  if (beside && new RegExp(`^\\s*[${beside[0]}${beside[0].toUpperCase()}]${beside.slice(1)}(:|\\s+[A-Z])`).test(text)) {
+    return `repeats "${beside}", which is already printed beside it`;
+  }
   if (FILLER.test(text)) return `is filler ("${text.match(FILLER)[0]}"), say what the thing is and does`;
   if (BRITISH.test(text)) return `uses the British spelling "${text.match(BRITISH)[0]}", write it the American way`;
   // His years are a fact to state where asked, never something to fill a line with.

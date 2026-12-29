@@ -73,9 +73,12 @@ export async function playShow(): Promise<void> {
   const panel = element('div', 'show__panel');
   panel.hidden = true;
   root.append(canvas, bar, note, caption, panel);
-  // Where the controls end, for what has to stay clear of them.
-  const measured = new ResizeObserver(() => root.style.setProperty('--below-bar', `${bar.offsetTop + bar.offsetHeight}px`));
-  measured.observe(bar);
+  // Where the controls end and the caption begins, for what has to stay clear of them.
+  const measured = new ResizeObserver(() => {
+    root.style.setProperty('--below-bar', `${bar.offsetTop + bar.offsetHeight}px`);
+    root.style.setProperty('--above-caption', caption.offsetHeight ? `${root.clientHeight - caption.offsetTop}px` : '0px');
+  });
+  for (const node of [root, bar, caption]) measured.observe(node);
 
   // Everything outside the stage is out of reach while it is up.
   const others = [...document.body.children].map((node) => ({
@@ -154,6 +157,9 @@ export async function playShow(): Promise<void> {
     },
     top() {
       return bar.getBoundingClientRect().bottom;
+    },
+    bottom() {
+      return caption.offsetHeight ? caption.getBoundingClientRect().top : stage.height;
     },
     hidePage() {
       others.forEach(({ node }) => (node.style.visibility = 'hidden'));

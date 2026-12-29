@@ -35,6 +35,8 @@ export interface Show {
   hold(): void;
   /** Where the controls end, down from the top of the window. */
   top(): number;
+  /** Where the caption begins, or the foot of the window. */
+  bottom(): number;
   /** Take the page away from under the letters. */
   hidePage(): void;
   /** Shake the picture for a moment; harder for bigger numbers, up to 1. */

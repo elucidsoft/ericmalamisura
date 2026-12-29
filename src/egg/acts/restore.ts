@@ -17,7 +17,8 @@ export function restore(): Act {
       show.sound.play('home');
       for (const letter of show.letters) delete letter.dim;
       letters = show.letters.map((l) => ({ x: l.x, y: l.y, angle: l.angle % (Math.PI * 2), worn: l.worn, delay: Math.random() * 1.3 }));
-      planks = show.planks.map((p) => ({ x: p.x, y: p.y, angle: p.angle % (Math.PI * 2) }));
+      // The boxes have fallen a long way; they come back from just under the window, so as to be seen coming.
+      planks = show.planks.map((p) => ({ x: p.x, y: Math.min(p.y, show.stage.height + p.height), angle: p.angle % (Math.PI * 2) }));
     },
     frame(show, _dt, t) {
       const { stage, head } = show;

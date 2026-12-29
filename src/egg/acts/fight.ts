@@ -32,6 +32,8 @@ interface Ammo {
 
 export function fight(): Act {
   let health = 1;
+  // How long it has stood beaten.
+  let beaten = 0;
   let cooldown = 0;
   let reload = 1.5;
   let thrown = 0;
@@ -73,7 +75,8 @@ export function fight(): Act {
       place(show);
       mech.move(dt);
 
-      const alone = pointer.idle > IDLE;
+      // A hand that holds fire is still there, however still it is.
+      const alone = pointer.idle > IDLE && !pointer.down && !stage.space;
       // Left alone it picks its own targets, all over the robot.
       const aim = alone
         ? { x: mech.x + Math.sin(t * 2.3) * mech.scale * 0.7, y: mech.y + Math.cos(t * 3.1) * mech.scale }
@@ -203,7 +206,15 @@ export function fight(): Act {
       stage.text(show.text('egg.health'), width / 2, barY - 24, 14, carbon.ink);
       stage.text(`[${'#'.repeat(full)}${'-'.repeat(cells - full)}]`, width / 2, barY, 17, carbon.ribbon, 700);
       if (mech.stomped(dt)) show.sound.play('stomp');
-      return health <= 0;
+      // The empty bar stands a moment, so that the last shot is seen to tell.
+      if (health <= 0) {
+        if (!beaten) {
+          show.quake(0.4);
+          show.sound.play('burst');
+        }
+        beaten += dt;
+      }
+      return beaten > 1.2;
     },
   };
 }

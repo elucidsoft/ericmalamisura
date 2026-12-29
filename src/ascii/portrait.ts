@@ -51,7 +51,7 @@ export function paintPortrait(context: CanvasRenderingContext2D, grid: Grid, cam
 
   layWash(context, grid, tones, style);
 
-  const bold = font.replace(/^500/, '700');
+  const bold = font.replace(/^500/, '600');
   context.fillStyle = ink;
   layers.forEach(({ strength, lines }, step) => {
     context.font = step === layers.length - 1 ? bold : font;

@@ -65,6 +65,7 @@ import { t } from '../content/text';
     margin-top: 2rem;
   }
   .hero__figure {
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -72,7 +73,8 @@ import { t } from '../content/text';
   }
   /* The shoulders fade out, so that the canvas edge does not slice them. */
   .hero__head {
-    height: min(78svh, 46rem);
+    /* No taller than its column is wide enough for. */
+    height: min(78svh, 46rem, 130cqi);
     mask-image: linear-gradient(#000 76%, transparent 97%);
   }
   .hero__head:focus-visible {
@@ -90,7 +92,7 @@ import { t } from '../content/text';
     filter: grayscale(1);
   }
   /* One column, the words and their buttons first, with the face right under them. */
-  @media (max-width: 860px) {
+  @media (max-width: 700px) {
     .hero {
       grid-template-columns: minmax(0, 1fr);
       min-height: 0;

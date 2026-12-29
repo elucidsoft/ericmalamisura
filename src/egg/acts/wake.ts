@@ -8,6 +8,7 @@ export function wake(): Act {
   let answeredAt: number | null = null;
   let offered = false;
   let now = 0;
+  const words = document.createElement('p');
 
   const answer = (show: Show, yes: boolean) => {
     answeredAt = now;
@@ -38,11 +39,18 @@ export function wake(): Act {
       robot.height = between(44, Math.min(stage.height * 0.46, stage.width * 0.8, 380), up);
       robot.yaw = Math.sin(t * 1.7) * 0.4 + (1 - up) * 6.28;
       robot.pitch = 0.08;
+      // With little height the offer reaches down to it: it stands below, smaller.
+      const offer = words.parentElement?.getBoundingClientRect();
+      if (offer) {
+        const top = offer.bottom + 8;
+        const bottom = show.bottom() - 6;
+        robot.height = Math.min(robot.height, Math.max(80, bottom - top));
+        robot.y = between(robot.y, Math.max(robot.y, Math.min(top, bottom - robot.height) + robot.height / 2), up);
+      }
       robot.draw(stage, show.colours, show.night);
 
       if (!offered && t > 1.5) {
         offered = true;
-        const words = document.createElement('p');
         words.textContent = show.text('egg.offer');
         const yes = show.button('egg.yes', () => answer(show, true));
         const no = show.button('egg.no', () => answer(show, false));

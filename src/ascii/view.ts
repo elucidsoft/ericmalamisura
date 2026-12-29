@@ -9,8 +9,8 @@ import { paintPortrait } from './portrait';
 import { clearGrid, createGrid, draw, fillGaps, reach, relieve, toDrawing, toRows, type Grid } from './raster';
 
 export interface ViewOptions {
-  /** Font size of one character in CSS pixels. */
-  cell: number;
+  /** Font size of one character in CSS pixels, or the rule for it by the canvas's height. */
+  cell: number | ((height: number) => number);
   /** How many model units fill the height of the canvas; left out, the object is fitted. */
   height?: number;
   /** Turn speed in radians a second. */
@@ -107,11 +107,12 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
     ratio = Math.min(devicePixelRatio || 1, 2);
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
-    font = `${options.lines ? 600 : 500} ${options.cell}px "IBM Plex Mono", ui-monospace, monospace`;
+    const size = typeof options.cell === 'function' ? options.cell(height) : options.cell;
+    font = `${options.lines ? 600 : 500} ${size}px "IBM Plex Mono", ui-monospace, monospace`;
     context.font = font;
     context.textRendering = 'geometricPrecision';
     cellWidth = context.measureText('MMMMMMMMMM').width / 10;
-    cellHeight = options.cell * 1.02;
+    cellHeight = size * 1.02;
     grid = createGrid(Math.ceil(width / cellWidth), Math.ceil(height / cellHeight));
     wake();
   };
@@ -268,6 +269,8 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
 
   readTheme();
   resize();
-  document.fonts.load(`${options.lines ? 600 : 500} ${options.cell}px "IBM Plex Mono"`).then(resize, resize);
+  // A face types its darkest characters in the heavier weight as well.
+  const weights = options.portrait ? [500, 600] : [options.lines ? 600 : 500];
+  Promise.all(weights.map((weight) => document.fonts.load(`${weight} 9px "IBM Plex Mono"`))).then(resize, resize);
   wake();
 }

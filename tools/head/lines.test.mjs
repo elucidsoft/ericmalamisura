@@ -15,8 +15,8 @@ import { clearGrid, createGrid, draw, fillGaps, relieve, toPortrait } from '../.
 const FILE = process.env.HEAD_FILE ?? resolve(import.meta.dirname, '../../public/head.bin');
 /** The size of the canvas and of a character on a wide window and on a phone. */
 const SIZES = [
-  { width: 578, height: 702, cell: HEAD_VIEW.wide },
-  { width: 390, height: 460, cell: HEAD_VIEW.narrow },
+  { width: 578, height: 702, cell: HEAD_VIEW.most },
+  { width: 390, height: 460, cell: HEAD_VIEW.least },
 ];
 const ANGLES = 360;
 const RAMP = " .'`:-~=+*cxoX%#&@";

@@ -1,6 +1,6 @@
 /** A cloud of points typed large on the show's canvas. */
 import type { Cloud } from '../ascii/cloud';
-import { HEAD_VIEW } from '../ascii/headview';
+import { HEAD_VIEW, headCell } from '../ascii/headview';
 import { paintPortrait } from '../ascii/portrait';
 import { clearGrid, createGrid, draw, fillGaps, project, relieve, toDrawing, type Camera, type Grid } from '../ascii/raster';
 import { MONO, type Palette, type Stage } from './stage';
@@ -27,8 +27,8 @@ export class Figure {
 
   private layout() {
     // A face keeps the page's own character sizes; a drawing may be coarser.
-    const largest = this.look === 'portrait' ? HEAD_VIEW.wide : 11;
-    const cell = Math.max(HEAD_VIEW.narrow, Math.min(largest, this.height / 70));
+    const largest = this.look === 'portrait' ? HEAD_VIEW.most : 11;
+    const cell = headCell(this.height, largest);
     const wide = cell * 0.6;
     const tall = cell * 1.02;
     const cols = Math.ceil((this.height * 1.15) / wide);

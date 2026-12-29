@@ -157,11 +157,15 @@
     max-width: 54%;
   }
 }
+/* On a tall window it lies at the foot, above the caption, and leaves the robot in view. */
 @media (max-aspect-ratio: 21/20) {
   .show[data-act='refuse'] .show__panel {
     left: 50%;
-    top: 4.6rem;
+    top: auto;
+    bottom: calc(var(--above-caption) + 0.5rem);
+    transform: translateX(-50%);
     max-width: calc(100% - 1.4rem);
+    max-height: calc(100% - var(--below-bar) - var(--above-caption) - 1rem);
   }
 }
 
@@ -169,8 +173,9 @@
 @media (max-height: 520px) {
   .show .show__panel:not([hidden]) {
     top: calc(var(--below-bar) + 0.3rem);
+    bottom: auto;
     transform: translateX(-50%);
-    max-height: calc(100% - var(--below-bar) - 0.8rem);
+    max-height: calc(100% - var(--below-bar) - var(--above-caption) - 0.6rem);
     padding: 0.6rem 0.8rem;
     gap: 0.5rem;
   }
@@ -184,5 +189,33 @@
   }
   .show__panel pre {
     font-size: 0.74rem;
+  }
+}
+
+/* Code is set smaller where the window is short, so that the compiler's answer is not cut off. */
+@media (max-height: 520px) {
+  .show .show__panel pre {
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+  .show .show__error {
+    font-size: 0.82rem;
+    line-height: 1.35;
+  }
+}
+
+/* The narrowest phones still fit the controls in one row. */
+@media (max-width: 360px) {
+  .show__bar {
+    right: 0.3rem;
+    gap: 0.25rem;
+    padding: 0.25rem;
+  }
+  .show__button {
+    font-size: 0.68rem;
+    padding-inline: 0.35rem;
+  }
+  .show__panel pre {
+    font-size: 0.66rem;
   }
 }
