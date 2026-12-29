@@ -80,8 +80,12 @@ export class Stage {
         const step = STEPS[event.key];
         if (step) {
           event.preventDefault();
-          this.pointer.x = Math.max(0, Math.min(this.width, this.pointer.x + step[0] * 36));
-          this.pointer.y = Math.max(0, Math.min(this.height, this.pointer.y + step[1] * 36));
+          const x = Math.max(0, Math.min(this.width, this.pointer.x + step[0] * 36));
+          const y = Math.max(0, Math.min(this.height, this.pointer.y + step[1] * 36));
+          this.pointer.dx += x - this.pointer.x;
+          this.pointer.dy += y - this.pointer.y;
+          this.pointer.x = x;
+          this.pointer.y = y;
           this.pointer.idle = 0;
           return;
         }

@@ -35,10 +35,13 @@ export function assemble(): Act {
       const { stage, mech, robot } = show;
       place(show);
       mech.move(dt);
-      backdrop(show, ease((t - 2) / 3), t);
-
-      // The sky is turning.
-      if (t > 2.5) for (const letter of show.letters) letter.dim = RUBBLE;
+      const night = ease((t - 0.2) / 1.2);
+      backdrop(show, night, t);
+      // Once the sky can carry them, what is travelling lights up and the rest lies dim.
+      if (night > 0.6) {
+        const body = new Set(mech.body);
+        for (const letter of show.letters) letter.dim = body.has(letter) ? stage.carbon.ink : RUBBLE;
+      }
       const world = { width: stage.width, height: stage.height, gravityX: 0, gravityY: 1500, whirl: 0 };
       for (const letter of show.letters) fall(letter, world, dt);
       drawLetters(stage, show.letters.filter((l) => l.state === 'loose'));
@@ -64,7 +67,7 @@ export function assemble(): Act {
         robot.y = stage.height * 0.66 + (mech.y - stage.height * 0.66) * (1 - breath);
         robot.height = Math.min(stage.height * 0.46, 380) * (0.2 + 0.8 * breath) * (1 + Math.sin(t * 12) * 0.05);
         robot.yaw = t * 5;
-        robot.draw(stage, show.colours, show.night);
+        robot.draw(stage, night > 0.6 ? stage.carbon : show.colours, night > 0.6 || show.night);
       }
       if (t > 5.2 && mech.stomped(dt)) {
         show.sound.play('stomp');

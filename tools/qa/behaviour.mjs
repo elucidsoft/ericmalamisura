@@ -260,5 +260,93 @@ await check('the surname fits its column at every width', async (page) => {
   }
 });
 
+await check('a paused page asks for no more frames', async (page) => {
+  await page.evaluateOnNewDocument(() => {
+    const ask = window.requestAnimationFrame.bind(window);
+    window.asked = 0;
+    window.requestAnimationFrame = (run) => {
+      window.asked++;
+      return ask(run);
+    };
+    window.nextFrame = () => new Promise((done) => ask(done));
+  });
+  await open(page);
+  await page.waitForFunction(() => document.querySelector('canvas[data-head]').dataset.pose, { polling: 'raf' });
+  await page.click('[data-motion-toggle]');
+  const asked = await page.evaluate(async () => {
+    for (let i = 0; i < 10; i++) await window.nextFrame();
+    const before = window.asked;
+    for (let i = 0; i < 30; i++) await window.nextFrame();
+    return window.asked - before;
+  });
+  // The tool that waits for frames asks for some of its own, the page for none.
+  assert.ok(asked <= 2, `${asked} frames were asked for`);
+});
+
+await check('the terminal fits a window zoomed four times', async (page) => {
+  await page.setViewport({ width: 320, height: 256 });
+  await open(page);
+  await page.keyboard.press('Backquote');
+  await command(page, 'help');
+  const out = await page.evaluate(() =>
+    ['[data-terminal-close]', '[data-terminal-input]'].filter((selector) => {
+      const box = document.querySelector(selector).getBoundingClientRect();
+      return box.top < 0 || box.bottom > innerHeight;
+    }),
+  );
+  assert.deepEqual(out, []);
+});
+
+await check('a tiny window keeps the show clear of its own controls', async (page) => {
+  await page.setViewport({ width: 320, height: 256 });
+  await open(page);
+  await page.click('[data-robot]');
+  await page.waitForSelector('.show__panel .show__button', { visible: true });
+  const [panel, bar] = await page.evaluate(() => ['.show__panel', '.show__bar'].map((s) => document.querySelector(s).getBoundingClientRect().toJSON()));
+  assert.ok(panel.top >= bar.bottom, `the box starts ${bar.bottom - panel.top}px under the controls`);
+});
+
+await check('the keyboard stays on the show while it plays', async (page) => {
+  await open(page);
+  await page.focus('[data-robot]');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.show');
+  const dropped = await page.evaluate(
+    () =>
+      new Promise((done) => {
+        const acts = new Set();
+        const step = () => {
+          const act = document.querySelector('.show')?.dataset.act;
+          if (document.activeElement === document.body) acts.add(act);
+          if (act === 'refuse') return done([...acts]);
+          requestAnimationFrame(step);
+        };
+        step();
+      }),
+  );
+  assert.deepEqual(dropped, []);
+});
+
+await check('paper gets the words and none of the screen', async (page) => {
+  await open(page);
+  await page.emulateMediaType('print');
+  const shown = await page.$$eval('.skip, .nav__tools, canvas.ascii, .needs-script', (all) => all.filter((node) => node.checkVisibility()).length);
+  assert.equal(shown, 0);
+});
+
+await check('the photograph stands in when the head does not arrive', async (page) => {
+  await page.setRequestInterception(true);
+  page.on('request', (request) => (request.url().endsWith('/head.bin') ? request.abort() : request.continue()));
+  await open(page);
+  await page.waitForSelector('.hero__photo', { visible: true });
+  assert.equal(await page.$('canvas[data-head]'), null);
+});
+
+await check('every drawing that can be turned can be reached by keyboard', async (page) => {
+  await open(page);
+  const out = await page.$$eval('canvas.ascii', (all) => all.filter((node) => node.tabIndex < 0).length);
+  assert.equal(out, 0);
+});
+
 await browser.close();
 process.exitCode = failed ? 1 : 0;

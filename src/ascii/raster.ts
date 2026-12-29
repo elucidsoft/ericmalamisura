@@ -172,7 +172,8 @@ export function draw(grid: Grid, cloud: Cloud, camera: Camera, limit = cloud.cou
     const lz = g * nx + h * ny + i * nz;
     const lit = Math.max(0, lx * LIGHT[0] + ly * LIGHT[1] + lz * LIGHT[2]);
     const rim = Math.max(0, 0.45 - Math.abs(lz));
-    light[cell] += Math.min(1, tone[n] * (0.42 + 0.72 * lit) + 0.12 * lit ** 7 - rim * 0.3);
+    const square = lit * lit;
+    light[cell] += Math.min(1, tone[n] * (0.42 + 0.72 * lit) + 0.12 * square * square * square * lit - rim * 0.3);
     hits[cell] += 1;
     grid.nx[cell] += lx;
     grid.ny[cell] += ly;
@@ -194,24 +195,37 @@ export function fillGaps(grid: Grid): void {
     for (let col = 1; col < cols - 1; col++) {
       const cell = row * cols + col;
       if (hits[cell]) continue;
-      const between = (hits[cell - 1] && hits[cell + 1]) || (hits[cell - cols] && hits[cell + cols]);
+      const west = hits[cell - 1];
+      const east = hits[cell + 1];
+      const north = hits[cell - cols];
+      const south = hits[cell + cols];
+      const count = +(west > 0) + +(east > 0) + +(north > 0) + +(south > 0);
+      if (count < 3 && !(west && east) && !(north && south)) continue;
       let sum = 0;
-      let count = 0;
       let z = 0;
       let marked = 0;
-      const around = [0, 0, 0, 0];
-      for (const other of [cell - 1, cell + 1, cell - cols, cell + cols]) {
-        if (!hits[other]) continue;
-        [grid.nx, grid.ny, grid.nz, grid.ink].forEach((sums, i) => (around[i] += sums[other] / hits[other]));
-        sum += light[other] / hits[other];
+      let x = 0;
+      let y = 0;
+      let out = 0;
+      let dark = 0;
+      for (let side = 0; side < 4; side++) {
+        const other = cell + (side < 2 ? 2 * side - 1 : (2 * side - 5) * cols);
+        const n = hits[other];
+        if (!n) continue;
+        x += grid.nx[other] / n;
+        y += grid.ny[other] / n;
+        out += grid.nz[other] / n;
+        dark += grid.ink[other] / n;
+        sum += light[other] / n;
         z += depth[other];
-        marked += accent[other] / hits[other];
-        count += 1;
+        marked += accent[other] / n;
       }
-      if (count < 3 && !between) continue;
-      filled.push([cell, sum / count, z / count, marked / count]);
       // Safe to set at once: a cell is only read by others once it has hits.
-      [grid.nx, grid.ny, grid.nz, grid.ink].forEach((sums, i) => (sums[cell] = around[i] / count));
+      grid.nx[cell] = x / count;
+      grid.ny[cell] = y / count;
+      grid.nz[cell] = out / count;
+      grid.ink[cell] = dark / count;
+      filled.push([cell, sum / count, z / count, marked / count]);
     }
   }
   for (const [cell, value, z, marked] of filled) {
@@ -340,7 +354,7 @@ export function toRows(grid: Grid, dark: boolean, upTo = grid.rows): Rows {
  * strength of the ink follows the tone as well as the choice of character.
  * `low` and `high` are the tones printed darkest and lightest.
  */
-const PORTRAIT = { low: 0.03, high: 0.78, gamma: 0.85, floor: 0.2, steps: 6 };
+const PORTRAIT = { low: 0.03, high: 0.78, gamma: 0.85, floor: 0.2, steps: 3 };
 // The weakest ink and how it builds up. Light ink on a dark ground looks fainter, so it starts stronger.
 const INK = { day: { faint: 0.3, curve: 1.15 }, night: { faint: 0.46, curve: 0.95 } };
 
@@ -350,31 +364,36 @@ export interface Layer {
   lines: string[];
 }
 
+export interface Portrait {
+  layers: Layer[];
+  /** How much ink each cell takes, from none to 255, for what is laid under the characters. */
+  tones: Uint8ClampedArray;
+}
+
 /** Read the grid as a face: one layer of text for each strength of ink. */
-export function toPortrait(grid: Grid, dark: boolean, upTo = grid.rows): Layer[] {
+export function toPortrait(grid: Grid, dark: boolean, upTo = grid.rows): Portrait {
   const { cols, rows, light, hits } = grid;
   const { low, high, gamma, floor, steps } = PORTRAIT;
   const { faint, curve } = dark ? INK.night : INK.day;
   const last = RAMP.length - 1;
   const layers: Layer[] = Array.from({ length: steps }, (_, step) => ({ strength: faint + ((1 - faint) * step) / (steps - 1), lines: [] }));
+  const tones = new Uint8ClampedArray(cols * rows);
   for (let row = 0; row < Math.min(rows, upTo); row++) {
     const lines = new Array<string>(steps).fill('');
     for (let col = 0; col < cols; col++) {
       const cell = row * cols + col;
-      let glyph = ' ';
-      let on = -1;
-      if (hits[cell]) {
-        const tone = Math.max(0, Math.min(1, (light[cell] / hits[cell] - low) / (high - low)));
-        // Paper takes ink where a thing is dark; a dark ground takes it where a thing is light.
-        const dense = dark ? tone : 1 - tone;
-        glyph = RAMP[1 + Math.round((floor + (1 - floor) * dense ** gamma) * (last - 1))];
-        on = Math.round(dense ** curve * (steps - 1));
-      }
-      for (let step = 0; step < steps; step++) lines[step] += step === on ? glyph : ' ';
+      if (!hits[cell]) continue;
+      const tone = Math.max(0, Math.min(1, (light[cell] / hits[cell] - low) / (high - low)));
+      // Paper takes ink where a thing is dark; a dark ground takes it where a thing is light.
+      const dense = dark ? tone : 1 - tone;
+      const weight = dense ** curve;
+      tones[cell] = weight * 255;
+      const on = Math.round(weight * (steps - 1));
+      lines[on] = lines[on].padEnd(col) + RAMP[1 + Math.round((floor + (1 - floor) * dense ** gamma) * (last - 1))];
     }
     lines.forEach((line, step) => layers[step].lines.push(line));
   }
-  return layers;
+  return { layers, tones };
 }
 
 const FACE = ' .:-+*#@';

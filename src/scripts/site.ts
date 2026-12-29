@@ -14,7 +14,14 @@ function mountHead() {
   const narrow = matchMedia('(max-width: 860px)').matches;
   loadCloud('/head.bin').then(
     (cloud) => mountView(canvas, cloud, { cell: narrow ? HEAD_VIEW.narrow : HEAD_VIEW.wide, height: HEAD_VIEW.units, spin: 0.55, yaw: -0.45, print: true, linger: true, portrait: true }),
-    (error) => console.error('head not drawn', error),
+    (error) => {
+      console.error('head not drawn', error);
+      const photo = new Image(400, 400);
+      photo.src = '/eric.jpg';
+      photo.alt = canvas.dataset.photo ?? '';
+      photo.className = 'hero__photo';
+      canvas.closest('figure')?.replaceChildren(photo);
+    },
   );
 }
 

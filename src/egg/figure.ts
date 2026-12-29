@@ -1,8 +1,8 @@
 /** A cloud of points typed large on the show's canvas. */
 import type { Cloud } from '../ascii/cloud';
 import { HEAD_VIEW } from '../ascii/headview';
-import { typeRims } from '../ascii/rims';
-import { clearGrid, createGrid, draw, fillGaps, project, relieve, toDrawing, toPortrait, type Camera, type Grid } from '../ascii/raster';
+import { paintPortrait } from '../ascii/portrait';
+import { clearGrid, createGrid, draw, fillGaps, project, relieve, toDrawing, type Camera, type Grid } from '../ascii/raster';
 import { MONO, type Palette, type Stage } from './stage';
 
 export class Figure {
@@ -75,49 +75,32 @@ export class Figure {
     clearGrid(this.grid);
     draw(this.grid, this.cloud, camera);
     fillGaps(this.grid);
-    let layers: { strength: number; colour: string; lines: string[] }[];
-    if (this.look === 'portrait') {
-      relieve(this.grid);
-      layers = toPortrait(this.grid, dark).map((layer) => ({ ...layer, colour: colours.ink }));
-    } else {
-      const text = toDrawing(this.grid);
-      layers = [
-        { strength: 1, colour: colours.ink, lines: text.plain },
-        { strength: 1, colour: colours.ribbon, lines: text.accent },
-      ];
-    }
+    const face = this.look === 'portrait';
+    if (face) relieve(this.grid);
     const picture = (this.picture ??= document.createElement('canvas'));
     picture.width = Math.ceil(cols * wide * ratio);
     picture.height = Math.ceil(rows * tall * ratio);
     const context = picture.getContext('2d')!;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.font = `${this.look === 'drawing' ? 700 : 500} ${cell}px ${MONO}`;
+    context.font = `${face ? 500 : 700} ${cell}px ${MONO}`;
     context.textAlign = 'left';
     context.textBaseline = 'top';
     // A backing behind the figure, so that the scene does not show through it.
+    const drawing = face ? null : toDrawing(this.grid);
     context.fillStyle = colours.paper;
     for (let row = 0; row < rows; row++) {
-      const lines = layers.map((layer) => layer.lines[row]);
-      const first = lines.map((s) => s.search(/\S/)).filter((n) => n >= 0);
-      if (!first.length) continue;
-      const from = Math.min(...first);
-      const to = Math.max(...lines.map((s) => s.trimEnd().length));
-      context.fillRect(from * wide, row * tall, (to - from) * wide, tall + 1);
+      const hits = this.grid.hits.subarray(row * cols, (row + 1) * cols);
+      const from = hits.findIndex((n) => n > 0);
+      if (from >= 0) context.fillRect(from * wide, row * tall, (hits.findLastIndex((n) => n > 0) + 1 - from) * wide, tall + 1);
     }
-    for (const { strength, colour, lines } of layers) {
-      context.globalAlpha = strength;
+    if (!drawing) {
+      const style = { cellWidth: wide, cellHeight: tall, dark, ink: colours.ink, ribbon: colours.ribbon, font: context.font, backing: colours.paper };
+      paintPortrait(context, this.grid, camera, style);
+      return;
+    }
+    for (const [lines, colour] of [[drawing.plain, colours.ink], [drawing.accent, colours.ribbon]] as const) {
       context.fillStyle = colour;
       lines.forEach((line, row) => line.trim() && context.fillText(line, 0, row * tall, cols * wide));
-    }
-    context.globalAlpha = 1;
-    if (this.look === 'portrait') {
-      context.font = `700 ${cell}px ${MONO}`;
-      typeRims(this.grid, camera).forEach((line, row) => {
-        context.fillStyle = colours.paper;
-        for (let col = 0; col < line.length; col++) if (line[col] !== ' ') context.fillRect(col * wide, row * tall, wide, tall);
-        context.fillStyle = colours.ribbon;
-        context.fillText(line, 0, row * tall, cols * wide);
-      });
     }
   }
 }

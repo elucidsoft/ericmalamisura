@@ -15,7 +15,7 @@ const figure = t('stack.figure', { n: PROJECTS.indexOf(project) + 1, what: t(`${
 
 <article class:list={['project', { 'project--wide': wide }]}>
   <figure class="project__figure needs-script">
-    <canvas class="ascii project__object" data-model={project.model} role="img" aria-label={t(`${key}.object`)}></canvas>
+    <canvas class="ascii project__object" data-model={project.model} tabindex="0" role="img" aria-label={t(`${key}.object`)}></canvas>
     <figcaption class="quiet">{figure}</figcaption>
   </figure>
   <div class="project__words">

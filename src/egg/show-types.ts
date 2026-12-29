@@ -31,9 +31,11 @@ export interface Show {
   /** Show or clear the box in the middle. */
   panel(...content: (Node | string)[]): void;
   button(key: string, press: () => void): HTMLButtonElement;
-  /** Take the page away from under the letters. */
+  /** Put the keyboard on the stage itself, where no key presses a button. */
+  hold(): void;
   /** Where the controls end, down from the top of the window. */
   top(): number;
+  /** Take the page away from under the letters. */
   hidePage(): void;
   /** Shake the picture for a moment; harder for bigger numbers, up to 1. */
   quake(strength: number): void;

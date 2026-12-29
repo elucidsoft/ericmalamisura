@@ -3,7 +3,7 @@
  * page's content, and leaving at any moment puts everything back as it was.
  */
 import './show.css';
-import { loadCloud } from '../ascii/cloud';
+import { joinClouds, loadCloud } from '../ascii/cloud';
 import { motionOff } from '../ascii/motion';
 import { onFrame } from '../ascii/clock';
 import { robot } from '../ascii/models';
@@ -46,7 +46,8 @@ export async function playShow(): Promise<void> {
   const text: Show['text'] = (key, slots = {}) =>
     (lines[key] ?? '').replace(/\{([a-z]+)\}/g, (whole, name) => String(slots[name] ?? whole));
 
-  const headCloud = await loadCloud('/head.bin');
+  // The giant head is typed over several times the cells, so it takes every point.
+  const headCloud = joinClouds(...(await Promise.all([loadCloud('/head.bin'), loadCloud('/head-more.bin')])));
   await document.fonts.load('700 16px "IBM Plex Mono"');
 
   const opener = document.activeElement as HTMLElement | null;
@@ -67,6 +68,9 @@ export async function playShow(): Promise<void> {
   const panel = element('div', 'show__panel');
   panel.hidden = true;
   root.append(canvas, bar, note, caption, panel);
+  // Where the controls end, for what has to stay clear of them.
+  const measured = new ResizeObserver(() => root.style.setProperty('--below-bar', `${bar.offsetTop + bar.offsetHeight}px`));
+  measured.observe(bar);
 
   // Everything outside the stage is out of reach while it is up.
   const others = [...document.body.children].map((node) => ({
@@ -131,7 +135,7 @@ export async function playShow(): Promise<void> {
       panel.replaceChildren(...content);
       panel.hidden = !content.length;
       // A button that was pressed and taken away leaves the keyboard on the stage, where a stray press does nothing.
-      if (held && !panel.contains(document.activeElement)) root.focus({ preventScroll: true });
+      if (held && !panel.contains(document.activeElement)) show.hold();
       // What a panel says is read out with the buttons that answer it.
       const said = content.filter((node): node is HTMLElement => node instanceof HTMLElement && !(node instanceof HTMLButtonElement));
       said.forEach((node, i) => (node.id = `show-said-${i}`));
@@ -140,6 +144,9 @@ export async function playShow(): Promise<void> {
       }
     },
     button,
+    hold() {
+      root.focus({ preventScroll: true });
+    },
     top() {
       return bar.getBoundingClientRect().bottom;
     },
@@ -177,6 +184,7 @@ export async function playShow(): Promise<void> {
       halt();
       stage.dispose();
       sound.close();
+      measured.disconnect();
       root.remove();
       putBack();
       restyle(document.documentElement, scroll);

@@ -16,7 +16,7 @@
 
   /* The carbon copy: the night edition, and the sky of the robot's show. */
   --carbon-paper: #121a2d;
-  --carbon-bar: #141c30;
+  --carbon-bar: #19233c;
   --carbon-card: #16203a;
   --carbon-ink: #e4eafb;
   --carbon-pencil: #a3b0d0;
@@ -250,6 +250,48 @@ canvas.ascii {
 }
 canvas.ascii:active {
   cursor: grabbing;
+}
+
+@media print {
+  :root,
+  :root[data-theme='night'] {
+    --paper: #fff;
+    --card: #fff;
+    --ink: #000;
+    --pencil: #333;
+    --ribbon: #8a1d0b;
+    --frame: #000;
+    --feed: 0rem;
+    color-scheme: light;
+  }
+  body {
+    background: none;
+  }
+  body::before,
+  body::after,
+  .skip,
+  .nav__links,
+  .nav__tools,
+  .needs-script,
+  .term,
+  .show,
+  figure:has(canvas.ascii),
+  canvas.ascii,
+  [data-robot],
+  [data-terminal-open] {
+    display: none !important;
+  }
+  .project,
+  .layer__head,
+  tr,
+  aside {
+    break-inside: avoid;
+  }
+  h2,
+  h3,
+  .layer__head {
+    break-after: avoid;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

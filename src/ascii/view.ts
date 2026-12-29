@@ -5,8 +5,8 @@
 import type { Cloud } from './cloud';
 import { onFrame } from './clock';
 import { motionOff } from './motion';
-import { typeRims } from './rims';
-import { clearGrid, createGrid, draw, fillGaps, reach, relieve, toDrawing, toPortrait, toRows, type Grid } from './raster';
+import { paintPortrait } from './portrait';
+import { clearGrid, createGrid, draw, fillGaps, reach, relieve, toDrawing, toRows, type Grid } from './raster';
 
 export interface ViewOptions {
   /** Font size of one character in CSS pixels. */
@@ -31,6 +31,8 @@ export interface ViewOptions {
 
 const FRAME = 1000 / 30;
 const EYE = 9;
+/** The least turn, in radians, that moves the picture by about a cell: less is not worth a repaint. */
+const TURN = 0.012;
 /** Room left round a fitted object, as a share of the canvas. */
 const ROOM = 0.9;
 /** How far a hand can turn a swaying drawing from the pose it reads best in. */
@@ -52,6 +54,8 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
   let held = false;
   let dirty = true;
   let drawnAt = 0;
+  let painted = { yaw: 0, pitch: 0 };
+  let stop: (() => void) | null = null;
   let swayed = 0;
   let printed = options.print && !motionOff() ? 0 : Infinity;
   let colour = '';
@@ -79,12 +83,22 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
     return Math.max(rest - SWING, Math.min(rest + SWING, turn));
   };
 
+  // Frames are asked for only while there is something to draw or to move.
+  const wake = () => {
+    dirty = true;
+    stop ??= onFrame(tick);
+  };
+  const rest = () => {
+    stop?.();
+    stop = null;
+  };
+
   const readTheme = () => {
     const style = getComputedStyle(canvas);
     colour = style.color;
     accent = style.getPropertyValue('--ribbon').trim() || colour;
     dark = document.documentElement.dataset.theme === 'night';
-    dirty = true;
+    wake();
   };
 
   const resize = () => {
@@ -99,7 +113,7 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
     cellWidth = context.measureText('MMMMMMMMMM').width / 10;
     cellHeight = options.cell * 1.02;
     grid = createGrid(Math.ceil(width / cellWidth), Math.ceil(height / cellHeight));
-    dirty = true;
+    wake();
   };
 
   const paint = () => {
@@ -133,19 +147,7 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
     context.fillStyle = colour;
     if (options.portrait) {
       relieve(grid);
-      for (const { strength, lines } of toPortrait(grid, dark, Math.floor(printed))) {
-        context.globalAlpha = strength;
-        type(lines);
-      }
-      context.globalAlpha = 1;
-      context.font = font.replace(/^500/, '700');
-      context.fillStyle = accent;
-      typeRims(grid, camera, Math.floor(printed)).forEach((line, row) => {
-        for (let col = 0; col < line.length; col++) {
-          if (line[col] !== ' ') context.clearRect(col * cellWidth, row * cellHeight, cellWidth, cellHeight);
-        }
-        context.fillText(line, 0, row * cellHeight);
-      });
+      paintPortrait(context, grid, camera, { cellWidth, cellHeight, dark, ink: colour, ribbon: accent, font }, Math.floor(printed));
     } else {
       const rows = options.lines ? toDrawing(grid, Math.floor(printed)) : toRows(grid, dark, Math.floor(printed));
       type(rows.plain);
@@ -157,30 +159,32 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
       context.fillStyle = accent;
       context.fillRect(0, Math.floor(printed) * cellHeight, canvas.width / ratio, 2);
     }
+    painted = { yaw, pitch };
     canvas.dataset.pose = yaw.toFixed(2);
   };
 
+  const turning = () => !dragging && !held && !motionOff() && Boolean(options.spin || options.rock || Math.abs(spin) > 0.01);
+
   const tick = (now: number, elapsed: number) => {
-    if (!visible || document.hidden || document.documentElement.dataset.show) return;
+    if (!visible || document.documentElement.dataset.show) return rest();
     if (printed !== Infinity) {
       printed += elapsed * 70;
       dirty = true;
       if (grid && printed >= grid.rows) printed = Infinity;
-    } else if (!dragging && !held && !motionOff()) {
-      const pace = options.linger ? 0.45 + 1.25 * (1 - Math.cos(yaw)) : 1;
+    } else if (turning()) {
+      const pace = options.linger ? 0.4 + 2.5 * (1 - Math.cos(yaw)) : 1;
       yaw = within(yaw + ((options.spin ?? 0) * pace + spin) * elapsed);
       spin *= Math.pow(0.12, elapsed);
       if (options.rock && Math.abs(spin) < 0.4) {
         // Ease back to the pose it reads best in, and sway about it.
         swayed += elapsed;
-        const rest = (options.yaw ?? 0) + Math.sin(swayed * 0.8) * options.rock;
-        const gap = Math.atan2(Math.sin(rest - yaw), Math.cos(rest - yaw));
+        const sway = (options.yaw ?? 0) + Math.sin(swayed * 0.8) * options.rock;
+        const gap = Math.atan2(Math.sin(sway - yaw), Math.cos(sway - yaw));
         yaw += gap * Math.min(1, elapsed * 2.5);
         pitch += ((options.pitch ?? 0) - pitch) * Math.min(1, elapsed * 2.5);
-        dirty = true;
       }
-      if (options.spin || Math.abs(spin) > 0.01) dirty = true;
-    }
+      if (Math.abs(yaw - painted.yaw) >= TURN || Math.abs(pitch - painted.pitch) >= TURN) dirty = true;
+    } else if (!dirty) return rest();
     if (!dirty || now - drawnAt < FRAME - 2) return;
     drawnAt = now;
     dirty = false;
@@ -207,11 +211,12 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
     lastX = event.clientX;
     lastY = event.clientY;
     lastT = event.timeStamp;
-    dirty = true;
+    wake();
   });
   const release = () => {
     dragging = false;
     spin = Math.max(-6, Math.min(6, spin));
+    wake();
   };
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
@@ -228,10 +233,11 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
     held = true;
     yaw = within(yaw + step[0]);
     pitch = Math.max(-0.6, Math.min(0.6, pitch + step[1]));
-    dirty = true;
+    wake();
   });
   canvas.addEventListener('blur', () => {
     held = false;
+    wake();
   });
 
   // Hold a given pose: used by the screenshot tool to look at every side.
@@ -241,7 +247,7 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
     printed = Infinity;
     yaw = pose.yaw;
     pitch = pose.pitch ?? 0;
-    dirty = true;
+    wake();
   });
 
   new ResizeObserver(resize).observe(canvas);
@@ -249,13 +255,19 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
     attributes: true,
     attributeFilter: ['data-theme'],
   });
+  // The pause button and the show coming and going.
+  new MutationObserver(wake).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-motion', 'data-show'],
+  });
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', wake);
   new IntersectionObserver((entries) => {
     visible = entries.some((entry) => entry.isIntersecting);
-    dirty = true;
+    wake();
   }).observe(canvas);
 
   readTheme();
   resize();
   document.fonts.load(`${options.lines ? 600 : 500} ${options.cell}px "IBM Plex Mono"`).then(resize, resize);
-  onFrame(tick);
+  wake();
 }

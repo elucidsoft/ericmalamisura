@@ -15,7 +15,7 @@ import { t } from '../content/text';
   </div>
 
   <figure class="hero__figure">
-    <canvas class="ascii hero__head" data-head tabindex="0" role="img" aria-label={t('hero.head.label')}></canvas>
+    <canvas class="ascii hero__head" data-head data-photo={PERSON.name} tabindex="0" role="img" aria-label={t('hero.head.label')}></canvas>
     <figcaption class="quiet needs-script">{t('hero.head.hint')}</figcaption>
     <noscript><img src="/eric.jpg" alt={PERSON.name} width="400" height="400" /></noscript>
   </figure>
@@ -81,56 +81,38 @@ import { t } from '../content/text';
   figcaption {
     font-size: 0.92rem;
   }
-  noscript img {
+  noscript img,
+  :global(.hero__photo) {
     display: block;
     margin-inline: auto;
-    max-width: 100%;
+    max-width: min(100%, 24rem);
+    height: auto;
     filter: grayscale(1);
   }
-  /* Without scripts the photo stands in for the head, at a size that leaves the words in view. */
-  @media (scripting: none) {
-    noscript img {
-      max-width: min(100%, 24rem);
-      height: auto;
-    }
-  }
+  /* One column, the words and their buttons first, with the face right under them. */
   @media (max-width: 860px) {
     .hero {
       grid-template-columns: minmax(0, 1fr);
       min-height: 0;
-    }
-    /* Name, then face, then the rest, so that the first screen of a phone shows both. */
-    .hero__words {
-      display: contents;
-    }
-    .hero__name {
-      order: -3;
-      font-size: min(2.8rem, (100vw - 2 * var(--margin) - 1.5rem) / 7.25);
+      gap: 0.75rem;
+      padding-block: 1rem 2rem;
     }
     .hero__role {
-      order: -2;
-      margin-top: 0;
+      margin-top: 0.8rem;
     }
-    .hero__figure {
-      order: -1;
+    .hero__lead {
+      margin-top: 0.5rem;
     }
-    .hero__lead,
     .hero__actions {
-      margin-top: 0;
+      margin-top: 1.1rem;
     }
     .hero__head {
-      height: min(92vw, 30rem, 46svh);
+      height: min(92vw, 30rem, 42svh);
     }
   }
   @media (max-width: 860px) and (max-height: 520px) and (orientation: landscape) {
     .hero {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-    .hero__words {
-      display: block;
-    }
-    .hero__figure {
-      order: 0;
     }
     .hero__head {
       height: 70svh;

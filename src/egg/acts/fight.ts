@@ -64,7 +64,7 @@ export function fight(): Act {
       show.say(show.stage.pointer.touch ? 'egg.fight.touch' : 'egg.fight.hint');
       show.stage.pointer.idle = 0;
       // Or the space bar would press whichever button was last used.
-      (document.activeElement as HTMLElement | null)?.blur();
+      show.hold();
       show.stats.shots = 0;
     },
     frame(show, dt, t) {

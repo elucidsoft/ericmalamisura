@@ -28,6 +28,23 @@ export function parseCloud(buffer: ArrayBuffer): Cloud {
   return { count, position, normal, tone, accent: new Uint8Array(count) };
 }
 
+/** Two clouds of one surface as one. */
+export function joinClouds(a: Cloud, b: Cloud): Cloud {
+  const count = a.count + b.count;
+  const joined = <T extends Float32Array | Uint8Array>(into: T, first: T, second: T): T => {
+    into.set(first);
+    into.set(second, first.length);
+    return into;
+  };
+  return {
+    count,
+    position: joined(new Float32Array(count * 3), a.position, b.position),
+    normal: joined(new Float32Array(count * 3), a.normal, b.normal),
+    tone: joined(new Float32Array(count), a.tone, b.tone),
+    accent: joined(new Uint8Array(count), a.accent, b.accent),
+  };
+}
+
 const loaded = new Map<string, Promise<Cloud>>();
 
 export function loadCloud(url: string): Promise<Cloud> {

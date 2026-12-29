@@ -38,7 +38,7 @@ function skin(spacing: number) {
     ny: cloud.normal[i * 3 + 1],
     nz: cloud.normal[i * 3 + 2],
     accent: cloud.accent[i] === 1,
-    dark: cloud.tone[i] < 0.2,
+    dark: cloud.tone[i] < 0.2 && cloud.accent[i] !== 1,
   }));
 }
 
@@ -50,6 +50,8 @@ export class Mech {
   time = 0;
   /** Seconds of trembling left after a hit. */
   shake = 0;
+  /** How far it is tipped over to one side, in radians. */
+  lean = 0;
   private points = skin(0.085);
   private matrix = rotation(0, 0, 0);
   /** The letters it is made of; a place is empty once its letter is knocked off. */
@@ -67,7 +69,7 @@ export class Mech {
   move(dt: number): void {
     this.time += dt;
     this.shake = Math.max(0, this.shake - dt);
-    this.matrix = rotation(Math.sin(this.time * 0.7) * 0.45, 0.06, Math.sin(this.time * 1.6) * 0.04);
+    this.matrix = rotation(Math.sin(this.time * 0.7) * 0.45, 0.06, Math.sin(this.time * 1.6) * 0.04 + this.lean);
   }
 
   /** True when the robot is just putting a foot down. */

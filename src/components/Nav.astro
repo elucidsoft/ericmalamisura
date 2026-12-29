@@ -126,6 +126,17 @@ import { t } from '../content/text';
       position: static;
     }
   }
+  @media (max-width: 360px) {
+    .nav__row {
+      column-gap: 0.5rem;
+    }
+    .nav__brand {
+      font-size: 0.76rem;
+    }
+    .nav__tool {
+      padding-inline: 0.35rem;
+    }
+  }
   /* On a phone the tools share the name's line: the theme is a mark, its words kept
      for screen readers, and the terminal is reached from the foot of the page. */
   @media (max-width: 520px) {

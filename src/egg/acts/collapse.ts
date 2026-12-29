@@ -17,6 +17,7 @@ export function collapse(): Act {
   let phase = 0;
   let hinted = false;
   let held: Letter[] = [];
+  let spaced = false;
 
   const release = () => {
     for (const letter of held) {
@@ -70,8 +71,9 @@ export function collapse(): Act {
       }
       const world = { width, height, ...PHASES[phase] };
 
-      if (pointer.pressed) take(show);
-      if (!pointer.down) release();
+      if (pointer.pressed || (stage.space && !spaced)) take(show);
+      spaced = stage.space;
+      if (!pointer.down && !stage.space) release();
       for (const letter of held) {
         letter.x = pointer.x + letter.offsetX;
         letter.y = pointer.y + letter.offsetY;
@@ -104,6 +106,14 @@ export function collapse(): Act {
 
       drawPlanks(stage, show.planks, show.colours);
       drawLetters(stage, show.letters);
+      // Where the hand is, for one that has no pointer to see.
+      if (stage.space) {
+        stage.context.strokeStyle = show.colours.ribbon;
+        stage.context.lineWidth = 2;
+        stage.context.beginPath();
+        stage.context.arc(pointer.x, pointer.y, REACH, 0, Math.PI * 2);
+        stage.context.stroke();
+      }
       show.note(show.text('egg.count', { n: show.letters.filter((l) => l.state === 'loose').length }));
       return t > LENGTH;
     },

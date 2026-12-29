@@ -27,8 +27,9 @@ export function wake(): Act {
       now = t;
       const { stage, robot, from } = show;
       const up = ease(t / 1.4);
-      // The page is veiled, so that the robot is not lost among its words.
-      stage.context.globalAlpha = 0.97 * up;
+      // The page is veiled, so that the robot is not lost among its words, and
+      // is back just before they come loose.
+      stage.context.globalAlpha = up * (answeredAt === null ? 1 : 1 - ease((t - answeredAt - 1.2) / 0.6));
       stage.context.fillStyle = show.colours.paper;
       stage.context.fillRect(0, 0, stage.width, stage.height);
       stage.context.globalAlpha = 1;

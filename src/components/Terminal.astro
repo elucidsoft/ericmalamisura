@@ -53,6 +53,7 @@ const data = {
   .term__panel {
     display: flex;
     flex-direction: column;
+    min-height: min(17rem, 80vh);
     max-height: min(32rem, 80vh);
     background: var(--card);
     border-bottom: 4px solid var(--ink);
@@ -75,10 +76,11 @@ const data = {
     height: 2rem;
   }
   .term__screen {
+    flex: 1 1 auto;
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: 1rem var(--margin);
-    min-height: 11rem;
+    min-height: 0;
   }
   .term__screen :global(.term__out) {
     white-space: pre-wrap;
@@ -114,6 +116,20 @@ const data = {
     border: 0;
     outline: 0;
     font: inherit;
+  }
+  /* With hardly any height, as when zoomed far in, the whole window is the terminal's. */
+  @media (max-height: 30rem) {
+    .term__panel {
+      min-height: 100dvh;
+      max-height: 100dvh;
+    }
+    .term__bar,
+    .term__line-in {
+      padding-block: 0.2rem;
+    }
+    .term__screen {
+      padding-block: 0.3rem;
+    }
   }
   @media (pointer: coarse) {
     input {

@@ -37,7 +37,7 @@ function turn(see) {
       draw(grid, cloud, { yaw, pitch: 0, roll: 0, x: grid.cols / 2, y: grid.rows / 2, scaleX: unit / cellWidth, scaleY: unit / cellHeight, distance: 9 });
       fillGaps(grid);
       relieve(grid);
-      see(grid, toPortrait(grid, false));
+      see(grid, toPortrait(grid, false).layers);
     }
   }
 }
