@@ -92,7 +92,7 @@ export function rotation(yaw: number, pitch: number, roll: number): number[] {
  * The furthest a cloud is drawn from the middle of the picture, across and up
  * or down, in model units, at this tilt and seen from every side.
  */
-export function reach({ count, position }: Cloud, pitch: number, distance: number, from = 0, to = (15 * Math.PI) / 8) {
+export function reach({ count, position }: Pick<Cloud, 'count' | 'position'>, pitch: number, distance: number, from = 0, to = (15 * Math.PI) / 8) {
   let across = 0;
   let up = 0;
   for (let turn = 0; turn < 16; turn++) {
@@ -288,69 +288,9 @@ export function relieve(grid: Grid): void {
   }
 }
 
-const RAMP = " .'`:-~=+*cxoX%#&@";
-
 export interface Rows {
   plain: string[];
   accent: string[];
-}
-
-/**
- * Read the grid as text. On paper a dark surface needs a dense character; on a
- * dark ground the light surface does. `dark` says which.
- */
-export function toRows(grid: Grid, dark: boolean, upTo = grid.rows): Rows {
-  const { cols, rows, depth, light, hits, accent } = grid;
-  const plain: string[] = [];
-  const marked: string[] = [];
-  const last = RAMP.length - 1;
-  const at = (col: number, row: number) =>
-    col < 0 || row < 0 || col >= cols || row >= rows ? -Infinity : depth[row * cols + col];
-
-  for (let row = 0; row < Math.min(rows, upTo); row++) {
-    let line = '';
-    let mark = '';
-    for (let col = 0; col < cols; col++) {
-      const cell = row * cols + col;
-      if (!hits[cell]) {
-        line += ' ';
-        mark += ' ';
-        continue;
-      }
-      const value = Math.max(0, Math.min(1, light[cell] / hits[cell]));
-      // On paper even the brightest surface keeps some ink, so that it reads as a surface.
-      const curved = dark
-        ? Math.max(0, Math.min(1, (value - 0.08) / 0.92))
-        : 0.2 + 0.8 * Math.max(0, Math.min(1, (0.94 - value) / 0.78));
-      let glyph = RAMP[1 + Math.round(curved * (last - 1))];
-
-      // Draw the outline where the surface ends or drops away.
-      if (curved < 0.42) {
-        const z = depth[cell];
-        const drop = (other: number) => z - other > 0.34;
-        const left = drop(at(col - 1, row));
-        const right = drop(at(col + 1, row));
-        const up = drop(at(col, row - 1));
-        const down = drop(at(col, row + 1));
-        if ((left && up) || (right && down)) glyph = '/';
-        else if ((right && up) || (left && down)) glyph = '\\';
-        else if (left || right) glyph = '|';
-        else if (up) glyph = '-';
-        else if (down) glyph = '_';
-      }
-
-      if (accent[cell] * 2 > hits[cell]) {
-        line += ' ';
-        mark += glyph;
-      } else {
-        line += glyph;
-        mark += ' ';
-      }
-    }
-    plain.push(line);
-    marked.push(mark);
-  }
-  return { plain, accent: marked };
 }
 
 /**

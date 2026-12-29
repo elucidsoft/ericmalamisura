@@ -62,6 +62,13 @@ test('a description that repeats the name printed beside it is refused', () => {
   assert.equal(fault(item, 'Open the page of a project.'), null);
 });
 
+test('a picture drawn in characters is refused where words are asked for', () => {
+  const item = { say: 'describe the drawing', max: 80 };
+  assert.match(fault(item, 'A graph:\n a b\n v v'), /running text/);
+  assert.match(fault(item, 'A graph:   a   b'), /running text/);
+  assert.equal(fault(item, 'A graph of two inputs and one sum.'), null);
+});
+
 test('prose typed into a template is refused', () => {
   assert.deepEqual(literalProse('---\n---\n<p>Read my work</p>', 'astro'), ['Read my work']);
   assert.deepEqual(literalProse('---\n---\n<img alt="A portrait" />', 'astro'), ['A portrait']);

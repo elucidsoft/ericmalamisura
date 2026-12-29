@@ -46,7 +46,7 @@
   "p.ori-lang.role": "Designer and developer",
   "p.ori-lang.status": "Experimental, version 0.1.0",
   "p.ori-lang.meta": "Ori, an experimental Rust compiler by Eric Malamisura, writes x86-64 machine code straight from one graph per function.",
-  "p.ori-lang.object": "Drawing in text characters: a graph of one function. Round nodes joined by arrows that split from one entry and meet at one exit.",
+  "p.ori-lang.object": "Drawing in text characters: one-function graph, four named inputs, arrows down to two multiply nodes, an add node, then a return.",
   "code.title": "Area function",
   "code.intro": "Before this compiler for Rust, Ori was a programming language I designed, with its own compiler. The test below is in that old language, not in Rust.",
   "code.comment": "The function below gives the area of a circle or a square.",

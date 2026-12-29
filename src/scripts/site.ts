@@ -1,8 +1,9 @@
 /** Start everything on the page that moves or answers. */
 import { loadCloud } from '../ascii/cloud';
 import { HEAD_VIEW, headCell } from '../ascii/headview';
-import { buildModel, type ModelName } from '../ascii/models';
+import { DRAWINGS, type DrawingName } from '../ascii/drawings';
 import { initMotion } from '../ascii/motion';
+import { headSubject, wireSubject } from '../ascii/subjects';
 import { mountView } from '../ascii/view';
 import { initContactForm } from './contactform';
 import { initTerminal } from './terminal';
@@ -12,7 +13,7 @@ function mountHead() {
   const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-head]');
   if (!canvas) return;
   loadCloud('/head.bin').then(
-    (cloud) => mountView(canvas, cloud, { cell: headCell, height: HEAD_VIEW.units, spin: 0.55, yaw: -0.45, print: true, linger: true, portrait: true }),
+    (cloud) => mountView(canvas, headSubject(cloud), { cell: headCell, height: HEAD_VIEW.units, spin: 0.55, yaw: -0.45, print: true, linger: true }),
     (error) => {
       console.error('head not drawn', error);
       const photo = new Image(400, 400);
@@ -32,7 +33,7 @@ function mountObjects() {
         if (!entry.isIntersecting) continue;
         near.unobserve(entry.target);
         const canvas = entry.target as HTMLCanvasElement;
-        mountView(canvas, buildModel(canvas.dataset.model as ModelName), { cell: 8.5, lines: true, rock: 0.5, yaw: 0.25, pitch: 0.18 });
+        mountView(canvas, wireSubject(DRAWINGS[canvas.dataset.model as DrawingName]()), { cell: 11, rock: 0.28, yaw: 0, pitch: 0 });
       }
     },
     { rootMargin: '300px' },

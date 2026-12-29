@@ -220,7 +220,7 @@
         "max": 155
       },
       "p.ori-lang.object": {
-        "say": "Screen-reader description of its drawing: a graph of one function, round nodes joined by arrows that split from one entry and meet in one exit. Start with exactly 'Drawing in text characters:' and then only what is drawn",
+        "say": "Screen-reader description of its drawing: a graph of one function, with four named inputs joined by arrows downward into two multiply nodes, then one add node, then a return. One sentence of words, never a picture made of characters. Start with exactly 'Drawing in text characters:' and then only what is drawn",
         "max": 130,
         "opens": "Drawing in text characters:"
       },

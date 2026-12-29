@@ -5,7 +5,7 @@
 import { ANNOUNCED } from './announced';
 import { unreleased } from './unreleased';
 import { ORI_BENCH, type Bench } from './facts';
-import type { ModelName } from '../ascii/models';
+import type { DrawingName } from '../ascii/drawings';
 
 export const LAYERS = ['products', 'worlds', 'engine', 'frameworks', 'tools', 'compiler'] as const;
 export type Layer = (typeof LAYERS)[number];
@@ -15,7 +15,7 @@ export interface Project {
   name: string;
   layer: Layer;
   /** The object drawn in characters beside it. */
-  model: ModelName;
+  model: DrawingName;
   from: number;
   stack: string[];
   url?: string;

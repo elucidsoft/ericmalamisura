@@ -1,12 +1,11 @@
 /**
- * A canvas showing one cloud as characters. It turns by itself, follows a drag
+ * A canvas showing one subject as characters. It turns by itself, follows a drag
  * or the arrow keys, and draws only while it is on screen.
  */
-import type { Cloud } from './cloud';
 import { onFrame } from './clock';
 import { motionOff } from './motion';
-import { paintPortrait } from './portrait';
-import { clearGrid, createGrid, draw, fillGaps, reach, relieve, toDrawing, toRows, type Grid } from './raster';
+import { reach } from './raster';
+import type { Subject } from './subjects';
 
 export interface ViewOptions {
   /** Font size of one character in CSS pixels, or the rule for it by the canvas's height. */
@@ -21,10 +20,6 @@ export interface ViewOptions {
   print?: boolean;
   /** Spend less time near the front, where a face is. */
   linger?: boolean;
-  /** A face: its features are deepened and its ink is shaded. */
-  portrait?: boolean;
-  /** Draw edges as strokes instead of shading every surface. */
-  lines?: boolean;
   /** Sway this far either side of the first pose instead of turning right round. */
   rock?: number;
 }
@@ -36,13 +31,14 @@ const TURN = 0.012;
 /** Room left round a fitted object, as a share of the canvas. */
 const ROOM = 0.9;
 /** How far a hand can turn a swaying drawing from the pose it reads best in. */
-const SWING = 0.8;
+const SWING = 0.6;
 
-export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: ViewOptions) {
+export function mountView(canvas: HTMLCanvasElement, subject: Subject, options: ViewOptions) {
   const context = canvas.getContext('2d');
   if (!context) return;
 
-  let grid: Grid | null = null;
+  let cols = 0;
+  let rows = 0;
   let cellWidth = 0;
   let cellHeight = 0;
   let ratio = 1;
@@ -70,8 +66,8 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
     if (tilt !== fittedAt) {
       fittedAt = tilt;
       const turns: [number, number] | [] = options.rock ? [(options.yaw ?? 0) - SWING, (options.yaw ?? 0) + SWING] : [];
-      const above = reach(cloud, tilt, EYE, ...turns);
-      const below = reach(cloud, -tilt, EYE, ...turns);
+      const above = reach(subject.points, tilt, EYE, ...turns);
+      const below = reach(subject.points, -tilt, EYE, ...turns);
       bounds = { across: Math.max(above.across, below.across), up: Math.max(above.up, below.up) };
     }
     return bounds;
@@ -108,17 +104,18 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     const size = typeof options.cell === 'function' ? options.cell(height) : options.cell;
-    font = `${options.lines ? 600 : 500} ${size}px "IBM Plex Mono", ui-monospace, monospace`;
+    font = `${subject.weights[0]} ${size}px "IBM Plex Mono", ui-monospace, monospace`;
     context.font = font;
     context.textRendering = 'geometricPrecision';
     cellWidth = context.measureText('MMMMMMMMMM').width / 10;
     cellHeight = size * 1.02;
-    grid = createGrid(Math.ceil(width / cellWidth), Math.ceil(height / cellHeight));
+    cols = Math.ceil(width / cellWidth);
+    rows = Math.ceil(height / cellHeight);
     wake();
   };
 
   const paint = () => {
-    if (!grid) return;
+    if (!rows) return;
     const tall = canvas.height / ratio;
     const unit = options.height
       ? tall / options.height
@@ -127,35 +124,18 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
       yaw,
       pitch,
       roll: 0,
-      x: grid.cols / 2,
-      y: grid.rows / 2,
+      x: cols / 2,
+      y: rows / 2,
       scaleX: unit / cellWidth,
       scaleY: unit / cellHeight,
       distance: EYE,
     };
-    clearGrid(grid);
-    draw(grid, cloud, camera);
-    fillGaps(grid);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
-    context.font = font;
     context.textRendering = 'geometricPrecision';
     context.textBaseline = 'top';
-    const type = (lines: string[]) =>
-      lines.forEach((line, i) => {
-        if (line.trim()) context.fillText(line, 0, i * cellHeight);
-      });
-    context.fillStyle = colour;
-    if (options.portrait) {
-      relieve(grid);
-      paintPortrait(context, grid, camera, { cellWidth, cellHeight, dark, ink: colour, ribbon: accent, font }, Math.floor(printed));
-    } else {
-      const rows = options.lines ? toDrawing(grid, Math.floor(printed)) : toRows(grid, dark, Math.floor(printed));
-      type(rows.plain);
-      context.fillStyle = accent;
-      type(rows.accent);
-    }
-    if (printed < grid.rows) {
+    subject.paint(context, { camera, cols, rows, cellWidth, cellHeight, dark, ink: colour, ribbon: accent, font, upTo: Math.floor(printed) });
+    if (printed < rows) {
       // The print head.
       context.fillStyle = accent;
       context.fillRect(0, Math.floor(printed) * cellHeight, canvas.width / ratio, 2);
@@ -171,7 +151,7 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
     if (printed !== Infinity) {
       printed += elapsed * 70;
       dirty = true;
-      if (grid && printed >= grid.rows) printed = Infinity;
+      if (rows && printed >= rows) printed = Infinity;
     } else if (turning()) {
       const pace = options.linger ? 0.4 + 2.5 * (1 - Math.cos(yaw)) : 1;
       yaw = within(yaw + ((options.spin ?? 0) * pace + spin) * elapsed);
@@ -269,8 +249,6 @@ export function mountView(canvas: HTMLCanvasElement, cloud: Cloud, options: View
 
   readTheme();
   resize();
-  // A face types its darkest characters in the heavier weight as well.
-  const weights = options.portrait ? [500, 600] : [options.lines ? 600 : 500];
-  Promise.all(weights.map((weight) => document.fonts.load(`${weight} 9px "IBM Plex Mono"`))).then(resize, resize);
+  Promise.all(subject.weights.map((weight) => document.fonts.load(`${weight} 9px "IBM Plex Mono"`))).then(resize, resize);
   wake();
 }

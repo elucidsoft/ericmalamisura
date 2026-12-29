@@ -33,6 +33,8 @@ const FILLER = /\b(project page|an overview of|its features|most telling|my proj
 export function fault(item, text) {
   if (typeof text !== 'string' || !text.trim()) return 'is empty';
   if (text.length > item.max) return `is ${text.length} characters, the limit is ${item.max}`;
+  // Every item is a line or a paragraph: a picture drawn in characters is read out mark by mark.
+  if (/[\n\r\t]| {3}/.test(text)) return 'is laid out over lines or columns, write it as running text';
   if (/[—–·→←]/.test(text)) return 'uses a dash, middle dot or arrow as punctuation';
   if (BANNED.test(text)) return `uses the worn-out word "${text.match(BANNED)[0]}"`;
   if (item.stop === false && /\.$/.test(text)) return 'ends with a full stop, and this is a label';
