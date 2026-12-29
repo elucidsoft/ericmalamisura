@@ -96,6 +96,9 @@
 .show__panel > ol {
   flex-basis: 100%;
 }
+.show__tally > span {
+  display: block;
+}
 .show__panel > pre {
   text-align: left;
   white-space: pre-wrap;

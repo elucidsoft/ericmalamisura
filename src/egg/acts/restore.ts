@@ -7,7 +7,7 @@ import { between, ease } from './math';
 const LENGTH = 4.2;
 
 export function restore(): Act {
-  let letters: { x: number; y: number; angle: number; delay: number }[] = [];
+  let letters: { x: number; y: number; angle: number; worn: number; delay: number }[] = [];
   let planks: { x: number; y: number; angle: number }[] = [];
 
   return {
@@ -16,7 +16,7 @@ export function restore(): Act {
       show.say('egg.restore');
       show.sound.play('home');
       for (const letter of show.letters) delete letter.dim;
-      letters = show.letters.map((l) => ({ x: l.x, y: l.y, angle: l.angle % (Math.PI * 2), delay: Math.random() * 1.3 }));
+      letters = show.letters.map((l) => ({ x: l.x, y: l.y, angle: l.angle % (Math.PI * 2), worn: l.worn, delay: Math.random() * 1.3 }));
       planks = show.planks.map((p) => ({ x: p.x, y: p.y, angle: p.angle % (Math.PI * 2) }));
     },
     frame(show, _dt, t) {
@@ -43,6 +43,7 @@ export function restore(): Act {
         letter.x = between(start.x, letter.homeX, k);
         letter.y = between(start.y, letter.homeY, k) - Math.sin(k * Math.PI) * 90;
         letter.angle = start.angle * (1 - k);
+        letter.worn = start.worn * (1 - k);
       });
       drawLetters(stage, show.letters);
       return t > LENGTH;

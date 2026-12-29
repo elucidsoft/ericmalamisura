@@ -221,17 +221,17 @@ function colony(): Cloud {
   // The plot is only its rim, so that what stands on it is not lost in shading.
   shape.ring([0, -0.8, 0], 1.75, [1, 0, 0], [0, 0, 1], 0.04, 0.25);
   // A house at each side, drawn flat to the front: walls, a gable and a door.
-  for (const x of [-1.05, 1.05]) {
-    shape.stroke([[x - 0.45, -0.75], [x - 0.45, -0.05], [x + 0.45, -0.05], [x + 0.45, -0.75], [x - 0.45, -0.75]], 0.1, 0.018, 0.2);
-    shape.stroke([[x - 0.62, -0.05], [x, 0.56], [x + 0.62, -0.05]], 0.1, 0.045, 0.2, true);
-    shape.slab(x, -0.53, 0.22, 0.42, 0.14, 0.04, 0.12);
+  for (const x of [-1.12, 1.12]) {
+    shape.stroke([[x - 0.38, -0.75], [x - 0.38, -0.05], [x + 0.38, -0.05], [x + 0.38, -0.75], [x - 0.38, -0.75]], 0.1, 0.018, 0.2);
+    shape.stroke([[x - 0.52, -0.05], [x, 0.52], [x + 0.52, -0.05]], 0.1, 0.045, 0.2, true);
+    shape.slab(x, -0.53, 0.2, 0.42, 0.14, 0.04, 0.12);
   }
-  // The spring between them, and three curls of steam: the usual sign for it.
-  shape.ring([0, -0.74, 0.45], 0.42, [1, 0, 0], [0, 0, 1], 0.06, 0.3, true);
-  for (const x of [-0.3, 0, 0.3]) {
-    const tall = x ? 0.8 : 1.15;
-    const wave = Array.from({ length: 25 }, (_, i): [number, number] => [x + Math.sin((i / 24) * Math.PI * 2) * 0.11, -0.45 + (i / 24) * tall]);
-    shape.stroke(wave, 0.45, 0.012, 0.55);
+  // The spring between them, and its steam: three curls with air around them.
+  shape.ring([0, -0.74, 0.45], 0.44, [1, 0, 0], [0, 0, 1], 0.06, 0.3, true);
+  for (const x of [-0.28, 0, 0.28]) {
+    const tall = x ? 0.85 : 1.2;
+    const wave = Array.from({ length: 25 }, (_, i): [number, number] => [x + Math.sin((i / 24) * Math.PI * 2) * 0.07, -0.4 + (i / 24) * tall]);
+    shape.stroke(wave, 0.45, 0.02, 0.35);
   }
   return shape.build();
 }
@@ -242,20 +242,20 @@ function mirror(): Cloud {
   const hub: Vec = [0, -0.85, 0];
   for (const foot of [[-0.7, -1.65, 0.25], [0.7, -1.65, 0.25], [0, -1.65, -0.6]] as Vec[]) shape.pipe([hub, foot], 0.045, 0.2);
   shape.pipe([hub, [0, -0.62, 0]], 0.07, 0.15);
-  // A round glass in a wide frame.
-  const centre: Vec = [0, 0.2, 0];
-  shape.disc(centre, 0.8, [0, 0, 1], () => 0.96);
-  shape.ring(centre, 0.82, [1, 0, 0], [0, 1, 0], 0.06, 0.25);
-  // The sun, its ray down to the glass, and the flash sent on.
-  shape.disc([-1.25, 1.35, 0], 0.26, [0, 0, 1], () => 0.2, true, 0.035);
+  // A round glass in a wide frame, silvered so that it reads as one solid thing.
+  const centre: Vec = [0, -0.02, 0];
+  shape.disc(centre, 0.62, [0, 0, 1], () => 0.55);
+  shape.ring(centre, 0.65, [1, 0, 0], [0, 1, 0], 0.08, 0.15);
+  // A small sun to one side, one straight ray down to the glass, and the signal sent level.
+  const sun: [number, number] = [-1.45, 1.4];
+  shape.disc([...sun, 0], 0.24, [0, 0, 1], () => 0.1, true, 0.035);
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
-    shape.stroke([[-1.25 + Math.cos(a) * 0.38, 1.35 + Math.sin(a) * 0.38], [-1.25 + Math.cos(a) * 0.54, 1.35 + Math.sin(a) * 0.54]], 0, 0.02, 0.3, true);
+    shape.stroke([[sun[0] + Math.cos(a) * 0.33, sun[1] + Math.sin(a) * 0.33], [sun[0] + Math.cos(a) * 0.45, sun[1] + Math.sin(a) * 0.45]], 0, 0.022, 0.3, true);
   }
-  shape.stroke([[-0.8, 0.98], [-0.14, 0.38]], 0.16, 0.025, 0.3, true, 0.9);
-  for (const [x, y] of [[1.55, 1.3], [1.7, 0.75], [1.05, 1.6]] as [number, number][]) {
-    shape.stroke([[0.14 + (x - 0.14) * 0.4, 0.34 + (y - 0.34) * 0.4], [x, y]], 0.16, 0.022, 0.3, true);
-  }
+  shape.stroke([[-1.05, 1.02], [-0.02, -0.01]], 0.18, 0.03, 0.3, true);
+  // Long, short, long: it reads as a message and not as part of the thing.
+  for (const [from, to] of [[0.92, 1.34], [1.56, 1.6], [1.86, 2.28]]) shape.stroke([[from, -0.02], [to, -0.02]], 0.18, 0.06, 0.3, true);
   return shape.build();
 }
 

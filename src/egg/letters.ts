@@ -20,6 +20,8 @@ export interface Letter {
   vy: number;
   angle: number;
   spin: number;
+  /** From 0, at its own size, to 1, worn down to the size of the rubble. */
+  worn: number;
   /** home: still on the page. loose: falling. held: owned by whoever moves it. */
   state: 'home' | 'loose' | 'held';
   /** Seconds after the collapse starts before it lets go. */
@@ -33,6 +35,10 @@ export interface Letter {
 
 /** Page ink would be mud against the night sky; loose letters turn to this. */
 export const RUBBLE = 'rgba(163, 176, 208, 0.34)';
+
+// A headline letter left lying at its own size looks like a thing by itself.
+const RUBBLE_SIZE = 34;
+const shrink = (letter: Letter) => 1 - letter.worn * (1 - Math.min(1, RUBBLE_SIZE / letter.size));
 
 /** A box on the page: a card, a button, the header. */
 export interface Plank {
@@ -63,6 +69,7 @@ const loose = (homeX: number, homeY: number) => ({
   vy: 0,
   angle: 0,
   spin: 0,
+  worn: 0,
 });
 
 /** Measure every visible character of the document, on screen or not. */
@@ -180,6 +187,7 @@ export function fall(letter: Letter, world: World, dt: number): void {
   letter.x += letter.vx * dt;
   letter.y += letter.vy * dt;
   letter.angle += letter.spin * dt;
+  letter.worn = Math.min(1, letter.worn + dt * 1.5);
 
   const margin = 6;
   const floor = world.height - margin - (world.gravityY > 0 ? letter.rest : 0);
@@ -208,7 +216,7 @@ export function fall(letter: Letter, world: World, dt: number): void {
 export function drawLetters(stage: Stage, letters: Letter[]): void {
   for (const letter of letters) {
     if (letter.y < -200 || letter.y > stage.height + 200) continue;
-    stage.stamp(stage.sprite(letter.glyph, letter.font, letter.size, letter.dim ?? letter.colour), letter.x, letter.y, letter.angle);
+    stage.stamp(stage.sprite(letter.glyph, letter.font, letter.size, letter.dim ?? letter.colour), letter.x, letter.y, letter.angle, shrink(letter));
   }
   stage.flat();
 }
@@ -246,7 +254,7 @@ export class Pile {
         continue;
       }
       this.laid.add(letter);
-      stage.stamp(stage.sprite(letter.glyph, letter.font, letter.size, letter.dim ?? letter.colour), letter.x, letter.y, letter.angle, 1, onto);
+      stage.stamp(stage.sprite(letter.glyph, letter.font, letter.size, letter.dim ?? letter.colour), letter.x, letter.y, letter.angle, shrink(letter), onto);
     }
     stage.context.drawImage(sheet, 0, 0, stage.width, stage.height);
     drawLetters(stage, falling);

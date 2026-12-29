@@ -212,7 +212,9 @@ export async function playShow(): Promise<void> {
       const title = document.createElement('p');
       title.textContent = text('egg.ending');
       const stats = document.createElement('p');
-      stats.textContent = text('egg.stats', show.stats);
+      stats.className = 'show__tally';
+      // One count to a line, so that none is broken from its number.
+      for (const count of text('egg.stats', show.stats).split(/(?<=\.) /)) stats.appendChild(document.createElement('span')).textContent = count;
       const again = button('egg.again', play);
       show.panel(title, stats, again, button('egg.done', close));
       again.focus({ preventScroll: true });

@@ -21,7 +21,7 @@ import { t } from '../content/text';
         <span class="nav__play" aria-hidden="true">&#9654;</span>
       </button>
       <button type="button" class="nav__tool nav__theme" data-theme-toggle>
-        <span class="nav__half" aria-hidden="true">&#9680;</span>
+        <span class="nav__half" aria-hidden="true"></span>
         <span class="nav__night">{t('nav.night')}</span>
         <span class="nav__day">{t('nav.day')}</span>
       </button>
@@ -136,9 +136,13 @@ import { t } from '../content/text';
       min-width: 2.4rem;
     }
     .nav__half {
-      display: inline;
-      font-size: 1.3rem;
-      line-height: 1;
+      display: block;
+      margin-inline: auto;
+      width: 1.15rem;
+      height: 1.15rem;
+      border: 2px solid currentColor;
+      border-radius: 50%;
+      background: linear-gradient(90deg, currentColor 50%, transparent 50%);
     }
     .nav__theme .nav__night,
     .nav__theme .nav__day {

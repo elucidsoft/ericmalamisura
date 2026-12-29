@@ -79,8 +79,13 @@ import { PROJECTS } from '../content/work';
   }
   .files em {
     font-style: normal;
-    color: var(--ribbon);
     font-weight: 600;
+    align-self: flex-start;
+    text-decoration: underline 2px var(--ribbon);
+    text-underline-offset: 0.22em;
+  }
+  .files a:hover em {
+    color: var(--ribbon);
   }
   h2 {
     font-size: 1.4rem;
